@@ -1,0 +1,2789 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IIT Ropar 2D RPG Campus Explorer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --glass: rgba(15, 23, 42, 0.84);
+      --glass-strong: rgba(15, 23, 42, 0.94);
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+      --topbar-h: 58px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      background: #2f5b31;
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #mapCanvas {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #mapCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Error Banner */
+    #errorBanner {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 9999;
+      background: #991b1b;
+      color: #fff;
+      padding: 8px 14px;
+      font-size: 12px;
+      border-bottom: 1px solid #f87171;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Frosted Glass UI */
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Top Bar */
+    #topBar {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: calc(10px + env(safe-area-inset-left, 0px));
+      right: calc(10px + env(safe-area-inset-right, 0px));
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    #topBar>* {
+      pointer-events: auto;
+    }
+
+    .bar-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 14px;
+      flex-wrap: wrap;
+    }
+
+    .bar-group-qv {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+
+    .bar-group-qv::-webkit-scrollbar {
+      display: none;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.01em;
+      color: #f8fafc;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.1;
+    }
+
+    .btn {
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.78);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn:hover {
+      background: rgba(51, 65, 85, 0.95);
+      border-color: rgba(148, 163, 184, 0.45);
+      color: #fff;
+    }
+
+    .btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .btn.overlay-on {
+      background: linear-gradient(90deg, #dc2626 0%, #2563eb 100%);
+      border-color: #f8fafc;
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 4px 7px;
+      font-size: 10.5px;
+    }
+
+    /* Bottom HUD Travel Mode Bar */
+    #bottomHud {
+      position: fixed;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 16px;
+      max-width: 96vw;
+      flex-wrap: nowrap;
+    }
+
+    .mode-btn {
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(30, 41, 59, 0.8);
+      color: #cbd5e1;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .mode-btn:hover {
+      background: rgba(51, 65, 85, 0.95);
+      color: #fff;
+    }
+
+    .mode-btn.active {
+      background: #0ea5e9;
+      border-color: #7dd3fc;
+      color: #082f49;
+    }
+
+    .mode-btn.active-walk {
+      background: #22c55e;
+      border-color: #86efac;
+      color: #052e16;
+    }
+
+    .mode-btn.active-bike {
+      background: #3b82f6;
+      border-color: #93c5fd;
+      color: #fff;
+    }
+
+    .mode-btn.active-car {
+      background: #ef4444;
+      border-color: #fca5a5;
+      color: #fff;
+    }
+
+    .xp-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde047;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      white-space: nowrap;
+    }
+
+    /* Pavement Legend (Bottom-Left) */
+    #legendPanel {
+      position: fixed;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      left: calc(10px + env(safe-area-inset-left, 0px));
+      z-index: 28;
+      border-radius: 12px;
+      overflow: hidden;
+      min-width: 182px;
+    }
+
+    #legendHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      touch-action: manipulation;
+    }
+
+    #legendBody {
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 10.5px;
+    }
+
+    #legendPanel.collapsed #legendBody {
+      display: none;
+    }
+
+    #legendPanel.collapsed #legendHeader {
+      border-bottom: none;
+    }
+
+    .leg-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #e2e8f0;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 22px;
+      height: 8px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .swatch-main {
+      background-color: #515c6c;
+      border: 1px solid #333c48;
+      background-image: linear-gradient(90deg, rgba(226, 232, 240, 0.68) 50%, transparent 50%);
+      background-size: 8px 1.5px;
+      background-repeat: repeat-x;
+      background-position: center;
+    }
+
+    .swatch-small {
+      background: #bfb6a3;
+      border: 1px solid #625c50;
+    }
+
+    .swatch-foot {
+      background: #e2d7c0;
+      border: 1px solid #8b7c65;
+    }
+
+    .swatch-stairs {
+      background: repeating-linear-gradient(90deg, #d4cbb9 0 3px, #5e584e 3px 6px);
+      border: 1px solid #4d473d;
+    }
+
+    /* Right Corner Stack: Zoom Controls + Minimap (Bottom-Right) */
+    #rightCornerStack {
+      position: fixed;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      right: calc(10px + env(safe-area-inset-right, 0px));
+      z-index: 28;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    #rightCornerStack>* {
+      pointer-events: auto;
+    }
+
+    #zoomControls {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 36px;
+    }
+
+    .zoom-btn {
+      border: none;
+      background: transparent;
+      color: #f8fafc;
+      width: 38px;
+      height: 100%;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease;
+      touch-action: manipulation;
+    }
+
+    .zoom-btn:hover {
+      background: rgba(51, 65, 85, 0.85);
+    }
+
+    .zoom-btn:active {
+      background: rgba(56, 189, 248, 0.35);
+    }
+
+    .zoom-pct {
+      width: auto;
+      min-width: 52px;
+      padding: 0 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #7dd3fc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .zoom-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(148, 163, 184, 0.28);
+      flex-shrink: 0;
+    }
+
+    #minimapWrap {
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    #minimapHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      touch-action: manipulation;
+    }
+
+    #minimapCanvas {
+      display: block;
+      width: 164px;
+      height: 138px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    #minimapWrap.collapsed #minimapCanvas {
+      display: none;
+    }
+
+    #minimapWrap.collapsed #minimapHeader {
+      border-bottom: none;
+    }
+
+    /* Places Drawer */
+    #placesDrawer {
+      position: fixed;
+      top: calc(var(--topbar-h) + 8px);
+      left: calc(10px + env(safe-area-inset-left, 0px));
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      width: 280px;
+      max-width: calc(100vw - 20px);
+      z-index: 35;
+      border-radius: 14px;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #placesDrawer.open {
+      display: flex;
+    }
+
+    .drawer-head {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    #placesList {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .place-cat {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 6px 4px 2px;
+    }
+
+    .place-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .place-item:hover {
+      background: rgba(51, 65, 85, 0.85);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    /* Building Info Card */
+    #infoCard {
+      position: fixed;
+      top: calc(var(--topbar-h) + 8px);
+      right: calc(10px + env(safe-area-inset-right, 0px));
+      width: 300px;
+      max-width: calc(100vw - 20px);
+      max-height: calc(100dvh - var(--topbar-h) - 216px - env(safe-area-inset-bottom, 0px));
+      z-index: 36;
+      border-radius: 14px;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #infoCard.open {
+      display: flex;
+    }
+
+    .card-body {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .field-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    textarea.search-input {
+      resize: vertical;
+      min-height: 60px;
+      font-family: inherit;
+    }
+
+    /* Dev Popover */
+    #devPopover {
+      position: fixed;
+      top: calc(var(--topbar-h) + 8px);
+      right: calc(10px + env(safe-area-inset-right, 0px));
+      width: 256px;
+      max-width: calc(100vw - 20px);
+      max-height: calc(100dvh - var(--topbar-h) - 86px - env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      z-index: 38;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 11.5px;
+    }
+
+    #devPopover.open {
+      display: flex;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      color: #e2e8f0;
+    }
+
+    .bfs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .badge-ok,
+    .badge-fail {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .badge-ok {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .badge-fail {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 50;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #f8fafc;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 780px) {
+      .hide-sm {
+        display: none !important;
+      }
+
+      #topBar {
+        top: calc(6px + env(safe-area-inset-top, 0px));
+        left: calc(6px + env(safe-area-inset-left, 0px));
+        right: calc(6px + env(safe-area-inset-right, 0px));
+        gap: 5px;
+      }
+
+      .bar-group {
+        padding: 4px 6px;
+        border-radius: 12px;
+        gap: 4px;
+      }
+
+      #brandGroup {
+        order: 1;
+      }
+
+      #actionGroup {
+        order: 2;
+        margin-left: auto;
+      }
+
+      .bar-group-qv {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .btn {
+        padding: 6px 8px;
+        font-size: 11px;
+        min-height: 32px;
+      }
+
+      .btn-sm {
+        padding: 5px 8px;
+        font-size: 11px;
+        min-height: 30px;
+      }
+
+      #bottomHud {
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        padding: 5px 7px;
+        gap: 4px;
+        border-radius: 14px;
+      }
+
+      .mode-btn {
+        padding: 7px 9px;
+        font-size: 11px;
+        min-height: 34px;
+      }
+
+      .xp-pill {
+        font-size: 10.5px;
+        padding: 4px 6px;
+      }
+
+      #legendPanel {
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+        left: calc(8px + env(safe-area-inset-left, 0px));
+        min-width: 0;
+        max-width: 56vw;
+      }
+
+      #legendHeader {
+        padding: 6px 9px;
+        font-size: 10.5px;
+      }
+
+      #rightCornerStack {
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+        right: calc(8px + env(safe-area-inset-right, 0px));
+        gap: 6px;
+      }
+
+      #zoomControls {
+        height: 38px;
+      }
+
+      .zoom-btn {
+        width: 40px;
+        font-size: 17px;
+      }
+
+      .zoom-pct {
+        min-width: 48px;
+        font-size: 10.5px;
+        padding: 0 6px;
+      }
+
+      #minimapCanvas {
+        width: 132px;
+        height: 108px;
+      }
+
+      #infoCard {
+        max-height: calc(100dvh - var(--topbar-h) - 122px - env(safe-area-inset-bottom, 0px));
+      }
+
+      #toast {
+        bottom: calc(114px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    @media (max-width: 480px) {
+      #brandGroup .brand-sub {
+        display: none;
+      }
+
+      #infoCard {
+        left: 8px;
+        right: 8px;
+        width: auto;
+        max-width: none;
+      }
+
+      #placesDrawer {
+        left: 8px;
+        right: 8px;
+        width: auto;
+        max-width: none;
+      }
+
+      #devPopover {
+        right: 8px;
+        width: calc(100vw - 16px);
+        max-width: 300px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="errorBanner"></div>
+  <canvas id="mapCanvas"></canvas>
+
+  <!-- Top Navigation Bar -->
+  <div id="topBar">
+    <div class="bar-group glass" id="brandGroup">
+      <div>
+        <div class="brand-title">IIT Ropar Explorer</div>
+        <div class="brand-sub">v15 · 1420×1140 Interactive RPG</div>
+      </div>
+    </div>
+
+    <div class="bar-group bar-group-qv glass">
+      <button class="btn active" id="qvFaculty" data-qv="faculty">🏡 Faculty &amp; Guest House</button>
+      <button class="btn" id="qvHostels" data-qv="hostels">🏠 Hostels</button>
+      <button class="btn" id="qvMess" data-qv="mess">🍽️ Chintapurni &amp; Mess</button>
+      <button class="btn" id="qvAdmin" data-qv="admin">🎓 Academic</button>
+      <button class="btn" id="qvSports" data-qv="sports">⚽ Sports</button>
+      <button class="btn" id="qvFull" data-qv="full">🗺️ Full Campus</button>
+    </div>
+
+    <div class="bar-group glass" id="actionGroup">
+      <button class="btn" id="btnOverlay" title="Toggle Red (Car) / Blue (Cycle/Foot) Overlay">🔴🔵 <span
+          class="hide-sm">Red / Blue Overlay</span></button>
+      <button class="btn" id="btnTime" title="Cycle Day / Sunset / Night">☀️ Day</button>
+      <button class="btn" id="btnPlaces">📍 <span class="hide-sm">Places</span></button>
+      <button class="btn" id="btnDev">⚙️</button>
+    </div>
+  </div>
+
+  <!-- Places Directory Drawer -->
+  <aside id="placesDrawer" class="glass">
+    <div class="drawer-head">
+      <strong style="font-size:13px;">Campus Directory</strong>
+      <button class="btn btn-sm" id="closePlaces">✕</button>
+    </div>
+    <div style="padding:8px 10px 0;">
+      <input id="placesSearch" class="search-input" type="text" placeholder="Search buildings, hostels, sports…" />
+    </div>
+    <div id="placesList"></div>
+  </aside>
+
+  <!-- Building Info & Inline Editor Card -->
+  <aside id="infoCard" class="glass">
+    <div class="drawer-head">
+      <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+        <span id="cardIcon" style="font-size:18px;">🏢</span>
+        <strong id="cardTitle"
+          style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Building</strong>
+      </div>
+      <button class="btn btn-sm" id="closeCard">✕</button>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <span id="cardCatBadge"
+          style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:rgba(56,189,248,0.2);color:#7dd3fc;">Category</span>
+        <span id="cardHours" style="font-size:10px;color:var(--muted);">24 Hours</span>
+      </div>
+      <div id="cardSubtitle" style="font-size:11px;color:#cbd5e1;"></div>
+      <div>
+        <label class="field-label">Name</label>
+        <input id="editName" class="search-input" type="text" />
+      </div>
+      <div>
+        <label class="field-label">Category</label>
+        <select id="editCat" class="search-input">
+          <option>Hostel</option>
+          <option>Food</option>
+          <option>Dining</option>
+          <option>Academic</option>
+          <option>Admin &amp; Governance</option>
+          <option>Nature / Garden</option>
+          <option>Hangout</option>
+          <option>Sports</option>
+          <option>Residential</option>
+          <option>Guest / Hospitality</option>
+          <option>Landmark</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Description</label>
+        <textarea id="editDesc" class="search-input"></textarea>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+        <button class="btn active" id="btnTravelHere" style="flex:1;justify-content:center;">🧭 Travel Here</button>
+        <button class="btn" id="btnSaveInfo">💾 Save</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Dev / Settings Popover -->
+  <div id="devPopover" class="glass">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <strong style="font-size:12px;">Layers &amp; Dev Tools</strong>
+      <button class="btn btn-sm" id="closeDev">✕</button>
+    </div>
+    <div class="bfs-row" id="bfsBadges"></div>
+    <label class="toggle-row"><span>Red / Blue Overlay</span><input type="checkbox" id="chkOverlay" /></label>
+    <label class="toggle-row"><span>Show Path Nodes &amp; IDs</span><input type="checkbox" id="chkNodes" /></label>
+    <label class="toggle-row"><span>Drag Buildings Mode</span><input type="checkbox" id="chkDragBldg" /></label>
+    <label class="toggle-row"><span>Mute Audio SFX</span><input type="checkbox" id="chkMute" /></label>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;">
+      <button class="btn btn-sm" id="btnAddPin" style="flex:1;">➕ Add Pin</button>
+      <button class="btn btn-sm" id="btnResetEdits" style="flex:1;">↺ Reset</button>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button class="btn btn-sm" id="btnExport" style="flex:1;">⬇ Export JSON</button>
+      <button class="btn btn-sm" id="btnImport" style="flex:1;">⬆ Import JSON</button>
+    </div>
+    <input type="file" id="importFile" accept=".json" style="display:none;" />
+  </div>
+
+  <!-- Pavement Legend (Bottom-Left) -->
+  <div id="legendPanel" class="glass">
+    <div id="legendHeader">
+      <span>Pavement Legend</span>
+      <span id="legendArrow">▾</span>
+    </div>
+    <div id="legendBody">
+      <div class="leg-row"><span class="swatch swatch-main"></span><span>Car Road (Cars · Bikes · Foot)</span></div>
+      <div class="leg-row"><span class="swatch swatch-small"></span><span>Cycle / Foot (No Cars)</span></div>
+      <div class="leg-row"><span class="swatch swatch-foot"></span><span>Footpath (Walk Only)</span></div>
+      <div class="leg-row"><span class="swatch swatch-stairs"></span><span>Stairs (Walk Only)</span></div>
+    </div>
+  </div>
+
+  <!-- Bottom Travel Mode HUD -->
+  <div id="bottomHud" class="glass">
+    <button class="mode-btn active-walk" id="modeWalk" data-mode="walk">🚶 Walk <span class="hide-sm"
+        style="opacity:0.7;">(1)</span></button>
+    <button class="mode-btn" id="modeBike" data-mode="bike">🚲 Cycle <span class="hide-sm"
+        style="opacity:0.7;">(B)</span></button>
+    <button class="mode-btn" id="modeCar" data-mode="car">🚗 Car <span class="hide-sm"
+        style="opacity:0.7;">(C)</span></button>
+    <button class="btn btn-sm" id="btnHorn" title="Bell / Horn (H)" aria-label="Bell or Horn">🔔</button>
+    <span class="xp-pill" id="xpDisplay">⭐ 0 XP</span>
+  </div>
+
+  <!-- Right Corner Stack: Zoom Controls + Collapsible Minimap -->
+  <div id="rightCornerStack">
+    <div id="zoomControls" class="glass" role="group" aria-label="Map zoom controls">
+      <button class="zoom-btn" id="btnZoomOut" title="Zoom Out (−)" aria-label="Zoom Out">－</button>
+      <div class="zoom-divider"></div>
+      <button class="zoom-btn zoom-pct" id="btnZoomFit" title="Fit Full Campus (0)"
+        aria-label="Fit Full Campus">100%</button>
+      <div class="zoom-divider"></div>
+      <button class="zoom-btn" id="btnZoomIn" title="Zoom In (+)" aria-label="Zoom In">＋</button>
+    </div>
+    <div id="minimapWrap" class="glass">
+      <div id="minimapHeader">
+        <span>Minimap</span>
+        <span id="minimapArrow">▾</span>
+      </div>
+      <canvas id="minimapCanvas" width="164" height="138"></canvas>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+       * 0. ERROR BANNER & SANDBOX SAFETY HELPERS
+       * ========================================================================= */
+      const errorBanner = document.getElementById('errorBanner');
+      function showError(msg) {
+        if (!errorBanner) return;
+        errorBanner.style.display = 'block';
+        errorBanner.textContent = '⚠️ Runtime Notice: ' + msg;
+      }
+      window.addEventListener('error', (e) => showError(e.message || 'Unknown error'));
+      window.addEventListener('unhandledrejection', (e) => showError((e.reason && e.reason.message) || String(e.reason)));
+
+      const memStore = Object.create(null);
+      const safeStorage = {
+        get(k) {
+          try { return window.localStorage.getItem(k); } catch (_) { return memStore[k] ?? null; }
+        },
+        set(k, v) {
+          memStore[k] = String(v);
+          try { window.localStorage.setItem(k, String(v)); } catch (_) { }
+        },
+        remove(k) {
+          delete memStore[k];
+          try { window.localStorage.removeItem(k); } catch (_) { }
+        }
+      };
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const rad = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      /* =========================================================================
+       * 1. WORLD CONSTANTS, SCHEMA VERSION 15 & DEFAULT BUILDINGS
+       * ========================================================================= */
+      const WORLD_W = 1420;
+      const WORLD_H = 1140;
+      const SCHEMA_VERSION = 16;
+      const STORAGE_KEY = 'iitrpr_rpg_state_v16';
+      const PURGED_IDS = new Set(['gym_men', 'nestle_maggi', 'tbif', 'bkg', 'incubation']);
+
+      const ANNAPURNA_POLY = [
+        [278, 454], [330, 454], [364, 500], [244, 500]
+      ];
+
+      const DEFAULT_BUILDINGS = [
+        // --- Hostels & Mess Zone ---
+        { id: 'chenab', name: 'Chenab Hostel', category: 'Hostel', x: 117, y: 273, rect: [62, 224, 110, 98], icon: '🏠', hours: '24 Hours', subtitle: 'Twin Courtyard Hostel', description: 'Iconic twin parallel courtyard wings with arched north porticoes, inner green lawns, and rooftop solar panels.' },
+        { id: 'beas', name: 'Beas Hostel', category: 'Hostel', x: 221, y: 272, rect: [186, 222, 70, 100], icon: '🏠', hours: '24 Hours', subtitle: 'West Avenue Hostel', description: 'Curved north bay hostel with central courtyard and rooftop solar arrays along the Beas–Satluj main avenue.' },
+        { id: 'satluj', name: 'Satluj Hostel', category: 'Hostel', x: 372, y: 264, rect: [314, 204, 116, 120], icon: '🏠', hours: '24 Hours', subtitle: 'Courtyard Tennis Hostel', description: 'Large classic courtyard hostel with curved north facade and twin synthetic lawn tennis courts in its south courtyard.' },
+        { id: 'brahmaputra', name: 'Brahmaputra Hostel', category: 'Hostel', x: 144, y: 428, rect: [82, 368, 122, 122], icon: '🏠', hours: '24 Hours', subtitle: 'Dual-Wing SW Hostel', description: 'Authentic dual-wing hostel featuring an angled NE wing and a horizontal southern L-wing west of the curved main road.' },
+        { id: 'chintapurni', name: 'Chintapurni Hostel', category: 'Hostel', x: 365, y: 384, rect: [326, 356, 78, 56], icon: '🏠', hours: '24 Hours', subtitle: 'Central Courtyard Block', description: 'Square concrete megablock with recessed emerald-moss courtyard, NW solar panels, and south shade trees.' },
+        { id: 'annapurna', name: 'Annapurna Mess', category: 'Food', x: 304, y: 478, poly: ANNAPURNA_POLY, icon: '🍽️', hours: '7:30 AM – 10:00 PM', subtitle: 'Main Student Dining Hall', description: 'Winged-trapezoid central mess connected on the NW directly to the curved main car road and via stairs NE to Chintapurni.' },
+        { id: 'small_garden', name: 'Small Garden', category: 'Nature / Garden', x: 368, y: 466, rect: [348, 444, 40, 44], icon: '🌼', hours: 'Open 24 Hours', subtitle: 'Shaded Pocket Park', description: 'Manicured pocket park with curved gravel paths, marigold/rose beds, wooden benches, and butterflies.' },
+        { id: 'cafeteria', name: 'Cafeteria', category: 'Food', x: 432, y: 480, rect: [411, 462, 42, 36], icon: '☕', hours: '8:30 AM – 11:30 PM', subtitle: 'Garden-Side Cafe', description: 'Slate-blue hip-roofed cafe with warm timber patio deck, parasols, and animated coffee steam wisps.' },
+        { id: 'ravi', name: 'Ravi Hostel', category: 'Hostel', x: 504, y: 472, rect: [459, 440, 90, 64], icon: '🏠', hours: '24 Hours', subtitle: 'Three-Wing Chevron Hostel', description: 'Three crisp vertical chevron wings linked by skywalks with rooftop solar strips and an eastern blue reflection pool.' },
+        { id: 'sac', name: 'SAC', category: 'Hangout', x: 496, y: 380, rect: [470, 352, 52, 56], icon: '🎭', hours: '7:00 AM – 11:00 PM', subtitle: 'Student Activity Centre', description: 'Student clubs, music, and recreation hub situated cleanly east of the SAC west avenue.' },
+        { id: 'rose_garden', name: 'Rose Garden', category: 'Nature / Garden', x: 556, y: 376, rect: [532, 352, 48, 48], icon: '🌹', hours: 'Open 24 Hours', subtitle: 'Fountain & Hedge Garden', description: 'Clipped green hedges, cream stone cross/diagonal paths, shimmering central fountain, and drifting rose petals.' },
+
+        // --- Admin & Academic Zone ---
+        { id: 'main_gate', name: 'Main Gate', category: 'Landmark', x: 804, y: 92, rect: [778, 78, 52, 28], icon: '⛩️', hours: '24 Hours (Security)', subtitle: 'Primary Campus Entrance', description: 'Grand curved entrance gatehouse archway and security booths aligned straight north of The LOC.' },
+        { id: 'the_loc', name: 'The LOC', category: 'Landmark', x: 804, y: 150, rect: [788, 134, 32, 32], icon: '🇮🇳', hours: 'Open 24 Hours', subtitle: '100 ft Tricolor Flag Plaza', description: 'Raised stone pedestal carrying the tall fluttering Indian Tricolor at the center of the north lawn.' },
+        { id: 'chem_dept', name: 'Chemistry Dept', category: 'Academic', x: 564, y: 248, rect: [526, 206, 76, 84], icon: '⚗️', hours: '8:00 AM – 8:00 PM', subtitle: 'Multi-Wing Lab Complex', description: 'Chemistry Department laboratory complex with central skylight strip and rooftop equipment.' },
+        { id: 'satish_dhawan', name: 'Satish Dhawan Block', category: 'Academic', x: 666, y: 249, rect: [626, 208, 80, 82], icon: '🛰️', hours: '8:00 AM – 8:00 PM', subtitle: 'Curved SW Atrium Block', description: 'Academic block featuring the iconic concave quarter-circle diamond-lattice SW atrium.' },
+        { id: 'senate_hall', name: 'Senate Hall', category: 'Admin & Governance', x: 759, y: 252, rect: [728, 226, 62, 52], icon: '🏛️', hours: '9:00 AM – 6:00 PM', subtitle: 'M. Vishveshraiya Block (West)', description: 'West wing of M. Vishveshraiya Block with rooftop solar rows flanking the pedestrian axial promenade.' },
+        { id: 'admin_block', name: 'Admin', category: 'Admin & Governance', x: 849, y: 252, rect: [818, 226, 62, 52], icon: '🏢', hours: '9:00 AM – 6:00 PM', subtitle: 'M. Vishveshraiya Block (East)', description: 'East wing of M. Vishveshraiya Block housing administrative offices and solar panel roof arrays.' },
+        { id: 'jc_bose', name: 'JC Bose Block', category: 'Academic', x: 945, y: 249, rect: [904, 208, 82, 82], icon: '🧬', hours: '8:00 AM – 8:00 PM', subtitle: 'Crescent Courtyard Block', description: 'Distinctive horseshoe crescent courtyard block and southern annex.' },
+        { id: 'ramanujan', name: 'S. Ramanujan Block', category: 'Academic', x: 1046, y: 247, rect: [1008, 208, 76, 78], icon: '📐', hours: '8:00 AM – 8:00 PM', subtitle: 'Academic & Faculty Block', description: 'Courtyard academic block with warm brick accents and shaded study plazas.' },
+        { id: 'lecture_hall', name: 'Lecture Hall', category: 'Academic', x: 666, y: 368, rect: [626, 336, 80, 64], icon: '🎤', hours: '8:00 AM – 7:30 PM', subtitle: 'Stepped Lecture Complex', description: 'Three stepped angled slate-blue halls aligned cleanly behind Satish Dhawan Block.' },
+        { id: 'auditorium', name: 'Auditorium', category: 'Landmark', x: 804, y: 358, rect: [770, 326, 68, 64], icon: '🎶', hours: 'Event Schedule', subtitle: 'Pedestrian-Only Precinct', description: 'Circular domed slate-lavender roof with north columned portico, dead-center behind the Senate/Admin gap.' },
+        { id: 'library', name: 'Nalanda Library', category: 'Academic', x: 804, y: 439, rect: [758, 416, 92, 46], icon: '📚', hours: '8:00 AM – 12:00 AM', subtitle: 'Central Knowledge Hub', description: 'Located behind Auditorium overlooking its rectangular hedged front lawn along the Master E-W Road.' },
+        { id: 'workshop', name: 'Workshop', category: 'Academic', x: 662, y: 472, rect: [622, 444, 80, 56], icon: '⚙️', hours: '8:30 AM – 5:30 PM', subtitle: 'Sawtooth Fabrication Bays', description: 'Industrial sawtooth skylight workshop bays north of Ideal / Shivalik Mess.' },
+        { id: 'sab', name: 'Super Academic Block (SAB)', category: 'Academic', x: 965, y: 416, rect: [896, 342, 138, 148], icon: '🔬', hours: '8:00 AM – 9:00 PM', subtitle: 'Radial Skylight Megablock', description: 'Grand hollow-square megablock crowned with the iconic skewed radial white tensile star-web skylight canopy.' },
+        { id: 'shiv_mandir', name: 'Shiv Mandir', category: 'Landmark', x: 1078, y: 304, rect: [1066, 292, 24, 24], icon: '🛕', hours: '6:00 AM – 9:00 PM', subtitle: 'Campus Temple', description: 'Stepped temple shikhara with saffron pennant on the lawn east of S. Ramanujan & SAB.' },
+
+        // --- South Mess, Substation & Residential ---
+        { id: 'ess_vi', name: 'ESS-VI', category: 'Landmark', x: 380, y: 575, rect: [348, 556, 64, 38], icon: '⚡', hours: 'Restricted', subtitle: 'Electrical Substation', description: 'Campus electrical substation yard and transformer housing south of the Master E-W Road.' },
+        { id: 'ideal_shivalik_mess', name: 'Ideal / Shivalik Mess', category: 'Dining', x: 678, y: 594, rect: [634, 558, 88, 72], icon: '🍱', hours: '7:30 AM – 10:00 PM', subtitle: 'South Dining Complex', description: 'Symmetric stepped chevron/butterfly dining complex with central skylight spine and curved entry apron.' },
+
+        // --- NE Zone: Faculty's Ground, Director's Residence, Guest House & Quarters (Turn 15) ---
+        { id: 'faculty_ground', name: "Faculty's Ground", category: 'Sports', x: 1142, y: 238, rect: [1096, 198, 92, 82], icon: '🌿', hours: 'Open 24 Hours', subtitle: 'NE Open Playground', description: 'Large open grassy playground east of S. Ramanujan Block and south of the tree-lined NE avenue.' },
+        { id: 'directors_residence', name: "Director's Residence", category: 'Residential', x: 1138, y: 136, rect: [1096, 102, 84, 68], icon: '🏡', hours: 'Private Residence', subtitle: 'Walled Compound & Lawn', description: 'Distinguished walled compound north of the NE E–W avenue with multi-wing bungalow and sweeping S-loop driveway.' },
+        { id: 'guest_house', name: 'Guest House', category: 'Guest / Hospitality', x: 1166, y: 36, rect: [1124, 22, 84, 28], icon: '🏨', hours: '24 Hours (Reception)', subtitle: 'Campus Hospitality Wing', description: 'Elongated hospitality building with warm coral-pink central portico canopy and iconic circular west roundabout.' },
+        { id: 't5_b_block', name: 'T5 B Block', category: 'Residential', x: 1244, y: 128, rect: [1214, 118, 60, 20], icon: '🏘️', hours: 'Residential Zone', subtitle: 'Type 5 Residence Block', description: 'Lower-mid horizontal apartment block in the 4-block Faculty Quarters ladder grid.' },
+        { id: 'faculty_quarters', name: 'Faculty Quarters', category: 'Residential', x: 1244, y: 158, rect: [1214, 148, 60, 20], icon: '🏡', hours: 'Residential Zone', subtitle: 'NE Residential Grid', description: 'Southern block of the 4-block tree-lined NE Faculty Quarters ladder grid.' },
+        { id: 't6_residences_8', name: 'T6 Residences 8', category: 'Residential', x: 1338, y: 158, rect: [1302, 148, 72, 20], icon: '🏘️', hours: 'Residential Zone', subtitle: 'East Extension Block', description: 'Type 6 horizontal apartment block extending east from the Faculty Quarters grid.' },
+
+        { id: 'staff_complex', name: 'Staff Complex', category: 'Residential', x: 1185, y: 416, rect: [1116, 336, 138, 160], icon: '🏢', hours: 'Residential Zone', subtitle: 'East Staff Housing', description: 'Staff residential complex connecting to the east perimeter avenue.' },
+        { id: 'e_block', name: 'E Block Type 5', category: 'Residential', x: 1152, y: 568, rect: [1116, 540, 72, 56], icon: '🏘️', hours: 'Residential Zone', subtitle: 'Type 5 Residence', description: 'SE Type 5 apartment block overlooking the central forest belt.' },
+        { id: 'f_block', name: 'F Block Type 5', category: 'Residential', x: 1228, y: 568, rect: [1196, 540, 62, 56], icon: '🏘️', hours: 'Residential Zone', subtitle: 'Type 5 Residence', description: 'Adjacent SE Type 5 residential block along the east perimeter.' },
+
+        // --- Sports Complex ---
+        { id: 'volleyball_court', name: 'Volleyball Court', category: 'Sports', x: 518, y: 824, rect: [492, 806, 52, 36], icon: '🏐', hours: '5:30 AM – 9:30 PM', subtitle: 'Twin Outdoor Courts', description: 'Twin fenced volleyball courts with crisp white boundaries and center nets.' },
+        { id: 'lawn_tennis', name: 'Lawn Tennis Courts', category: 'Sports', x: 518, y: 881, rect: [492, 856, 52, 50], icon: '🎾', hours: '5:30 AM – 9:30 PM', subtitle: 'Twin Synthetic Courts', description: 'Twin synthetic hard tennis courts with doubles alleys, service boxes, and nets.' },
+        { id: 'jogging_track', name: 'Jogging Track', category: 'Sports', x: 924, y: 886, icon: '🏃', hours: '5:00 AM – 10:00 PM', subtitle: '400m Running Oval', description: 'Vertical 400m terracotta clay oval track looping around the Football Ground.' },
+        { id: 'football_ground', name: 'Football Ground', category: 'Sports', x: 924, y: 886, rect: [876, 822, 96, 128], icon: '⚽', hours: '5:30 AM – 9:30 PM', subtitle: 'Full Turf Pitch', description: 'Striped emerald pitch inside the Jogging Track with center circle, penalty boxes, and goals.' },
+        { id: 'cricket_ground', name: 'Cricket Ground', category: 'Sports', x: 922, y: 1028, icon: '🏏', hours: '5:30 AM – 8:30 PM', subtitle: 'South Oval & Pavilion', description: 'Mown circular grass oval with 30-yard circle, turf pitch, pavilion roof, and practice nets nearby.' }
+      ];
+
+      // State Load & Migration
+      function loadState() {
+        try {
+          const raw = safeStorage.get(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.schemaVersion === SCHEMA_VERSION && Array.isArray(parsed.buildings)) {
+              const filtered = parsed.buildings.filter(b => b && !PURGED_IDS.has(b.id));
+              return {
+                buildings: filtered,
+                visited: new Set(parsed.visited || []),
+                xp: Number(parsed.xp) || 0,
+                muted: !!parsed.muted
+              };
+            }
+          }
+        } catch (_) { }
+        return {
+          buildings: JSON.parse(JSON.stringify(DEFAULT_BUILDINGS)),
+          visited: new Set(),
+          xp: 0,
+          muted: false
+        };
+      }
+      const appState = loadState();
+      function saveState() {
+        try {
+          safeStorage.set(STORAGE_KEY, JSON.stringify({
+            schemaVersion: SCHEMA_VERSION,
+            buildings: appState.buildings,
+            visited: Array.from(appState.visited),
+            xp: appState.xp,
+            muted: appState.muted
+          }));
+        } catch (_) { }
+      }
+
+      /* =========================================================================
+       * 2. EXACT ROAD GRAPH TOPOLOGY & TRIPLE BFS VERIFICATION
+       * ========================================================================= */
+      const NODES = {};
+      const EDGES = []; // { a, b, type: 'main'|'small'|'footpath'|'stairs', len }
+      function addNode(id, x, y) {
+        if (!NODES[id]) NODES[id] = { id, x, y };
+        return id;
+      }
+      function addEdge(a, b, type) {
+        if (!NODES[a] || !NODES[b] || a === b) return;
+        if (EDGES.some(e => (e.a === a && e.b === b) || (e.a === b && e.b === a))) return;
+        const len = Math.hypot(NODES[b].x - NODES[a].x, NODES[b].y - NODES[a].y);
+        EDGES.push({ a, b, type, len });
+      }
+      function chain(pts, type) {
+        for (let i = 0; i < pts.length; i++) {
+          const [id, x, y] = pts[i];
+          addNode(id, x, y);
+          if (i > 0) addEdge(pts[i - 1][0], id, type);
+        }
+      }
+
+      function buildRoadGraph() {
+        // A. North Main Spine (main)
+        chain([
+          ['nw_w', 50, 200], ['nw_mid', 176, 200], ['nw_curve', 246, 186],
+          ['beas_top_jct', 276, 184], ['satluj_top_e', 456, 184], ['chem_top', 560, 184],
+          ['chem_sd_n', 614, 184], ['sd_top', 680, 184], ['sd_sen_n', 718, 184],
+          ['admin_n_w', 748, 184], ['admin_n_ctr', 804, 184], ['admin_n_e', 860, 184],
+          ['adm_jcb_n', 892, 184], ['jcb_top', 954, 184], ['jcb_sram_n', 996, 184],
+          ['sram_top', 1054, 184], ['fac_n_w', 1100, 184], ['fac_n_m', 1140, 184], ['fac_n_e', 1270, 184]
+        ], 'main');
+
+        // Curved Beas -> Brahmaputra / Annapurna -> S-Curve to Sports Ground (main)
+        chain([
+          ['beas_top_jct', 276, 184], ['beas_e_bow', 288, 250], ['beas_se_jct', 284, 340],
+          ['ann_approach_mid', 274, 392], ['ann_nw_jct', 264, 428], ['ann_front_jct', 244, 466],
+          ['brah_se_jct', 216, 514], ['sw_s1', 200, 548], ['sw_s2', 186, 582],
+          ['sw_s3', 202, 616], ['sw_s4', 248, 620], ['sw_s5', 276, 646],
+          ['sw_s6', 288, 694], ['sp_top_w', 294, 748]
+        ], 'main');
+        // Direct front spur into Annapurna Mess NW entrance
+        addNode('ann_gate', 268, 466);
+        addEdge('ann_front_jct', 'ann_gate', 'main');
+
+        // Blue Cycle / Foot Loop around Chenab, Beas & Brahmaputra (small)
+        chain([['chenab_sw_jct', 50, 340], ['chenab_s_mid', 172, 342], ['beas_se_jct', 284, 340]], 'small');
+        chain([['chenab_sw_jct', 50, 340], ['brah_w_mid', 54, 428], ['brah_sw_jct', 58, 514]], 'small');
+        chain([['brah_sw_jct', 58, 514], ['brah_s_mid', 138, 514], ['brah_se_jct', 216, 514]], 'small');
+        // Satluj South road — ok for cars (main)
+        chain([['beas_se_jct', 284, 340], ['satluj_s_mid', 370, 340], ['sac_w_satluj', 456, 340]], 'main');
+
+        // Road South of Chintapurni (main) -> Pavement in front of Ravi Hostel (small, no cars)
+        chain([
+          ['ann_nw_jct', 264, 428], ['chinta_s_w', 324, 428], ['chinta_s_stairs', 380, 428],
+          ['sac_sw_jct', 456, 428]
+        ], 'main');
+        chain([
+          ['sac_sw_jct', 456, 428], ['ravi_nw_top', 494, 428], ['ravi_ne_jct', 578, 428], ['ws_nw_jct', 608, 428]
+        ], 'small');
+
+        // Diagonal Walking-Only Stairs (stairs)
+        addNode('ann_stairs_ne', 346, 468);
+        addEdge('ann_stairs_ne', 'chinta_s_stairs', 'stairs');
+
+        // SAC West N-S Road (main — ends at sac_sw_jct; no road between Cafeteria & Ravi) & Ravi East N-S Connector (small)
+        chain([['satluj_top_e', 456, 184], ['sac_w_mid', 456, 314], ['sac_w_satluj', 456, 340], ['sac_sw_jct', 456, 428]], 'main');
+        chain([['ravi_ne_jct', 578, 428], ['ravi_se_jct', 578, 518]], 'small');
+
+        // B. Master E-W Spine Road (main) along y=518
+        chain([
+          ['brah_se_jct', 216, 514], ['ann_s_mid', 304, 518], ['ess_n_jct', 380, 518],
+          ['ravi_sw_jct', 456, 518], ['ravi_se_jct', 578, 518], ['ws_sw_jct', 616, 518],
+          ['shivalik_n_mid', 678, 518], ['ws_se_jct', 740, 518], ['lib_s_ctr', 804, 518],
+          ['sab_sw_jct', 880, 518], ['sab_se_jct', 1054, 518], ['se_res_w', 1100, 518], ['se_res_e', 1270, 518]
+        ], 'main');
+
+        // ESS-VI Spur (small)
+        addNode('ess_gate', 380, 552);
+        addEdge('ess_n_jct', 'ess_gate', 'small');
+
+        // Ideal / Shivalik Mess Rectangular Ring Road (main)
+        chain([['ws_sw_jct', 616, 518], ['shivalik_sw', 616, 652], ['shivalik_se', 740, 652], ['ws_se_jct', 740, 518]], 'main');
+        addNode('shivalik_gate', 678, 548);
+        addEdge('shivalik_n_mid', 'shivalik_gate', 'main');
+
+        // Main Gate & The LOC Central Loop (main)
+        chain([['gate_n_ext', 804, 62], ['main_gate', 804, 92], ['loc_n_split', 804, 114]], 'main');
+        chain([['loc_n_split', 804, 114], ['loc_nw', 748, 114], ['admin_n_w', 748, 184]], 'main');
+        chain([['loc_n_split', 804, 114], ['loc_ne', 860, 114], ['admin_n_e', 860, 184]], 'main');
+
+        // Academic Internal Lanes (y=314 horizontal spine is main / ok for cars)
+        chain([['sac_w_mid', 456, 314], ['chem_s', 536, 314], ['ws_n_top', 608, 314], ['chem_sd_s', 614, 314], ['sd_sen_s', 718, 314], ['aud_w_bollard', 754, 314]], 'main');
+        chain([['aud_e_bollard', 854, 314], ['sab_nw_jct', 880, 314], ['adm_jcb_s', 892, 314], ['jcb_sram_s', 996, 314], ['sab_ne_jct', 1054, 314], ['res_mid_w', 1100, 314]], 'main');
+        addEdge('chem_sd_n', 'chem_sd_s', 'small');
+        addEdge('sd_sen_n', 'sd_sen_s', 'small');
+        addEdge('adm_jcb_n', 'adm_jcb_s', 'small');
+        addEdge('jcb_sram_n', 'jcb_sram_s', 'small');
+        addEdge('ws_n_top', 'ws_nw_jct', 'small');
+        // SAB vertical main flanking roads
+        addEdge('sab_nw_jct', 'sab_sw_jct', 'main');
+        addEdge('sab_ne_jct', 'sab_se_jct', 'main');
+
+        // Pedestrian-Only Axial Promenade (footpath — brass bollards at ends!)
+        chain([['admin_n_ctr', 804, 184], ['sen_adm_gap', 804, 257], ['aud_plaza_n', 804, 314], ['aud_north', 804, 326]], 'footpath');
+        chain([['aud_north', 804, 326], ['aud_w_loop', 752, 352], ['lib_n', 804, 410]], 'footpath');
+        chain([['aud_north', 804, 326], ['aud_e_loop', 856, 352], ['lib_n', 804, 410]], 'footpath');
+        chain([['lib_n', 804, 410], ['lib_front_w', 748, 466], ['lib_s_ctr', 804, 518]], 'footpath');
+        chain([['lib_n', 804, 410], ['lib_front_e', 860, 466], ['lib_s_ctr', 804, 518]], 'footpath');
+        addEdge('aud_w_bollard', 'aud_plaza_n', 'main');
+        addEdge('aud_plaza_n', 'aud_e_bollard', 'main');
+        addEdge('sd_sen_s', 'aud_w_loop', 'footpath');
+
+        // Faculty & Staff Residential Grids (x: 1100..1270)
+        chain([
+          ['fac_n_w', 1100, 184], ['fac_l1_w', 1100, 248], ['res_mid_w', 1100, 314],
+          ['stf_l1_w', 1100, 416], ['se_res_w', 1100, 518], ['se_l1_w', 1100, 568],
+          ['se_res_sw', 1100, 620], ['se_res_se', 1270, 620], ['se_l1_e', 1270, 568],
+          ['se_res_e', 1270, 518], ['stf_l1_e', 1270, 416], ['fac_e_mid', 1270, 314],
+          ['fac_l1_e', 1270, 248], ['fac_n_e', 1270, 184]
+        ], 'main');
+        chain([['se_res_se', 1270, 620], ['se_sp_bend', 1270, 690], ['sp_top_e', 1220, 718]], 'main');
+        // Internal residential lanes (small)
+        addEdge('fac_l1_w', 'fac_l1_e', 'small');
+        addEdge('stf_l1_w', 'stf_l1_e', 'small');
+        addEdge('se_l1_w', 'se_l1_e', 'small');
+        // NE Vertical Spine connecting Guest House, Faculty Quarters & NE Avenue ('main')
+        chain([
+          ['ne_spine_gh', 1196, 54], ['ne_spine_l2', 1196, 82],
+          ['ne_spine_l3', 1196, 114], ['ne_spine_dir', 1196, 146],
+          ['ne_tjct', 1196, 184]
+        ], 'main');
+        // Guest House Front Drive & West Circular Roundabout ('main')
+        chain([['ne_spine_gh', 1196, 54], ['gh_portico_rd', 1166, 54], ['gh_rab_e', 1122, 54]], 'main');
+        chain([['gh_rab_e', 1122, 54], ['gh_rab_n', 1108, 42], ['gh_rab_w', 1094, 54], ['gh_rab_s', 1108, 66], ['gh_rab_e', 1122, 54]], 'main');
+        // Director's Residence Gate & S-Loop Connection
+        addNode('dir_gate', 1146, 184);
+        addEdge('fac_n_m', 'dir_gate', 'main');
+        addEdge('dir_gate', 'ne_tjct', 'main');
+        addNode('dir_drv_mid', 1160, 152);
+        addEdge('dir_gate', 'dir_drv_mid', 'small');
+        addEdge('dir_drv_mid', 'ne_spine_dir', 'small');
+        // Faculty Quarters 4-Block Ladder Grid ('small' inner cross-lanes & east U-loop)
+        chain([['ne_spine_gh', 1196, 54], ['fq_e_top', 1288, 54], ['fq_e_l2', 1288, 82], ['fq_e_l3', 1288, 114], ['fq_e_dir', 1288, 146], ['fq_e_bot', 1288, 184], ['fac_n_e', 1270, 184]], 'small');
+        addEdge('ne_spine_l2', 'fq_e_l2', 'small');
+        addEdge('ne_spine_l3', 'fq_e_l3', 'small');
+        addEdge('ne_spine_dir', 'fq_e_dir', 'small');
+        // T6 Residences 8 East Extension U-Shaped 'small' Lane
+        chain([['fq_e_dir', 1288, 146], ['t6_nw', 1384, 146], ['t6_se', 1384, 174], ['fq_e_bot', 1288, 184]], 'small');
+        // Note: keep existing NE spine linked
+        addEdge('ne_tjct', 'fac_n_e', 'main');
+
+        // Sports Complex Loop ('main' perimeter + 'small' court/parking spurs)
+        chain([
+          ['sp_top_w', 294, 748], ['sp_n_1', 460, 776], ['sp_n_2', 600, 776],
+          ['sp_n_3', 770, 776], ['sp_n_4', 924, 772], ['sp_ne', 1026, 762], ['sp_top_e', 1220, 718]
+        ], 'main');
+        chain([
+          ['sp_ne', 1026, 762], ['sp_e_mid', 1026, 890], ['sp_e_pav', 1026, 994],
+          ['sp_e_se', 1010, 1076], ['sp_s_m', 910, 1106], ['sp_s_w', 760, 1098],
+          ['sp_sw_3', 654, 1050], ['sp_sw_2', 564, 956], ['sp_sw_1', 456, 876],
+          ['sp_sw_bend', 332, 796], ['sp_top_w', 294, 748]
+        ], 'main');
+        chain([['sp_n_2', 600, 776], ['sp_park_w', 628, 798], ['sp_park_e', 760, 798], ['sp_n_3', 770, 776]], 'small');
+        chain([['sp_n_1', 460, 776], ['sp_vt_w', 478, 824], ['sp_vt_sw', 478, 880], ['sp_sw_1', 456, 876]], 'small');
+        addNode('sp_pav_in', 1000, 994);
+        addEdge('sp_e_pav', 'sp_pav_in', 'small');
+      }
+      buildRoadGraph();
+
+      const adjWalk = {}, adjBike = {}, adjCar = {};
+      Object.keys(NODES).forEach(id => { adjWalk[id] = []; adjBike[id] = []; adjCar[id] = []; });
+      for (const e of EDGES) {
+        adjWalk[e.a].push({ to: e.b, len: e.len, type: e.type });
+        adjWalk[e.b].push({ to: e.a, len: e.len, type: e.type });
+        if (e.type === 'main' || e.type === 'small') {
+          adjBike[e.a].push({ to: e.b, len: e.len, type: e.type });
+          adjBike[e.b].push({ to: e.a, len: e.len, type: e.type });
+        }
+        if (e.type === 'main') {
+          adjCar[e.a].push({ to: e.b, len: e.len, type: e.type });
+          adjCar[e.b].push({ to: e.a, len: e.len, type: e.type });
+        }
+      }
+
+      function runBFS(startId, adj) {
+        const vis = new Set();
+        if (!NODES[startId]) return vis;
+        const q = [startId];
+        vis.add(startId);
+        while (q.length) {
+          const cur = q.shift();
+          for (const n of (adj[cur] || [])) {
+            if (!vis.has(n.to)) { vis.add(n.to); q.push(n.to); }
+          }
+        }
+        return vis;
+      }
+      const walkReach = runBFS('main_gate', adjWalk);
+      const bikeReach = runBFS('main_gate', adjBike);
+      const carReach = runBFS('main_gate', adjCar);
+      const bikeNodeCount = Object.keys(NODES).filter(id => adjBike[id].length > 0).length;
+      const carNodeCount = Object.keys(NODES).filter(id => adjCar[id].length > 0).length;
+      const walkOk = walkReach.size === Object.keys(NODES).length;
+      const bikeOk = bikeReach.size === bikeNodeCount;
+      const carOk = carReach.size === carNodeCount;
+
+      // Render BFS badges in Dev Popover
+      const bfsBadges = document.getElementById('bfsBadges');
+      if (bfsBadges) {
+        bfsBadges.innerHTML =
+          `<span class="${walkOk ? 'badge-ok' : 'badge-fail'}">Walk BFS: ${walkOk ? 'OK' : walkReach.size + '/' + Object.keys(NODES).length}</span>` +
+          `<span class="${bikeOk ? 'badge-ok' : 'badge-fail'}">Bike BFS: ${bikeOk ? 'OK' : bikeReach.size + '/' + bikeNodeCount}</span>` +
+          `<span class="${carOk ? 'badge-ok' : 'badge-fail'}">Car BFS: ${carOk ? 'OK' : carReach.size + '/' + carNodeCount}</span>`;
+      }
+
+      // Shortest Path (Dijkstra)
+      function nearestNode(x, y, adj) {
+        let best = null, bestD = Infinity;
+        for (const id of Object.keys(NODES)) {
+          if (adj && (!adj[id] || adj[id].length === 0)) continue;
+          const d = Math.hypot(NODES[id].x - x, NODES[id].y - y);
+          if (d < bestD) { bestD = d; best = id; }
+        }
+        return best;
+      }
+      function dijkstra(startId, endId, adj) {
+        if (!startId || !endId || startId === endId) return startId ? [NODES[startId]] : [];
+        const dist = {}, prev = {}, unvis = new Set(Object.keys(NODES));
+        unvis.forEach(k => dist[k] = Infinity);
+        dist[startId] = 0;
+        while (unvis.size) {
+          let u = null, min = Infinity;
+          for (const id of unvis) { if (dist[id] < min) { min = dist[id]; u = id; } }
+          if (u === null || u === endId) break;
+          unvis.delete(u);
+          for (const n of (adj[u] || [])) {
+            if (!unvis.has(n.to)) continue;
+            const alt = dist[u] + n.len;
+            if (alt < dist[n.to]) { dist[n.to] = alt; prev[n.to] = u; }
+          }
+        }
+        const pts = [];
+        let cur = endId;
+        while (cur) { pts.unshift({ x: NODES[cur].x, y: NODES[cur].y, id: cur }); cur = prev[cur]; }
+        return pts.length > 1 ? pts : [];
+      }
+
+      // Point-to-segment distance helper for surface detection
+      function distToSeg(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+        if (l2 === 0) return Math.hypot(px - x1, py - y1);
+        const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+      function getRoadTypeUnder(x, y) {
+        let best = null, bestD = 9;
+        for (const e of EDGES) {
+          const a = NODES[e.a], b = NODES[e.b];
+          const d = distToSeg(x, y, a.x, a.y, b.x, b.y);
+          if (d < bestD) { bestD = d; best = e.type; }
+        }
+        return best;
+      }
+
+      /* =========================================================================
+       * 3. WEB AUDIO SFX & TOAST
+       * ========================================================================= */
+      let audioCtx = null;
+      function playTone(freq, dur, type = 'sine', vol = 0.08) {
+        if (appState.muted) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = type; o.frequency.value = freq;
+          g.gain.setValueAtTime(vol, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(); o.stop(audioCtx.currentTime + dur);
+        } catch (_) { }
+      }
+      function playDiscoveryChime() {
+        playTone(523.25, 0.14, 'triangle', 0.09);
+        setTimeout(() => playTone(659.25, 0.16, 'triangle', 0.09), 90);
+        setTimeout(() => playTone(783.99, 0.25, 'triangle', 0.09), 180);
+      }
+      function playHorn() {
+        if (player.mode === 'car') { playTone(320, 0.18, 'sawtooth', 0.05); playTone(405, 0.18, 'sawtooth', 0.04); }
+        else if (player.mode === 'bike') { playTone(1480, 0.16, 'sine', 0.08); setTimeout(() => playTone(1760, 0.18, 'sine', 0.07), 80); }
+        else { playTone(587.33, 0.1, 'sine', 0.05); }
+      }
+
+      let toastTimer = null;
+      function showToast(msg, ms = 2400) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+      }
+
+      /* =========================================================================
+       * 4. OFFSCREEN TERRAIN CACHE (1.5× with automatic fallback)
+       * ========================================================================= */
+      let terrainCanvas = null;
+      let terrainScale = 1.5;
+      function drawStaticTerrain(tc) {
+        // Lush campus base grass
+        tc.fillStyle = '#4c8044';
+        tc.fillRect(0, 0, WORLD_W, WORLD_H);
+
+        // Subtle farmland patchwork around outer borders
+        const fields = [
+          [0, 0, 210, 175, '#7c9b52'], [210, 0, 190, 145, '#9d9058'], [400, 0, 200, 115, '#688d48'],
+          [1080, 0, 160, 120, '#8d9b54'], [1240, 0, 120, 140, '#72944c'],
+          [1090, 740, 270, 200, '#9a8e5a'], [1090, 940, 270, 200, '#6e904d'],
+          [0, 520, 170, 210, '#8f8b56'], [380, 900, 170, 240, '#9d8f58']
+        ];
+        for (const [x, y, w, h, col] of fields) {
+          tc.fillStyle = col; tc.fillRect(x, y, w, h);
+          tc.strokeStyle = 'rgba(0,0,0,0.06)'; tc.lineWidth = 1;
+          for (let i = 8; i < h; i += 10) { tc.beginPath(); tc.moveTo(x, y + i); tc.lineTo(x + w, y + i); tc.stroke(); }
+        }
+
+        // SW Sutlej pebble riverbed & river wedge
+        tc.fillStyle = '#bfa986';
+        tc.beginPath(); tc.moveTo(0, 710); tc.lineTo(190, 810); tc.lineTo(390, 1020); tc.lineTo(440, 1140); tc.lineTo(0, 1140); tc.closePath(); tc.fill();
+        tc.fillStyle = '#3f769c';
+        tc.beginPath(); tc.moveTo(0, 790); tc.lineTo(150, 885); tc.lineTo(290, 1030); tc.lineTo(330, 1140); tc.lineTo(0, 1140); tc.closePath(); tc.fill();
+
+        // Central Campus Forest Belt (y=518..740)
+        const fg = tc.createLinearGradient(0, 518, 0, 740);
+        fg.addColorStop(0, 'rgba(26, 62, 28, 0.56)'); fg.addColorStop(1, 'rgba(26, 62, 28, 0.14)');
+        tc.fillStyle = fg;
+        tc.beginPath(); tc.moveTo(220, 518); tc.lineTo(1060, 518); tc.lineTo(1060, 744); tc.lineTo(294, 748); tc.closePath(); tc.fill();
+
+        // Grand North Lawn (around The LOC)
+        tc.fillStyle = '#5da354';
+        roundRectPath(tc, 748, 114, 112, 70, 8); tc.fill();
+        tc.strokeStyle = 'rgba(255,255,255,0.28)'; tc.lineWidth = 1.4; tc.stroke();
+
+        // Axial Cream-Stone Pedestrian Promenade (Senate/Admin -> Auditorium -> Library)
+        tc.fillStyle = '#dfd4bc';
+        tc.fillRect(794, 210, 20, 116);
+        roundRectPath(tc, 744, 322, 120, 148, 8); tc.fill();
+        // Hedged lawn south of Library
+        tc.fillStyle = '#4e9646'; tc.fillRect(758, 468, 92, 36);
+        tc.strokeStyle = '#2d6a34'; tc.lineWidth = 2; tc.strokeRect(758, 468, 92, 36);
+
+        // Subtle M. Vishveshraiya Block plaque
+        tc.fillStyle = '#ece5d4'; tc.fillRect(746, 206, 116, 12);
+        tc.strokeStyle = '#a89f8d'; tc.lineWidth = 0.7; tc.strokeRect(746, 206, 116, 12);
+        tc.fillStyle = '#334155'; tc.font = 'bold 5.5px sans-serif'; tc.textAlign = 'center'; tc.textBaseline = 'middle';
+        tc.fillText('M. VISHVESHRAIYA BLOCK', 804, 212);
+
+        // Subtle unlabelled Fracture Mechanics Lab footprint (x:590..616, y:460..494)
+        tc.fillStyle = '#cbc5b8'; tc.fillRect(590, 460, 26, 34);
+        tc.strokeStyle = '#8d887e'; tc.lineWidth = 0.8; tc.strokeRect(590, 460, 26, 34);
+
+        // Sports North Parking Bay & Practice Cricket Nets + Mini Turf Pitch
+        tc.fillStyle = '#b9b2a5'; tc.fillRect(628, 784, 132, 30);
+        tc.strokeStyle = 'rgba(255,255,255,0.45)'; tc.lineWidth = 0.7;
+        for (let x = 636; x < 756; x += 10) { tc.beginPath(); tc.moveTo(x, 784); tc.lineTo(x, 796); tc.moveTo(x, 802); tc.lineTo(x, 814); tc.stroke(); }
+
+        tc.fillStyle = '#4a9344'; tc.fillRect(650, 944, 58, 84);
+        tc.strokeStyle = 'rgba(255,255,255,0.5)'; tc.strokeRect(652, 946, 54, 80);
+        tc.fillStyle = '#d3cbb8'; tc.fillRect(714, 956, 26, 56);
+        tc.strokeStyle = '#475569'; tc.lineWidth = 0.7;
+        for (let x = 719; x <= 735; x += 5) { tc.beginPath(); tc.moveTo(x, 956); tc.lineTo(x, 1012); tc.stroke(); }
+
+        // Fine deterministic grass speckles
+        let seed = 1409;
+        const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+        for (let i = 0; i < 950; i++) {
+          const gx = rnd() * WORLD_W, gy = rnd() * WORLD_H;
+          tc.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.05)';
+          tc.fillRect(gx, gy, 2.5, 2.5);
+        }
+      }
+      function buildTerrainCache() {
+        for (const sc of [1.5, 1.0]) {
+          try {
+            const c = document.createElement('canvas');
+            c.width = Math.round(WORLD_W * sc);
+            c.height = Math.round(WORLD_H * sc);
+            const tctx = c.getContext('2d');
+            tctx.scale(sc, sc);
+            drawStaticTerrain(tctx);
+            terrainCanvas = c;
+            terrainScale = sc;
+            return;
+          } catch (_) { }
+        }
+        terrainCanvas = null;
+      }
+      buildTerrainCache();
+
+      /* =========================================================================
+       * 5. DECORATIVE TREES, LIVING NPCs, JOGGERS, SHUTTLES & BUTTERFLIES
+       * ========================================================================= */
+      const TREES = [
+        // Chintapurni south shade row (strictly north of y=428 road!)
+        [332, 418, 4.2], [346, 418, 4.5], [360, 418, 4.2], [374, 418, 4.5], [388, 418, 4.2], [398, 418, 4.0],
+        // Annapurna south row
+        [254, 507, 4.2], [274, 507, 4.5], [296, 507, 4.2], [318, 507, 4.5], [340, 507, 4.2], [358, 507, 4.0],
+        // NE Faculty's Ground north border & Guest House / Quarters shade trees
+        [1106, 192, 3.6], [1124, 192, 3.8], [1142, 192, 3.6], [1160, 192, 3.8], [1178, 192, 3.6],
+        [1088, 122, 3.8], [1088, 152, 3.8], [1188, 108, 3.6], [1188, 142, 3.6],
+        [1128, 16, 3.4], [1154, 16, 3.6], [1180, 16, 3.4], [1204, 16, 3.4], [1312, 138, 3.4], [1344, 138, 3.4], [1372, 138, 3.4],
+        // Central forest belt cluster
+        [245, 560, 7], [268, 582, 6.5], [295, 555, 7.5], [320, 610, 6.5], [428, 570, 7.5], [452, 612, 7], [480, 555, 6.5],
+        [515, 610, 8], [545, 575, 7], [580, 625, 7.5], [770, 565, 7.5], [810, 598, 7], [845, 560, 8], [890, 612, 7],
+        [930, 572, 7.5], [970, 620, 7], [1015, 585, 7.5], [1040, 635, 6.5], [440, 680, 7], [520, 690, 7.5], [600, 705, 7],
+        [760, 690, 7], [840, 675, 7.5], [910, 700, 7], [985, 680, 7.5], [360, 660, 7], [490, 720, 6.5], [715, 725, 6.5],
+        // North lawn border trees
+        [736, 132, 4.5], [736, 158, 4.5], [872, 132, 4.5], [872, 158, 4.5]
+      ];
+      const NPC_PATHS = [
+        [[276, 184], [284, 340]], [[284, 340], [456, 340]], [[264, 428], [456, 428]],
+        [[346, 468], [380, 428]], [[804, 184], [804, 326]], [[752, 352], [804, 410]],
+        [[856, 352], [804, 410]], [[614, 314], [718, 314]], [[880, 314], [1054, 314]],
+        [[456, 518], [616, 518]], [[740, 518], [880, 518]], [[58, 514], [216, 514]],
+        [[50, 340], [284, 340]], [[1100, 248], [1270, 248]],
+        // Faculty's Ground strolling/playing NPCs
+        [[1114, 226], [1168, 248]], [[1162, 216], [1126, 262]]
+      ];
+      const NPC_COLORS = ['#ef4444', '#3b82f6', '#eab308', '#ec4899', '#10b981', '#a855f7', '#f97316', '#06b6d4'];
+      const npcs = NPC_PATHS.map((p, i) => ({
+        a: p[0], b: p[1], t: (i * 0.19) % 1, dir: i % 2 === 0 ? 1 : -1,
+        spd: 14 + (i % 5) * 3, col: NPC_COLORS[i % NPC_COLORS.length]
+      }));
+      const joggers = [0, 2.1, 4.2].map((a, i) => ({ angle: a, col: ['#f43f5e', '#f59e0b', '#38bdf8'][i] }));
+
+      // 2 E-Rickshaw shuttles strictly on 'main' car roads
+      const SHUTTLE_LOOPS = [
+        [[276, 184], [456, 184], [456, 428], [264, 428], [284, 340], [288, 250]],
+        [[456, 184], [748, 184], [860, 184], [1054, 184], [1054, 518], [456, 518]]
+      ];
+      const shuttles = SHUTTLE_LOOPS.map((loop, i) => ({ loop, seg: 0, t: i * 0.35, x: loop[0][0], y: loop[0][1], angle: 0 }));
+
+      const butterflies = [
+        { cx: 368, cy: 466, r: 10, a: 0, col: '#fde047' },
+        { cx: 372, cy: 462, r: 12, a: 2.1, col: '#fb923c' },
+        { cx: 556, cy: 376, r: 14, a: 1.0, col: '#f472b6' },
+        { cx: 552, cy: 380, r: 11, a: 3.8, col: '#fef08a' }
+      ];
+
+      /* =========================================================================
+       * 6. CAMERA, PLAYER & UI STATE
+       * ========================================================================= */
+      const canvas = document.getElementById('mapCanvas');
+      const ctx = canvas.getContext('2d');
+      const mmCanvas = document.getElementById('minimapCanvas');
+      const mCtx = mmCanvas.getContext('2d');
+
+      const cam = { x: 290, y: 395, zoom: 1.6, targetX: 290, targetY: 395, targetZoom: 1.6 };
+      const MAX_ZOOM = 4.2;
+      let lastZoomPct = -1;
+
+      function getMinZoom() {
+        const fit = Math.min(window.innerWidth / (WORLD_W + 40), window.innerHeight / (WORLD_H + 60));
+        return Math.max(0.18, Math.min(0.45, fit * 0.9));
+      }
+      function clampZoom(z) {
+        return Math.max(getMinZoom(), Math.min(MAX_ZOOM, z));
+      }
+      function clampCamera() {
+        const padX = WORLD_W * 0.15, padY = WORLD_H * 0.15;
+        cam.x = Math.max(-padX, Math.min(WORLD_W + padX, cam.x));
+        cam.y = Math.max(-padY, Math.min(WORLD_H + padY, cam.y));
+        cam.targetX = Math.max(-padX, Math.min(WORLD_W + padX, cam.targetX));
+        cam.targetY = Math.max(-padY, Math.min(WORLD_H + padY, cam.targetY));
+      }
+      function updateZoomBadge() {
+        const pct = Math.round(cam.zoom * 100);
+        if (pct === lastZoomPct) return;
+        lastZoomPct = pct;
+        const el = document.getElementById('btnZoomFit');
+        if (el) el.textContent = pct + '%';
+      }
+      function zoomAtScreenPoint(factor, sx, sy, instant = false) {
+        const vw = window.innerWidth, vh = window.innerHeight;
+        if (instant) {
+          const newZ = clampZoom(cam.zoom * factor);
+          const wx = (sx - vw / 2) / cam.zoom + cam.x;
+          const wy = (sy - vh / 2) / cam.zoom + cam.y;
+          cam.zoom = cam.targetZoom = newZ;
+          cam.x = cam.targetX = wx - (sx - vw / 2) / newZ;
+          cam.y = cam.targetY = wy - (sy - vh / 2) / newZ;
+        } else {
+          const newZ = clampZoom(cam.targetZoom * factor);
+          const wx = (sx - vw / 2) / cam.targetZoom + cam.targetX;
+          const wy = (sy - vh / 2) / cam.targetZoom + cam.targetY;
+          cam.targetZoom = newZ;
+          cam.targetX = wx - (sx - vw / 2) / newZ;
+          cam.targetY = wy - (sy - vh / 2) / newZ;
+        }
+        clampCamera();
+        updateZoomBadge();
+      }
+      function updateLayoutOffsets() {
+        const topBar = document.getElementById('topBar');
+        if (!topBar) return;
+        const h = Math.ceil(topBar.getBoundingClientRect().bottom);
+        document.documentElement.style.setProperty('--topbar-h', Math.max(48, h) + 'px');
+      }
+
+      const player = {
+        x: 264, y: 428, facing: 0, walkPhase: 0,
+        mode: 'walk', // 'walk' | 'bike' | 'car'
+        path: [], targetBldgId: null, dropoffNote: null
+      };
+      let overlayOn = false;
+      let showNodes = false;
+      let dragBldgMode = false;
+      let timeMode = 'day'; // 'day' | 'sunset' | 'night'
+      let selectedBldgId = null;
+      let draggingBldg = null;
+      let lastWarning = 0;
+
+      function setQuickView(mode) {
+        document.querySelectorAll('[data-qv]').forEach(b => b.classList.toggle('active', b.dataset.qv === mode));
+        const minD = Math.min(window.innerWidth, window.innerHeight);
+        if (mode === 'faculty') { cam.targetX = 1205; cam.targetY = 148; cam.targetZoom = Math.max(1.3, Math.min(2.15, window.innerWidth / 470)); }
+        else if (mode === 'hostels') { cam.targetX = 290; cam.targetY = 395; cam.targetZoom = Math.max(1.25, Math.min(2.0, minD / 400)); }
+        else if (mode === 'mess') { cam.targetX = 385; cam.targetY = 445; cam.targetZoom = Math.max(1.35, Math.min(2.1, minD / 360)); }
+        else if (mode === 'admin') { cam.targetX = 804; cam.targetY = 300; cam.targetZoom = Math.max(1.15, Math.min(1.85, window.innerWidth / 820)); }
+        else if (mode === 'sports') { cam.targetX = 760; cam.targetY = 920; cam.targetZoom = Math.max(1.0, Math.min(1.7, window.innerWidth / 760)); }
+        else { cam.targetX = WORLD_W / 2; cam.targetY = WORLD_H / 2; cam.targetZoom = Math.min(window.innerWidth / (WORLD_W + 40), window.innerHeight / (WORLD_H + 60)); }
+        cam.targetZoom = clampZoom(cam.targetZoom);
+        clampCamera();
+      }
+      setQuickView('faculty');
+      cam.x = cam.targetX; cam.y = cam.targetY; cam.zoom = cam.targetZoom;
+      updateZoomBadge();
+
+      /* =========================================================================
+       * 7. RENDERING (DISTINCT PAVEMENTS + OVERLAY + BUILDINGS + ENTITIES)
+       * ========================================================================= */
+      function drawRoads() {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const drawType = (type, fn) => {
+          for (const e of EDGES) {
+            if (e.type !== type) continue;
+            const a = NODES[e.a], b = NODES[e.b];
+            if (!a || !b) continue;
+            fn(a, b, e);
+          }
+        };
+
+        if (overlayOn) {
+          drawType('main', (a, b) => {
+            ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 14.5;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 10.5;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.1; ctx.setLineDash([6, 6]);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
+          });
+          drawType('small', (a, b) => {
+            ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 10.5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 7.5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          });
+          drawType('footpath', (a, b) => {
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 7; ctx.setLineDash([6, 4]);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
+          });
+          drawType('stairs', (a, b) => {
+            ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 8.5; ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
+          });
+        } else {
+          // REALISTIC DISTINCT PAVEMENTS
+          // 1. main — Dark Slate Asphalt Car Road
+          drawType('main', (a, b) => {
+            ctx.strokeStyle = '#333c48'; ctx.lineWidth = 15;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          });
+          drawType('main', (a, b) => {
+            ctx.strokeStyle = '#515c6c'; ctx.lineWidth = 12;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          });
+          drawType('main', (a, b) => {
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.62)'; ctx.lineWidth = 1.25; ctx.setLineDash([7, 6]);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
+          });
+
+          // 2. small — Warm Pale Sandstone Paver Cycle/Foot Lane (NO dashed car centerline!)
+          drawType('small', (a, b) => {
+            ctx.strokeStyle = '#625c50'; ctx.lineWidth = 10.5;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          });
+          drawType('small', (a, b) => {
+            ctx.strokeStyle = '#bfb6a3'; ctx.lineWidth = 8;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          });
+          // Faint cross-joint paver ticks every 9 units
+          drawType('small', (a, b) => {
+            const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+            if (len < 10) return;
+            const ux = dx / len, uy = dy / len, nx = -uy * 3.4, ny = ux * 3.4;
+            ctx.strokeStyle = 'rgba(98, 92, 80, 0.42)'; ctx.lineWidth = 0.7;
+            for (let d = 9; d < len - 3; d += 9) {
+              const px = a.x + ux * d, py = a.y + uy * d;
+              ctx.beginPath(); ctx.moveTo(px - nx, py - ny); ctx.lineTo(px + nx, py + ny); ctx.stroke();
+            }
+          });
+
+          // 3. footpath — Warm Cream-Terracotta Brick Promenade
+          drawType('footpath', (a, b) => {
+            const isAxial = (a.x === 804 && b.x === 804 && a.y >= 184 && b.y <= 326);
+            ctx.strokeStyle = '#8b7c65'; ctx.lineWidth = isAxial ? 12 : 8;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            ctx.strokeStyle = '#e2d7c0'; ctx.lineWidth = isAxial ? 9.5 : 6;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          });
+
+          // 4. stairs — Alternating stone treads + brushed steel center handrail
+          drawType('stairs', (a, b) => {
+            const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+            const ux = dx / len, uy = dy / len, nx = -uy * 3.6, ny = ux * 3.6;
+            ctx.strokeStyle = '#4d473d'; ctx.lineWidth = 8.5;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            for (let i = 0; i <= len; i += 3.2) {
+              const px = a.x + ux * i, py = a.y + uy * i;
+              ctx.strokeStyle = (Math.floor(i / 3.2) % 2 === 0) ? '#d4cbb9' : '#5e584e';
+              ctx.lineWidth = 2.6;
+              ctx.beginPath(); ctx.moveTo(px - nx, py - ny); ctx.lineTo(px + nx, py + ny); ctx.stroke();
+            }
+            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.0;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          });
+        }
+
+        // Brass-capped bollards at footpath <-> road junctions
+        const bollardIds = ['admin_n_ctr', 'lib_s_ctr'];
+        for (const id of bollardIds) {
+          const n = NODES[id]; if (!n) continue;
+          for (const ox of [-3.5, 3.5]) {
+            ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(n.x + ox, n.y, 1.8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(n.x + ox, n.y, 0.9, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Optional Path Nodes & IDs overlay
+        if (showNodes) {
+          ctx.font = 'bold 5px sans-serif'; ctx.textAlign = 'center';
+          for (const id of Object.keys(NODES)) {
+            const n = NODES[id];
+            ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(n.x, n.y, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.fillText(id, n.x, n.y - 4);
+          }
+        }
+      }
+
+      function drawSportsComplex() {
+        // Volleyball Courts (492..544, 806..842)
+        ctx.fillStyle = '#c97b49'; ctx.fillRect(492, 806, 52, 36);
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.9;
+        ctx.strokeRect(495, 809, 21, 30); ctx.strokeRect(520, 809, 21, 30);
+
+        // Lawn Tennis Courts (492..544, 856..906)
+        ctx.fillStyle = '#2563eb'; ctx.fillRect(492, 856, 52, 50);
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.9;
+        ctx.strokeRect(496, 860, 20, 42); ctx.strokeRect(520, 860, 20, 42);
+
+        // Vertical 400m Jogging Track & Football Ground (cx=924, cy=886)
+        ctx.strokeStyle = '#b9533c'; ctx.lineWidth = 11;
+        ctx.beginPath(); ctx.ellipse(924, 886, 62, 92, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.48)'; ctx.lineWidth = 0.6;
+        ctx.beginPath(); ctx.ellipse(924, 886, 58, 88, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#3f9142'; ctx.fillRect(876, 822, 96, 128);
+        ctx.fillStyle = '#4ba14e'; for (let y = 822; y < 950; y += 16) ctx.fillRect(876, y, 96, 8);
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.0;
+        ctx.strokeRect(880, 826, 88, 120);
+        ctx.beginPath(); ctx.moveTo(880, 886); ctx.lineTo(968, 886); ctx.stroke();
+        ctx.beginPath(); ctx.arc(924, 886, 12, 0, Math.PI * 2); ctx.stroke();
+
+        // Cricket Ground (cx=922, cy=1028, rx=74, ry=54)
+        ctx.fillStyle = '#469444'; ctx.beginPath(); ctx.ellipse(922, 1028, 74, 54, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.ellipse(922, 1028, 40, 30, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#d4be8a'; ctx.fillRect(919, 1016, 6, 24);
+        ctx.fillStyle = '#1d4ed8'; ctx.fillRect(974, 980, 22, 14); // Pavilion roof
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 0.8; ctx.strokeRect(974, 980, 22, 14);
+      }
+
+      function drawBuildings(t) {
+        for (const b of appState.buildings) {
+          const isSel = b.id === selectedBldgId;
+          ctx.save();
+          if (b.id === 'jogging_track' || b.id === 'football_ground' || b.id === 'cricket_ground' || b.id === 'volleyball_court' || b.id === 'lawn_tennis') {
+            ctx.restore(); continue;
+          }
+
+          if (b.id === 'annapurna' && b.poly) {
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.beginPath(); b.poly.forEach((p, i) => i ? ctx.lineTo(p[0] + 3, p[1] + 4) : ctx.moveTo(p[0] + 3, p[1] + 4)); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#d6cfc0'; ctx.strokeStyle = isSel ? '#fde047' : '#57534e'; ctx.lineWidth = isSel ? 2 : 1;
+            ctx.beginPath(); b.poly.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Solar panels NW & arched canopy
+            ctx.fillStyle = '#1e3a8a'; ctx.fillRect(272, 462, 24, 12);
+            ctx.fillStyle = '#e5e7eb'; ctx.beginPath(); ctx.arc(304, 454, 10, Math.PI, 0); ctx.fill();
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 0.7; ctx.stroke();
+
+          } else if (b.id === 'brahmaputra') {
+            // Authentic dual-wing Brahmaputra Hostel (angled NE wing + south L-wing)
+            ctx.save(); ctx.translate(154, 412); ctx.rotate(-0.48);
+            ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.fillRect(-36 + 3, -18 + 3, 72, 36);
+            ctx.fillStyle = '#d8d2c5'; ctx.strokeStyle = isSel ? '#fde047' : '#52525b'; ctx.lineWidth = isSel ? 1.8 : 0.9;
+            ctx.fillRect(-36, -18, 72, 36); ctx.strokeRect(-36, -18, 72, 36);
+            ctx.fillStyle = '#3b6e3f'; ctx.fillRect(-14, -8, 28, 16);
+            ctx.restore();
+            ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.fillRect(89, 457, 96, 34);
+            ctx.fillStyle = '#d8d2c5'; ctx.strokeStyle = isSel ? '#fde047' : '#52525b'; ctx.lineWidth = isSel ? 1.8 : 0.9;
+            ctx.fillRect(86, 454, 96, 34); ctx.strokeRect(86, 454, 96, 34);
+            ctx.fillStyle = '#1e3a8a'; ctx.fillRect(94, 460, 26, 8);
+
+          } else if (b.id === 'satluj') {
+            const [x, y, w, h] = b.rect;
+            ctx.fillStyle = 'rgba(0,0,0,0.26)'; roundRectPath(ctx, x + 3, y + 4, w, h, 4); ctx.fill();
+            ctx.fillStyle = '#d8d2c5'; ctx.strokeStyle = isSel ? '#fde047' : '#52525b'; ctx.lineWidth = isSel ? 1.8 : 1;
+            roundRectPath(ctx, x, y, w, h, 4); ctx.fill(); ctx.stroke();
+            // Curved north facade accent
+            ctx.fillStyle = '#c5beb0'; ctx.beginPath(); ctx.arc(x + w / 2, y + 18, 22, Math.PI, 0); ctx.fill();
+            // Iconic twin Lawn Tennis Courts in south courtyard!
+            ctx.fillStyle = '#2563eb'; ctx.fillRect(338, 270, 68, 48);
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8;
+            ctx.strokeRect(342, 274, 28, 40); ctx.strokeRect(374, 274, 28, 40);
+
+          } else if (b.id === 'chintapurni') {
+            const [x, y, w, h] = b.rect;
+            ctx.fillStyle = 'rgba(0,0,0,0.26)'; roundRectPath(ctx, x + 3, y + 3, w, h, 3); ctx.fill();
+            ctx.fillStyle = '#d8d2c5'; ctx.strokeStyle = isSel ? '#fde047' : '#52525b'; ctx.lineWidth = isSel ? 1.8 : 1;
+            roundRectPath(ctx, x, y, w, h, 3); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#2e6f3e'; ctx.fillRect(x + 22, y + 16, 34, 24);
+            ctx.fillStyle = '#1e3a8a'; ctx.fillRect(x + 6, y + 6, 18, 10);
+
+          } else if (b.id === 'ravi') {
+            const [x, y, w, h] = b.rect;
+            // 3 vertical chevron wings + blue reflection pool
+            for (const ox of [0, 26, 52]) {
+              ctx.fillStyle = 'rgba(0,0,0,0.24)'; ctx.fillRect(x + ox + 2, y + 3, 20, h);
+              ctx.fillStyle = '#d8d2c5'; ctx.strokeStyle = isSel ? '#fde047' : '#52525b'; ctx.lineWidth = 0.9;
+              ctx.fillRect(x + ox, y, 20, h); ctx.strokeRect(x + ox, y, 20, h);
+              ctx.fillStyle = '#1e3a8a'; ctx.fillRect(x + ox + 3, y + 8, 14, 7);
+            }
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(x + 76, y + 10, 12, h - 20);
+            ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 0.7; ctx.strokeRect(x + 76, y + 10, 12, h - 20);
+
+          } else if (b.id === 'small_garden') {
+            const [x, y, w, h] = b.rect;
+            ctx.fillStyle = '#3f8c42'; roundRectPath(ctx, x, y, w, h, 9); ctx.fill();
+            ctx.strokeStyle = '#2a622d'; ctx.lineWidth = 1.2; ctx.stroke();
+            ctx.strokeStyle = '#ded4be'; ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.moveTo(x + 6, y + h / 2); ctx.quadraticCurveTo(x + w / 2, y + 6, x + w - 6, y + h / 2); ctx.stroke();
+            for (const [fx, fy, c] of [[x + 12, y + 12, '#f59e0b'], [x + 28, y + 14, '#ec4899'], [x + 14, y + 30, '#fde047'], [x + 27, y + 29, '#f97316']]) {
+              ctx.fillStyle = c; ctx.beginPath(); ctx.arc(fx, fy, 3.2, 0, Math.PI * 2); ctx.fill();
+            }
+
+          } else if (b.id === 'rose_garden') {
+            const [x, y, w, h] = b.rect;
+            ctx.fillStyle = '#3b823e'; roundRectPath(ctx, x, y, w, h, 8); ctx.fill();
+            ctx.strokeStyle = '#235927'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.strokeStyle = '#e5dcc5'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(x + w / 2, y + 3); ctx.lineTo(x + w / 2, y + h - 3); ctx.moveTo(x + 3, y + h / 2); ctx.lineTo(x + w - 3, y + h / 2); ctx.stroke();
+            const rPulse = 4 + Math.sin(t * 4) * 1.1;
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(b.x, b.y, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(b.x, b.y, rPulse, 0, Math.PI * 2); ctx.stroke();
+            for (const [rx, ry] of [[x + 10, y + 10], [x + w - 10, y + 10], [x + 10, y + h - 10], [x + w - 10, y + h - 10]]) {
+              ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(rx, ry, 3, 0, Math.PI * 2); ctx.fill();
+            }
+
+          } else if (b.id === 'cafeteria') {
+            const [x, y, w, h] = b.rect;
+            ctx.fillStyle = '#b48a5f'; ctx.fillRect(x - 3, y + h - 10, w + 6, 13); // Timber patio deck
+            ctx.fillStyle = 'rgba(0,0,0,0.24)'; ctx.fillRect(x + 2, y + 3, w, h - 6);
+            ctx.fillStyle = '#475569'; ctx.strokeStyle = isSel ? '#fde047' : '#1e293b'; ctx.lineWidth = isSel ? 1.8 : 1;
+            ctx.fillRect(x, y, w, h - 6); ctx.strokeRect(x, y, w, h - 6);
+            // Parasols
+            for (const px of [x + 8, x + 21, x + 34]) { ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(px, y + h - 3, 3.2, 0, Math.PI * 2); ctx.fill(); }
+
+          } else if (b.id === 'sab') {
+            const [x, y, w, h] = b.rect;
+            ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(x + 4, y + 4, w, h);
+            ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = isSel ? '#fde047' : '#475569'; ctx.lineWidth = isSel ? 2 : 1.2;
+            ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+            ctx.fillStyle = '#334155'; ctx.fillRect(x + 20, y + 20, w - 40, h - 40);
+            // Iconic radial white tensile star-web skylight canopy
+            const cx = b.x, cy = b.y;
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+              const ang = (i * Math.PI) / 4 - 0.12;
+              const r = i % 2 === 0 ? 44 : 26;
+              const px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r;
+              i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+            }
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 0.8;
+            for (let i = 0; i < 8; i++) {
+              const ang = (i * Math.PI) / 4 - 0.12;
+              ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * 44, cy + Math.sin(ang) * 44); ctx.stroke();
+            }
+
+          } else if (b.id === 'auditorium') {
+            ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.arc(b.x + 3, b.y + 4, 28, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(b.x - 18, b.y - 30, 36, 12); // North portico
+            ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = isSel ? '#fde047' : '#475569'; ctx.lineWidth = isSel ? 2 : 1;
+            ctx.beginPath(); ctx.arc(b.x, b.y + 2, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 0.8;
+            ctx.beginPath(); ctx.arc(b.x, b.y + 2, 18, 0, Math.PI * 2); ctx.stroke();
+          } else if (b.id === 'faculty_ground') {
+            // Open lush playground with mowed stripes & faint chalk boundary
+            const [x, y, w, h] = b.rect;
+            ctx.fillStyle = '#4e9646'; roundRectPath(ctx, x, y, w, h, 4); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.06)';
+            for (let sx = x + 6; sx < x + w - 4; sx += 14) ctx.fillRect(sx, y + 4, 7, h - 8);
+            ctx.strokeStyle = 'rgba(255,255,255,0.52)'; ctx.lineWidth = 0.9;
+            ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
+
+          } else if (b.id === 'directors_residence') {
+            // Walled estate compound + multi-wing bungalow + S-loop cream driveway
+            const [x, y, w, h] = b.rect;
+            ctx.fillStyle = '#539149'; roundRectPath(ctx, x, y, w, h, 4); ctx.fill();
+            ctx.strokeStyle = '#365e32'; ctx.lineWidth = 1.6; ctx.stroke();
+            // Sweeping S-loop cream driveway around teardrop island
+            ctx.strokeStyle = '#dfd5c0'; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(x + 48, y + h); ctx.quadraticCurveTo(x + 76, y + 46, x + 56, y + 22); ctx.quadraticCurveTo(x + 46, y + 12, x + 42, y + 32); ctx.stroke();
+            ctx.fillStyle = '#2d6a34'; ctx.beginPath(); ctx.ellipse(x + 60, y + 38, 6, 9, 0.3, 0, Math.PI * 2); ctx.fill();
+            // Multi-wing cream bungalow (west half)
+            ctx.fillStyle = 'rgba(0,0,0,0.24)'; ctx.fillRect(x + 8, y + 16, 30, 38);
+            ctx.fillStyle = '#ece5d8'; ctx.strokeStyle = isSel ? '#fde047' : '#78716c'; ctx.lineWidth = 0.9;
+            ctx.fillRect(x + 6, y + 14, 30, 38); ctx.strokeRect(x + 6, y + 14, 30, 38);
+            ctx.fillStyle = '#c2410c'; ctx.fillRect(x + 12, y + 22, 18, 6); // terracotta trim
+
+          } else if (b.id === 'guest_house') {
+            // Circular west roundabout island + elongated building + coral-pink portico
+            ctx.fillStyle = '#3d7d3a'; ctx.beginPath(); ctx.arc(1108, 54, 8, 0, Math.PI * 2); ctx.fill();
+            const [x, y, w, h] = b.rect;
+            ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.fillRect(x + 2, y + 3, w, h);
+            ctx.fillStyle = '#e5dfd1'; ctx.strokeStyle = isSel ? '#fde047' : '#57534e'; ctx.lineWidth = isSel ? 1.8 : 0.9;
+            ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+            // Coral-pink central south portico canopy
+            ctx.fillStyle = '#f472b6'; ctx.fillRect(b.x - 10, y + h - 4, 20, 8);
+            ctx.strokeStyle = '#9d174d'; ctx.lineWidth = 0.7; ctx.strokeRect(b.x - 10, y + h - 4, 20, 8);
+
+          } else if (b.id === 't5_b_block' || b.id === 'faculty_quarters' || b.id === 't6_residences_8') {
+            const [x, y, w, h] = b.rect;
+            ctx.fillStyle = 'rgba(0,0,0,0.24)'; ctx.fillRect(x + 2, y + 2, w, h);
+            ctx.fillStyle = '#dbd5c9'; ctx.strokeStyle = isSel ? '#fde047' : '#52525b'; ctx.lineWidth = isSel ? 1.8 : 0.8;
+            ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+            // Rooftop solar strips
+            ctx.fillStyle = '#1e3a8a'; ctx.fillRect(x + 8, y + 5, 18, 6); ctx.fillRect(x + w - 26, y + 5, 18, 6);
+
+          } else if (b.id === 'shiv_mandir') {
+            ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(b.x, b.y - 11); ctx.lineTo(b.x + 11, b.y + 9); ctx.lineTo(b.x - 11, b.y + 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI * 2); ctx.fill();
+
+          } else if (b.rect) {
+            const [x, y, w, h] = b.rect;
+            ctx.fillStyle = 'rgba(0,0,0,0.24)'; roundRectPath(ctx, x + 3, y + 3, w, h, 4); ctx.fill();
+            ctx.fillStyle = (b.id === 'senate_hall' || b.id === 'admin_block') ? '#e2e8f0' : (b.id === 'workshop' ? '#94a3b8' : '#d8d2c5');
+            ctx.strokeStyle = isSel ? '#fde047' : '#52525b'; ctx.lineWidth = isSel ? 1.8 : 0.9;
+            roundRectPath(ctx, x, y, w, h, 4); ctx.fill(); ctx.stroke();
+            if (b.id === 'senate_hall' || b.id === 'admin_block') {
+              ctx.fillStyle = '#1e3a8a'; ctx.fillRect(x + 8, y + 10, w - 16, 12);
+              ctx.fillStyle = '#1e3a8a'; ctx.fillRect(x + 8, y + 28, w - 16, 12);
+            }
+          }
+          ctx.restore();
+        }
+
+        // Extra unlabelled Faculty Quarters blocks (Top 2 horizontal blocks) + unlabelled annex north of Director's Residence
+        for (const [ux, uy, uw, uh] of [[1214, 60, 60, 18], [1214, 88, 60, 18], [1166, 66, 20, 32]]) {
+          ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(ux + 2, uy + 2, uw, uh);
+          ctx.fillStyle = '#dbd5c9'; ctx.strokeStyle = '#52525b'; ctx.lineWidth = 0.8;
+          ctx.fillRect(ux, uy, uw, uh); ctx.strokeRect(ux, uy, uw, uh);
+        }
+      }
+
+      function drawEntities(t) {
+        // Swaying trees
+        for (const [tx, ty, r] of TREES) {
+          const sw = Math.sin(t * 1.4 + tx * 0.1) * 0.6;
+          ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.arc(tx + 1.5, ty + 2, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#2d6a34'; ctx.beginPath(); ctx.arc(tx + sw, ty, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#409146'; ctx.beginPath(); ctx.arc(tx + sw - 1, ty - 1, r * 0.55, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // NPCs
+        for (const n of npcs) {
+          const x = n.a[0] + (n.b[0] - n.a[0]) * n.t;
+          const y = n.a[1] + (n.b[1] - n.a[1]) * n.t;
+          ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.arc(x, y + 1.5, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = n.col; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
+        }
+        // Joggers
+        for (const j of joggers) {
+          const x = 924 + Math.cos(j.angle) * 62, y = 886 + Math.sin(j.angle) * 92;
+          ctx.fillStyle = j.col; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
+        }
+        // E-Rickshaw shuttles
+        for (const s of shuttles) {
+          ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.angle);
+          ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(-5, -2.5, 11, 6.2);
+          ctx.fillStyle = '#16a34a'; ctx.fillRect(-5.5, -3.2, 11, 6.4);
+          ctx.fillStyle = '#fde047'; ctx.fillRect(-3.5, -2.4, 7, 4.8);
+          ctx.restore();
+        }
+        // Butterflies
+        for (const bf of butterflies) {
+          const x = bf.cx + Math.cos(bf.a) * bf.r, y = bf.cy + Math.sin(bf.a * 1.4) * bf.r * 0.7;
+          ctx.fillStyle = bf.col; ctx.beginPath(); ctx.arc(x, y, 1.3, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Active Route Preview Trail
+        if (player.path.length > 0) {
+          ctx.strokeStyle = player.mode === 'car' ? '#ef4444' : player.mode === 'bike' ? '#38bdf8' : '#fde047';
+          ctx.lineWidth = 2.6; ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.moveTo(player.x, player.y);
+          for (const p of player.path) ctx.lineTo(p.x, p.y);
+          ctx.stroke(); ctx.setLineDash([]);
+        }
+
+        // Player Avatar (Walk / Bicycle / Car)
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        ctx.rotate(player.facing);
+        if (player.mode === 'car') {
+          ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(-7, -3.8, 15, 9);
+          ctx.fillStyle = '#ef4444'; roundRectPath(ctx, -7.5, -4.5, 15, 9, 2.5); ctx.fill();
+          ctx.fillStyle = '#e0f2fe'; ctx.fillRect(-2.5, -3.5, 6, 7);
+        } else if (player.mode === 'bike') {
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-4.5, 0, 1.8, 0, Math.PI * 2); ctx.arc(4.5, 0, 1.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, 0, 2.9, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.arc(0, 1.6, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, 0, 4.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(1.6, 0, 1.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+
+        // Lighting Overlay (Day / Sunset / Night)
+        if (timeMode === 'sunset') {
+          ctx.fillStyle = 'rgba(249, 115, 22, 0.16)'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+        } else if (timeMode === 'night') {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.52)'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+        }
+      }
+
+      function drawLabels() {
+        const z = cam.zoom;
+        const fontSize = Math.max(5.5, Math.min(13, 10.5 / Math.max(0.5, z)));
+        ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const majorIds = new Set([
+          'main_gate', 'chenab', 'beas', 'satluj', 'brahmaputra', 'chintapurni',
+          'annapurna', 'ravi', 'sac', 'senate_hall', 'admin_block', 'sab',
+          'auditorium', 'library', 'ideal_shivalik_mess', 'faculty_ground',
+          'directors_residence', 'guest_house', 'football_ground', 'cricket_ground',
+          'lecture_hall', 'workshop', 'chem_dept', 'satish_dhawan',
+          'jc_bose', 'ramanujan', 'shiv_mandir'
+        ]);
+
+        for (const b of appState.buildings) {
+          if (z < 0.72 && !majorIds.has(b.id)) continue;
+          let ly = b.y;
+          if (b.id === 'jogging_track') ly = b.y - 102;
+          if (b.id === 'shiv_mandir') ly = b.y - 18;
+
+          const label = (appState.visited.has(b.id) ? '✓ ' : '') + b.name;
+          const tw = ctx.measureText(label).width;
+          const pw = tw + 7, ph = fontSize + 4;
+
+          ctx.fillStyle = b.id === selectedBldgId ? 'rgba(14, 165, 233, 0.94)' : 'rgba(15, 23, 42, 0.80)';
+          ctx.strokeStyle = b.id === selectedBldgId ? '#fde047' : 'rgba(255, 255, 255, 0.18)';
+          ctx.lineWidth = b.id === selectedBldgId ? 1.1 : 0.6;
+          roundRectPath(ctx, b.x - pw / 2, ly - ph / 2, pw, ph, 3);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(label, b.x, ly + 0.3);
+        }
+      }
+
+      function drawRestrictedZone() {
+        const rx = 1094, ry = 178, rw = 184, rh = 448;
+        ctx.save();
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.12)';
+        roundRectPath(ctx, rx, ry, rw, rh, 6);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([8, 5]);
+        roundRectPath(ctx, rx, ry, rw, rh, 6);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const label = '🔒 Restricted (No Students)';
+        const fs = Math.max(6, Math.min(11, 9 / Math.max(0.5, cam.zoom)));
+        ctx.font = `800 ${fs}px system-ui, -apple-system, sans-serif`;
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 10, ph = fs + 5;
+        const lx = rx + rw / 2, ly = ry + 11;
+        ctx.fillStyle = 'rgba(153, 27, 27, 0.92)';
+        ctx.strokeStyle = '#fca5a5';
+        ctx.lineWidth = 0.8;
+        roundRectPath(ctx, lx - pw / 2, ly - ph / 2, pw, ph, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, lx, ly + 0.3);
+        ctx.restore();
+      }
+
+      function render(tSec) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const vw = canvas.width / dpr, vh = canvas.height / dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#2f5b31'; ctx.fillRect(0, 0, vw, vh);
+
+        ctx.save();
+        ctx.translate(vw / 2, vh / 2);
+        ctx.scale(cam.zoom, cam.zoom);
+        ctx.translate(-cam.x, -cam.y);
+
+        if (terrainCanvas) ctx.drawImage(terrainCanvas, 0, 0, WORLD_W, WORLD_H);
+        else drawStaticTerrain(ctx);
+
+        drawSportsComplex();
+        drawRoads();
+        drawRestrictedZone();
+        drawBuildings(tSec);
+        drawEntities(tSec);
+        drawLabels();
+        ctx.restore();
+
+        renderMinimap();
+      }
+
+      function renderMinimap() {
+        const mw = mmCanvas.width, mh = mmCanvas.height;
+        const sx = mw / WORLD_W, sy = mh / WORLD_H;
+        mCtx.fillStyle = '#274d29'; mCtx.fillRect(0, 0, mw, mh);
+        for (const e of EDGES) {
+          const a = NODES[e.a], b = NODES[e.b];
+          mCtx.strokeStyle = e.type === 'main' ? (overlayOn ? '#ef4444' : '#64748b') : e.type === 'small' ? (overlayOn ? '#3b82f6' : '#c7bfa9') : '#e2d7c0';
+          mCtx.lineWidth = e.type === 'main' ? 1.8 : 1;
+          mCtx.beginPath(); mCtx.moveTo(a.x * sx, a.y * sy); mCtx.lineTo(b.x * sx, b.y * sy); mCtx.stroke();
+        }
+        mCtx.fillStyle = '#fde047'; mCtx.beginPath(); mCtx.arc(player.x * sx, player.y * sy, 2.8, 0, Math.PI * 2); mCtx.fill();
+        const vw = (window.innerWidth / cam.zoom) * sx, vh = (window.innerHeight / cam.zoom) * sy;
+        mCtx.strokeStyle = 'rgba(255,255,255,0.85)'; mCtx.lineWidth = 1;
+        mCtx.strokeRect(cam.x * sx - vw / 2, cam.y * sy - vh / 2, vw, vh);
+      }
+
+      /* =========================================================================
+       * 8. SIMULATION LOOP & STRICT MODE ENFORCEMENT
+       * ========================================================================= */
+      const keys = Object.create(null);
+      function update(dt) {
+        // Smooth camera lerp
+        cam.x += (cam.targetX - cam.x) * Math.min(1, dt * 8);
+        cam.y += (cam.targetY - cam.y) * Math.min(1, dt * 8);
+        cam.zoom += (cam.targetZoom - cam.zoom) * Math.min(1, dt * 8);
+        clampCamera();
+        updateZoomBadge();
+
+        // NPCs, joggers, shuttles, butterflies
+        for (const n of npcs) {
+          const len = Math.hypot(n.b[0] - n.a[0], n.b[1] - n.a[1]) || 1;
+          n.t += (n.spd / len) * dt * n.dir;
+          if (n.t >= 1) { n.t = 1; n.dir = -1; }
+          else if (n.t <= 0) { n.t = 0; n.dir = 1; }
+        }
+        for (const j of joggers) j.angle += dt * 0.42;
+        for (const s of shuttles) {
+          const a = s.loop[s.seg];
+          const b = s.loop[(s.seg + 1) % s.loop.length];
+          const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+          s.t += (38 / len) * dt;
+          if (s.t >= 1) { s.t -= 1; s.seg = (s.seg + 1) % s.loop.length; }
+          const na = s.loop[s.seg];
+          const nb = s.loop[(s.seg + 1) % s.loop.length];
+          s.x = na[0] + (nb[0] - na[0]) * s.t;
+          s.y = na[1] + (nb[1] - na[1]) * s.t;
+          s.angle = Math.atan2(nb[1] - na[1], nb[0] - na[0]);
+        }
+        for (const bf of butterflies) bf.a += dt * 1.9;
+
+        // Player movement (WASD / Arrows + Shift Sprint or Click/Tap Dijkstra route)
+        let mx = 0, my = 0;
+        if (keys['ArrowUp'] || keys['KeyW']) my -= 1;
+        if (keys['ArrowDown'] || keys['KeyS']) my += 1;
+        if (keys['ArrowLeft'] || keys['KeyA']) mx -= 1;
+        if (keys['ArrowRight'] || keys['KeyD']) mx += 1;
+
+        const baseSpeed = player.mode === 'car' ? 145 : player.mode === 'bike' ? 105 : 64;
+        const sprint = (keys['ShiftLeft'] || keys['ShiftRight']) ? 1.45 : 1;
+        const surface = getRoadTypeUnder(player.x, player.y);
+        const roadBoost = surface ? 1.25 : 0.85;
+
+        if (mx !== 0 || my !== 0) {
+          player.path = [];
+          player.targetBldgId = null;
+          player.dropoffNote = null;
+          const mag = Math.hypot(mx, my);
+          const vx = (mx / mag) * baseSpeed * sprint * roadBoost * dt;
+          const vy = (my / mag) * baseSpeed * sprint * roadBoost * dt;
+          const nx = Math.max(8, Math.min(WORLD_W - 8, player.x + vx));
+          const ny = Math.max(8, Math.min(WORLD_H - 8, player.y + vy));
+          const nextSurf = getRoadTypeUnder(nx, ny);
+          const now = performance.now();
+
+          if (player.mode === 'car' && nextSurf && nextSurf !== 'main') {
+            if (now - lastWarning > 1600) {
+              lastWarning = now;
+              showToast(nextSurf === 'small' ? '🚫 Cars not allowed on Cycle/Foot lanes — press B or 1!' : '🚫 Pedestrian-only zone! Press 1 to walk.');
+            }
+          } else if (player.mode === 'bike' && (nextSurf === 'stairs' || nextSurf === 'footpath')) {
+            setTravelMode('walk');
+            showToast(nextSurf === 'stairs' ? '🚶 Auto-dismounted on stairs (walk only).' : '🚶 Auto-dismounted on pedestrian footpath.');
+            player.x = nx; player.y = ny;
+            player.facing = Math.atan2(vy, vx);
+          } else {
+            player.x = nx; player.y = ny;
+            player.facing = Math.atan2(vy, vx);
+            player.walkPhase += dt * (player.mode === 'walk' ? 8 : 5);
+          }
+        } else if (player.path.length > 0) {
+          const tgt = player.path[0];
+          const dx = tgt.x - player.x, dy = tgt.y - player.y;
+          const dist = Math.hypot(dx, dy);
+          const step = baseSpeed * 1.25 * dt;
+          if (dist <= step) {
+            player.x = tgt.x; player.y = tgt.y;
+            player.path.shift();
+            if (player.path.length === 0) {
+              if (player.dropoffNote) {
+                showToast(player.dropoffNote, 2800);
+                player.dropoffNote = null;
+              }
+              if (player.targetBldgId) {
+                checkDiscovery(player.targetBldgId);
+                player.targetBldgId = null;
+              }
+            }
+          } else {
+            player.x += (dx / dist) * step;
+            player.y += (dy / dist) * step;
+            player.facing = Math.atan2(dy, dx);
+            player.walkPhase += dt * 7;
+          }
+        }
+
+        for (const b of appState.buildings) {
+          if (!appState.visited.has(b.id) && Math.hypot(b.x - player.x, b.y - player.y) < 34) {
+            checkDiscovery(b.id);
+          }
+        }
+      }
+
+      function updateXpBadge() {
+        const el = document.getElementById('xpDisplay');
+        if (el) el.textContent = `⭐ ${appState.xp} XP`;
+      }
+      updateXpBadge();
+
+      function checkDiscovery(bldgId) {
+        if (appState.visited.has(bldgId)) return;
+        const b = appState.buildings.find(x => x.id === bldgId);
+        if (!b) return;
+        appState.visited.add(b.id);
+        appState.xp += 50;
+        updateXpBadge();
+        playDiscoveryChime();
+        saveState();
+        showToast(`🎉 Discovered ${b.name}! (+50 XP)`, 2200);
+      }
+
+      function setTravelMode(newMode) {
+        player.mode = newMode;
+        const surf = getRoadTypeUnder(player.x, player.y);
+        if (newMode === 'car' && surf && surf !== 'main') {
+          const carNode = nearestNode(player.x, player.y, adjCar);
+          if (carNode) {
+            player.x = NODES[carNode].x;
+            player.y = NODES[carNode].y;
+            showToast('🚗 Moved car to nearest main car road.');
+          }
+        } else if (newMode === 'bike' && (surf === 'stairs' || surf === 'footpath')) {
+          const bikeNode = nearestNode(player.x, player.y, adjBike);
+          if (bikeNode) {
+            player.x = NODES[bikeNode].x;
+            player.y = NODES[bikeNode].y;
+            showToast('🚲 Moved cycle to nearest cycle-friendly lane.');
+          }
+        }
+        document.querySelectorAll('[data-mode]').forEach(btn => {
+          btn.classList.remove('active', 'active-walk', 'active-bike', 'active-car');
+          if (btn.dataset.mode === newMode) btn.classList.add('active-' + newMode);
+        });
+        if (player.path.length > 0) {
+          const last = player.path[player.path.length - 1];
+          travelToCoords(last.x, last.y, player.targetBldgId);
+        }
+      }
+
+      function travelToCoords(tx, ty, bldgId) {
+        const adj = player.mode === 'car' ? adjCar : player.mode === 'bike' ? adjBike : adjWalk;
+        const startId = nearestNode(player.x, player.y, adj);
+        const endId = nearestNode(tx, ty, adj);
+        player.targetBldgId = bldgId || null;
+        player.dropoffNote = null;
+
+        if (!startId || !endId) {
+          player.path = [{ x: tx, y: ty }];
+          return;
+        }
+        const route = dijkstra(startId, endId, adj);
+        player.path = route.length > 0 ? route : [{ x: NODES[endId].x, y: NODES[endId].y }];
+
+        const endNode = NODES[endId];
+        const gap = Math.hypot(tx - endNode.x, ty - endNode.y);
+        if (player.mode === 'car' && gap > 30) {
+          player.dropoffNote = '🚗 Drop-off at nearest car road (no car access further). Press 1 to walk!';
+        } else if (player.mode === 'bike' && gap > 30) {
+          player.dropoffNote = '🚲 Parked at nearest cycle lane (pedestrian-only ahead).';
+        } else if (player.mode === 'walk' && bldgId) {
+          player.path.push({ x: tx, y: ty });
+        }
+      }
+
+      /* =========================================================================
+       * 9. INPUT, TOUCH GESTURES & UI WIRING
+       * ========================================================================= */
+      function screenToWorld(sx, sy) {
+        const vw = window.innerWidth, vh = window.innerHeight;
+        return {
+          x: (sx - vw / 2) / cam.zoom + cam.x,
+          y: (sy - vh / 2) / cam.zoom + cam.y
+        };
+      }
+
+      function hitTestBuilding(wx, wy, isTouch = false) {
+        const pad = isTouch ? Math.max(6, 10 / Math.max(0.5, cam.zoom)) : 0;
+        const hitR = isTouch ? Math.max(28, 22 / Math.max(0.45, cam.zoom)) : 28;
+        for (let i = appState.buildings.length - 1; i >= 0; i--) {
+          const b = appState.buildings[i];
+          if (b.rect && wx >= b.rect[0] - pad && wx <= b.rect[0] + b.rect[2] + pad && wy >= b.rect[1] - pad && wy <= b.rect[1] + b.rect[3] + pad) return b;
+          if (Math.hypot(wx - b.x, wy - b.y) <= hitR) return b;
+        }
+        return null;
+      }
+
+      function handleMapTap(clientX, clientY, isTouch = false) {
+        const w = screenToWorld(clientX, clientY);
+        const hit = hitTestBuilding(w.x, w.y, isTouch);
+        if (hit) { openInfoCard(hit); travelToCoords(hit.x, hit.y, hit.id); }
+        else travelToCoords(w.x, w.y, null);
+      }
+
+      // Multi-touch Gesture Engine (Pinch-to-Zoom + Pan + Double-Tap Zoom + Two-Finger Tap Zoom Out)
+      const activePointers = new Map();
+      let isPanning = false, movedDist = 0, panSX = 0, panSY = 0;
+      let pinchState = null, wasPinching = false, suppressTap = false;
+      let twoFingerStart = null, twoFingerMaxDelta = 0;
+      let lastTap = null, pendingTapTimer = null, isDoubleTapCandidate = false;
+
+      function initPinchFromActive() {
+        const pts = Array.from(activePointers.values());
+        if (pts.length < 2) { pinchState = null; return; }
+        const p1 = pts[0], p2 = pts[1];
+        const midX = (p1.x + p2.x) / 2, midY = (p1.y + p2.y) / 2;
+        const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        const midWorld = screenToWorld(midX, midY);
+        pinchState = {
+          startDist: Math.max(10, dist),
+          startZoom: cam.zoom,
+          anchorWorldX: midWorld.x,
+          anchorWorldY: midWorld.y,
+          startMidX: midX,
+          startMidY: midY
+        };
+      }
+      function clearPendingTap() {
+        if (pendingTapTimer) { clearTimeout(pendingTapTimer); pendingTapTimer = null; }
+      }
+      function resetAllGestures() {
+        activePointers.clear();
+        isPanning = false;
+        draggingBldg = null;
+        pinchState = null;
+        wasPinching = false;
+        suppressTap = false;
+        twoFingerStart = null;
+        twoFingerMaxDelta = 0;
+        isDoubleTapCandidate = false;
+        clearPendingTap();
+      }
+
+      // Block native Safari/Android browser pinch-zoom & overscroll on canvas
+      canvas.addEventListener('touchstart', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+        canvas.addEventListener(evt, (e) => { e.preventDefault(); }, { passive: false });
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+
+        if (activePointers.size >= 2) {
+          // Transition cleanly into two-finger pinch-to-zoom & pan
+          if (draggingBldg) { saveState(); draggingBldg = null; }
+          isPanning = false;
+          suppressTap = true;
+          wasPinching = true;
+          isDoubleTapCandidate = false;
+          lastTap = null;
+          clearPendingTap();
+          initPinchFromActive();
+          if (pinchState) {
+            twoFingerStart = { t: performance.now(), midX: pinchState.startMidX, midY: pinchState.startMidY };
+            twoFingerMaxDelta = 0;
+          }
+          return;
+        }
+
+        // Single pointer down
+        const w = screenToWorld(e.clientX, e.clientY);
+        movedDist = 0;
+        suppressTap = false;
+        wasPinching = false;
+        isDoubleTapCandidate = false;
+
+        if (e.pointerType === 'touch' && lastTap) {
+          const dt = performance.now() - lastTap.t;
+          const dd = Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y);
+          if (dt < 290 && dd < 38) {
+            isDoubleTapCandidate = true;
+            clearPendingTap();
+          }
+        }
+
+        if (dragBldgMode && !isDoubleTapCandidate) {
+          const hit = hitTestBuilding(w.x, w.y, e.pointerType === 'touch');
+          if (hit) { draggingBldg = hit; return; }
+        }
+        isPanning = true;
+        panSX = e.clientX; panSY = e.clientY;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+        }
+
+        if (activePointers.size >= 2 && pinchState) {
+          const pts = Array.from(activePointers.values());
+          const p1 = pts[0], p2 = pts[1];
+          const midX = (p1.x + p2.x) / 2, midY = (p1.y + p2.y) / 2;
+          const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+          if (twoFingerStart) {
+            twoFingerMaxDelta = Math.max(
+              twoFingerMaxDelta,
+              Math.hypot(midX - twoFingerStart.midX, midY - twoFingerStart.midY),
+              Math.abs(dist - pinchState.startDist)
+            );
+          }
+          const newZoom = clampZoom(pinchState.startZoom * (dist / pinchState.startDist));
+          cam.zoom = cam.targetZoom = newZoom;
+          cam.x = cam.targetX = pinchState.anchorWorldX - (midX - window.innerWidth / 2) / newZoom;
+          cam.y = cam.targetY = pinchState.anchorWorldY - (midY - window.innerHeight / 2) / newZoom;
+          clampCamera();
+          updateZoomBadge();
+          return;
+        }
+
+        if (draggingBldg) {
+          const w = screenToWorld(e.clientX, e.clientY);
+          const dx = w.x - draggingBldg.x, dy = w.y - draggingBldg.y;
+          draggingBldg.x = w.x; draggingBldg.y = w.y;
+          if (draggingBldg.rect) { draggingBldg.rect[0] += dx; draggingBldg.rect[1] += dy; }
+          return;
+        }
+        if (!isPanning) return;
+        const dx = e.clientX - panSX, dy = e.clientY - panSY;
+        const step = Math.hypot(dx, dy);
+        movedDist += step;
+        if (movedDist >= (e.pointerType === 'touch' ? 10 : 6)) {
+          isDoubleTapCandidate = false;
+          lastTap = null;
+          clearPendingTap();
+        }
+        panSX = e.clientX; panSY = e.clientY;
+        cam.x -= dx / cam.zoom; cam.y -= dy / cam.zoom;
+        cam.targetX = cam.x; cam.targetY = cam.y;
+        clampCamera();
+      });
+
+      function onPointerFinish(e, isCancel) {
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) { }
+        const hadPointer = activePointers.has(e.pointerId);
+        activePointers.delete(e.pointerId);
+        if (!hadPointer && !isPanning && !draggingBldg) return;
+
+        if (draggingBldg) { saveState(); draggingBldg = null; if (activePointers.size === 0) return; }
+
+        // Two-finger pinch / two-finger tap -> one finger lifted
+        if (wasPinching) {
+          if (twoFingerStart && !isCancel && (performance.now() - twoFingerStart.t) < 260 && twoFingerMaxDelta < 18) {
+            zoomAtScreenPoint(0.62, twoFingerStart.midX, twoFingerStart.midY, false);
+          }
+          twoFingerStart = null;
+          pinchState = null;
+          if (activePointers.size === 1) {
+            // Seamlessly continue panning with the remaining finger
+            const rem = activePointers.values().next().value;
+            panSX = rem.x; panSY = rem.y;
+            isPanning = true;
+            return;
+          }
+          if (activePointers.size >= 2) {
+            initPinchFromActive();
+            return;
+          }
+          isPanning = false;
+          wasPinching = false;
+          suppressTap = false;
+          return;
+        }
+
+        const tapThreshold = e.pointerType === 'touch' ? 10 : 6;
+        if (!isCancel && isPanning && !suppressTap && movedDist < tapThreshold) {
+          if (isDoubleTapCandidate) {
+            isDoubleTapCandidate = false;
+            lastTap = null;
+            clearPendingTap();
+            zoomAtScreenPoint(1.65, e.clientX, e.clientY, false);
+          } else if (e.pointerType === 'touch') {
+            const tx = e.clientX, ty = e.clientY;
+            lastTap = { t: performance.now(), x: tx, y: ty };
+            clearPendingTap();
+            pendingTapTimer = setTimeout(() => {
+              pendingTapTimer = null;
+              lastTap = null;
+              handleMapTap(tx, ty, true);
+            }, 250);
+          } else {
+            handleMapTap(e.clientX, e.clientY, false);
+          }
+        }
+        if (activePointers.size === 0) {
+          isPanning = false;
+          isDoubleTapCandidate = false;
+          suppressTap = false;
+        }
+      }
+      window.addEventListener('pointerup', (e) => onPointerFinish(e, false));
+      window.addEventListener('pointercancel', (e) => onPointerFinish(e, true));
+      window.addEventListener('blur', () => { resetAllGestures(); Object.keys(keys).forEach(k => keys[k] = false); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) resetAllGestures(); });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        zoomAtScreenPoint(factor, e.clientX, e.clientY, false);
+      }, { passive: false });
+
+      mmCanvas.addEventListener('click', (e) => {
+        const r = mmCanvas.getBoundingClientRect();
+        const wx = ((e.clientX - r.left) / r.width) * WORLD_W;
+        const wy = ((e.clientY - r.top) / r.height) * WORLD_H;
+        cam.targetX = wx; cam.targetY = wy;
+        travelToCoords(wx, wy, null);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+        keys[e.code] = true;
+        if (e.code === 'Digit1') setTravelMode('walk');
+        else if (e.code === 'KeyB') setTravelMode('bike');
+        else if (e.code === 'KeyC') setTravelMode('car');
+        else if (e.code === 'Equal' || e.code === 'NumpadAdd') zoomAtScreenPoint(1.25, window.innerWidth / 2, window.innerHeight / 2, false);
+        else if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoomAtScreenPoint(0.8, window.innerWidth / 2, window.innerHeight / 2, false);
+        else if (e.code === 'Digit0') setQuickView('full');
+        else if (e.code === 'KeyH') { playHorn(); showToast(player.mode === 'car' ? '📢 Honk!' : player.mode === 'bike' ? '🔔 Tring tring!' : '👋 Hello!', 1000); }
+        else if (e.code === 'Space' || e.code === 'Enter') {
+          const near = appState.buildings.reduce((best, b) => {
+            const d = Math.hypot(b.x - player.x, b.y - player.y);
+            return (!best || d < best.d) ? { b, d } : best;
+          }, null);
+          if (near && near.d < 65) openInfoCard(near.b);
+        }
+      });
+      window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+      // UI Wiring
+      document.querySelectorAll('[data-qv]').forEach(btn => btn.addEventListener('click', () => setQuickView(btn.dataset.qv)));
+      document.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => setTravelMode(btn.dataset.mode)));
+      document.getElementById('btnHorn').addEventListener('click', () => playHorn());
+      document.getElementById('btnZoomIn').addEventListener('click', () => zoomAtScreenPoint(1.35, window.innerWidth / 2, window.innerHeight / 2, false));
+      document.getElementById('btnZoomOut').addEventListener('click', () => zoomAtScreenPoint(0.74, window.innerWidth / 2, window.innerHeight / 2, false));
+      document.getElementById('btnZoomFit').addEventListener('click', () => setQuickView('full'));
+
+      function toggleOverlay(val) {
+        overlayOn = val;
+        document.getElementById('btnOverlay').classList.toggle('overlay-on', overlayOn);
+        document.getElementById('chkOverlay').checked = overlayOn;
+      }
+      document.getElementById('btnOverlay').addEventListener('click', () => toggleOverlay(!overlayOn));
+      document.getElementById('chkOverlay').addEventListener('change', (e) => toggleOverlay(e.target.checked));
+      document.getElementById('chkNodes').addEventListener('change', (e) => showNodes = e.target.checked);
+      document.getElementById('chkDragBldg').addEventListener('change', (e) => dragBldgMode = e.target.checked);
+      document.getElementById('chkMute').checked = appState.muted;
+      document.getElementById('chkMute').addEventListener('change', (e) => { appState.muted = e.target.checked; saveState(); });
+
+      const timeModes = ['day', 'sunset', 'night'];
+      const timeIcons = { day: '☀️ Day', sunset: '🌇 Sunset', night: '🌙 Night' };
+      document.getElementById('btnTime').addEventListener('click', () => {
+        timeMode = timeModes[(timeModes.indexOf(timeMode) + 1) % 3];
+        document.getElementById('btnTime').textContent = timeIcons[timeMode];
+      });
+
+      // Legend & Minimap collapse
+      document.getElementById('legendHeader').addEventListener('click', () => {
+        const p = document.getElementById('legendPanel');
+        p.classList.toggle('collapsed');
+        document.getElementById('legendArrow').textContent = p.classList.contains('collapsed') ? '▸' : '▾';
+      });
+      document.getElementById('minimapHeader').addEventListener('click', () => {
+        const p = document.getElementById('minimapWrap');
+        p.classList.toggle('collapsed');
+        document.getElementById('minimapArrow').textContent = p.classList.contains('collapsed') ? '▸' : '▾';
+      });
+
+      // Drawers
+      const placesDrawer = document.getElementById('placesDrawer');
+      const devPopover = document.getElementById('devPopover');
+      const infoCard = document.getElementById('infoCard');
+      document.getElementById('btnPlaces').addEventListener('click', () => {
+        const opening = !placesDrawer.classList.contains('open');
+        placesDrawer.classList.toggle('open', opening);
+        if (opening) {
+          if (window.innerWidth <= 780) { infoCard.classList.remove('open'); devPopover.classList.remove('open'); }
+          renderPlaces();
+        }
+      });
+      document.getElementById('closePlaces').addEventListener('click', () => placesDrawer.classList.remove('open'));
+      document.getElementById('btnDev').addEventListener('click', () => {
+        const opening = !devPopover.classList.contains('open');
+        devPopover.classList.toggle('open', opening);
+        if (opening) infoCard.classList.remove('open');
+        if (opening && window.innerWidth <= 780) placesDrawer.classList.remove('open');
+      });
+      document.getElementById('closeDev').addEventListener('click', () => devPopover.classList.remove('open'));
+      document.getElementById('closeCard').addEventListener('click', () => infoCard.classList.remove('open'));
+      document.getElementById('placesSearch').addEventListener('input', renderPlaces);
+
+      function renderPlaces() {
+        const q = document.getElementById('placesSearch').value.trim().toLowerCase();
+        const list = document.getElementById('placesList'); list.innerHTML = '';
+        const cats = ['Hostel', 'Food', 'Dining', 'Academic', 'Admin & Governance', 'Nature / Garden', 'Hangout', 'Sports', 'Residential', 'Guest / Hospitality', 'Landmark'];
+        for (const c of cats) {
+          const items = appState.buildings.filter(b => b.category === c && (!q || b.name.toLowerCase().includes(q)));
+          if (!items.length) continue;
+          const h = document.createElement('div'); h.className = 'place-cat'; h.textContent = c; list.appendChild(h);
+          for (const b of items) {
+            const el = document.createElement('div'); el.className = 'place-item';
+            el.innerHTML = `<span>${b.icon || '📍'} ${b.name}</span><span style="font-size:10px;color:#38bdf8;">Go →</span>`;
+            el.addEventListener('click', () => {
+              cam.targetX = b.x; cam.targetY = b.y;
+              openInfoCard(b); travelToCoords(b.x, b.y, b.id);
+              if (window.innerWidth < 720) placesDrawer.classList.remove('open');
+            });
+            list.appendChild(el);
+          }
+        }
+      }
+
+      function openInfoCard(b) {
+        selectedBldgId = b.id;
+        devPopover.classList.remove('open');
+        if (window.innerWidth <= 780) placesDrawer.classList.remove('open');
+        document.getElementById('cardIcon').textContent = b.icon || '🏢';
+        document.getElementById('cardTitle').textContent = b.name;
+        document.getElementById('cardCatBadge').textContent = b.category;
+        document.getElementById('cardHours').textContent = b.hours || 'Open';
+        document.getElementById('cardSubtitle').textContent = b.subtitle || '';
+        document.getElementById('editName').value = b.name;
+        document.getElementById('editCat').value = b.category;
+        document.getElementById('editDesc').value = b.description || '';
+        infoCard.classList.add('open');
+      }
+      document.getElementById('btnSaveInfo').addEventListener('click', () => {
+        const b = appState.buildings.find(x => x.id === selectedBldgId);
+        if (!b) return;
+        b.name = document.getElementById('editName').value.trim() || b.name;
+        b.category = document.getElementById('editCat').value;
+        b.description = document.getElementById('editDesc').value;
+        saveState(); openInfoCard(b); renderPlaces();
+        showToast('💾 Saved changes to ' + b.name);
+      });
+      document.getElementById('btnTravelHere').addEventListener('click', () => {
+        const b = appState.buildings.find(x => x.id === selectedBldgId);
+        if (b) travelToCoords(b.x, b.y, b.id);
+      });
+
+      document.getElementById('btnAddPin').addEventListener('click', () => {
+        const id = 'custom_' + Date.now();
+        const b = { id, name: 'Custom Pin', category: 'Landmark', x: Math.round(cam.x), y: Math.round(cam.y), rect: [Math.round(cam.x) - 12, Math.round(cam.y) - 12, 24, 24], icon: '📌', hours: 'Anytime', description: 'Editable custom campus marker.' };
+        appState.buildings.push(b); saveState(); openInfoCard(b); renderPlaces();
+        showToast('📌 Custom pin placed at camera center!');
+      });
+      document.getElementById('btnResetEdits').addEventListener('click', () => {
+        appState.buildings = JSON.parse(JSON.stringify(DEFAULT_BUILDINGS));
+        appState.visited = new Set(); appState.xp = 0;
+        document.getElementById('xpDisplay').textContent = '⭐ 0 XP';
+        saveState(); renderPlaces();
+        showToast('↺ Reset all buildings to default layout.');
+      });
+      document.getElementById('btnExport').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ schemaVersion: SCHEMA_VERSION, buildings: appState.buildings }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'iit_ropar_campus_v15.json'; a.click();
+        URL.revokeObjectURL(url);
+        showToast('⬇ Exported JSON!');
+      });
+      document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importFile').click());
+      document.getElementById('importFile').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const d = JSON.parse(r.result);
+            if (Array.isArray(d.buildings)) {
+              appState.buildings = d.buildings; saveState(); renderPlaces();
+              showToast('⬆ Imported ' + d.buildings.length + ' buildings!');
+            }
+          } catch (_) { showToast('⚠️ Invalid JSON file'); }
+        };
+        r.readAsText(f);
+      });
+
+      /* =========================================================================
+       * 10. RESIZE, SYNCHRONOUS FIRST RENDER & RAF LOOP
+       * ========================================================================= */
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(window.innerWidth * dpr);
+        canvas.height = Math.round(window.innerHeight * dpr);
+        canvas.style.width = window.innerWidth + 'px';
+        canvas.style.height = window.innerHeight + 'px';
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        cam.zoom = clampZoom(cam.zoom);
+        cam.targetZoom = clampZoom(cam.targetZoom);
+        clampCamera();
+        updateZoomBadge();
+        updateLayoutOffsets();
+      }
+      if (window.innerWidth <= 780) {
+        document.getElementById('legendPanel').classList.add('collapsed');
+        document.getElementById('legendArrow').textContent = '▸';
+        document.getElementById('minimapWrap').classList.add('collapsed');
+        document.getElementById('minimapArrow').textContent = '▸';
+      }
+      window.addEventListener('resize', resize);
+      window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+      if (typeof ResizeObserver !== 'undefined') {
+        try { new ResizeObserver(updateLayoutOffsets).observe(document.getElementById('topBar')); } catch (_) { }
+      }
+      resize();
+      render(0); // Synchronous first frame so preview is never blank
+
+      let lastTs = performance.now();
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        update(dt);
+        render(ts / 1000);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+
+</html>
