@@ -529,12 +529,15 @@ for x, y in ((1958, 846), (1958, 813)): fine(x, y, x + .5, y + .5, 0, 1.12, 'ste
 hut(1283, 40, 1295, 49, 1.5, 'wood', 'kgreen')   # Cafe Backyard has no picture yet
 # White four-panel roofs on posts: where Google's 2026 imagery shows them. The hostels' own cycles stand in the open (Yatharth), in long
 # rows by the entrances. Chintpurni's rows, on its north and east, are a guess.
-def shelter(x, y, up=False):
-    w, h = (15, 26) if up else (26, 15); a, b = x - w / 2, y - h / 2
+# Each stands on a concrete floor a little above the grass; the one by Burger House is much higher, with a ramp up to it (Yatharth).
+def shelter(x, y, up=False, lift=.1, ramp=False):
+    w, h = (15, 26) if up else (26, 15); a, b = x - w / 2, y - h / 2; fine(a - .6, b - .6, a + w + .6, b + h + .6, 0, lift, 'misc2')
+    if ramp:
+        for q in range(16): fine(x - 2.4, b + h + .6 + q * .75, x + 2.4, b + h + 1.35 + q * .75, 0, lift * (1 - (q + .5) / 16), 'misc2')
     for p in (0, 1):
-        for q in (0, 1): fine(a + p * (w / 2 + .75), b + q * (h / 2 + .75), a + w / 2 - .75 + p * (w / 2 + .75), b + h / 2 - .75 + q * (h / 2 + .75), .9, 1, 'lines')
-        for q in (0, 1): fine(a + p * (w - .5), b + q * (h - .5), a + p * (w - .5) + .5, b + q * (h - .5) + .5, 0, .9, 'kdark')
-for x, y, up in ((721.5, 884.5, 0), (649.5, 901, 0), (594, 1027, 0), (841, 937, 1), (1147.5, 890.5, 0), (1194, 890, 0)): shelter(x, y, up)
+        for q in (0, 1): fine(a + p * (w / 2 + .75), b + q * (h / 2 + .75), a + w / 2 - .75 + p * (w / 2 + .75), b + h / 2 - .75 + q * (h / 2 + .75), .9 + lift, 1 + lift, 'lines')
+        for q in (0, 1): fine(a + p * (w - .5), b + q * (h - .5), a + p * (w - .5) + .5, b + q * (h - .5) + .5, lift, .9 + lift, 'kdark')
+for x, y, up in ((721.5, 884.5, 0), (649.5, 901, 0), (594, 1027, 0), (841, 937, 1), (1147.5, 890.5, 0), (1194, 890, 0)): shelter(x, y, up, *((.36, True) if x == 841 else ()))
 def cycles(x0, y0, x1, y1):   # a row of parked cycles from one end to the other: two wheels, a frame and a seat each
     up = y1 - y0 > x1 - x0; n = int(max(x1 - x0, y1 - y0) // 1.5)
     for q in range(n):   # 1.7 m long, 1 m tall
