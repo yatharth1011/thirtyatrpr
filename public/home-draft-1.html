@@ -1584,7 +1584,7 @@ var WORLD = (function(){
 var gl, cv, cam = { x: 399, z: 140, d: 330, yaw: .42, pitch: .74 }, off = { x: 0, y: 0 }, W = 1, H = 1, dpr = 1, D = null, ready = false;
 var prog, U = {}, vao, count = 0, cube, texH, texS, H0, HT, M0, kinds = [], EX = {}, light = null, glow = -1, dirty = false, raf = 0, last = 0;
 var fly = null, run = null, resting = false, me = { x: 0, z: 0, a: 0, step: 0, on: false }, coins = [], onframe = function(){}, calm = false;
-var tick = 0, wx = { cloud: 0, rain: 0, fog: 0, wind: [0, 0], storm: false }, drift = [0, 0], flash = 0, nextFlash = 0, pace = 40, slow = 0, timer = 0, skyP, rainP, bare;
+var tick = 0, wx = { cloud: 0, rain: 0, fog: 0, wind: [0, 0], storm: false }, drift = [0, 0], flash = 0, nextFlash = 0, pace = 40, slow = 0, timer = 0, skyP, rainP, landP, bare, rings = [], around = null, lens, fast = true;
 var SKYF = 'uniform vec3 uS1,uS2,uHalo,uSd;uniform float uCl;' +
 'vec3 base(vec3 d){float e=clamp(d.y,0.,1.);vec3 c=mix(uS2,uS1,pow(min(1.,e*2.1),.62));float a=max(dot(normalize(d.xz+1e-5),normalize(uSd.xz+1e-5)),0.);return c+uHalo*(pow(a,5.)*exp(-e*4.5)*.42+pow(max(dot(d,uSd),0.),60.)*.32);}' +
 'float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}' +
@@ -1600,14 +1600,31 @@ var QS = '#version 300 es\nprecision highp float;in vec2 v;out vec4 o;' + SKYF +
 'float bw=(acos(clamp(dot(d,-uSd),-1.,1.))-.7)/.055;if(uBow>0.&&bw>0.&&bw<1.)c=mix(c,clamp(abs(mod((1.-bw)*4.8+vec3(0,4,2),6.)-3.)-1.,0.,1.),uBow*.45);' +
 'vec2 p=floor(d.xz/(d.y+.075)*9.+uDrift);float n=cl(p),t=.74-uCl*.52;if(n>t){float den=smoothstep(t,t+.06,n),sh=smoothstep(-.05,.1,cl(p+normalize(uSd.xz+1e-5)*2.)-n+.02);vec3 cc=mix(uS2*1.02+uSunC*.32+.05,uS1*.45+uS2*.42,clamp(sh*.45+uCl*.25+uRain*.35,0.,.95));c=mix(c,cc,den*.93*smoothstep(.0,.07,d.y));}}' +
 'o=vec4(mix(c,uS2,uFog*.9),1);}';
-// Rain: three sheets of slanted streaks, the near one longest and quickest.
-var QR = '#version 300 es\nprecision highp float;in vec2 v;out vec4 o;uniform vec2 uPx;uniform float uTime,uRain,uSlant,uNight;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}' +
-'void main(){vec2 p=(v*.5+.5)*uPx;float a=0.;for(int i=0;i<3;i++){float z=1.+float(i)*.7;vec2 q=vec2(p.x+p.y*uSlant,p.y)*z;float x=floor(q.x/2.),r=hs(vec2(x,float(i)));float y=q.y/260.+uTime*(3.4-float(i)*.5)*(.85+.3*r)+r*40.;if(hs(vec2(x,floor(y)+float(i)*9.))<uRain*.085)a+=step(fract(y),.2)*(.5-float(i)*.1);}o=vec4(vec3(.8,.88,1.)*(1.-.35*uNight),1.)*min(a,.55);}';
+// Haze shared by the campus and the land round it. Distances are in views (uD), so zooming in clears the air as it does for real.
+var HAZE = 'uniform float uD,uFog,uRain;float haze(vec3 V,vec3 w,vec2 dr){float l=length(V),s=l/uD;float f=(.014+uFog*1.5+uRain*(.05+.12*ns(w.xz*.02+dr*2.)))*pow(max(s-.45,0.),1.4)*(uFog>0.?.75+.5*ns(w.xz*.03+dr*.6)*1.4:1.)*(1.1-.4*clamp(w.y/12.,0.,1.));return clamp(1.-exp(-f-4.*pow(l/11000.,4.)),0.,1.);}';
+// The land round the campus, from build/surroundings.py: k is the cover (trees, scrub, grass, fields, buildings, bare, water).
+var LV = '#version 300 es\nprecision highp float;layout(location=0) in vec3 p;layout(location=1) in uvec2 k;uniform mat4 uVP;uniform vec2 uOff;out vec3 w;flat out int n;flat out int m;void main(){w=vec3(p.x,p.y*.5-.06,p.z);n=int(k.x);m=int(k.y);gl_Position=uVP*vec4(w,1);gl_Position.xy+=uOff*gl_Position.w;}';
+var LF = '#version 300 es\nprecision highp float;in vec3 w;flat in int n;flat in int m;out vec4 o;' + SKYF + HAZE + 'uniform vec3 uSun,uSunC,uAmb,uEye;uniform float uNight,uTime;uniform vec2 uDrift;' +
+'void main(){vec3 N=n==0?vec3(0,1,0):n==1?vec3(1,0,0):n==2?vec3(-1,0,0):n==3?vec3(0,0,1):vec3(0,0,-1);vec2 q=w.xz-N.xz*.05;float fine=clamp(1.4-length(fwidth(w.xz))*.35,0.,1.),mid=clamp(1.3-length(fwidth(w.xz))*.03,0.,1.);vec3 col;float em=0.;' +
+'float r=hs(floor(q*2.))-.5,b=hs(floor(q/4.)+3.);vec2 g=q+10.*vec2(ns(q*.011),ns(q*.011+9.));vec2 fd=floor(g/vec2(52.,37.));float f=hs(fd+2.);' +
+'if(m==0)col=mix(vec3(.16,.4,.18),vec3(.28,.52,.22),b*mid+.3*(1.-mid));else if(m==1)col=mix(vec3(.44,.5,.26),vec3(.36,.46,.24),b);else if(m==2)col=mix(vec3(.45,.6,.28),vec3(.56,.62,.34),ns(q*.05));' +
+'else if(m==3){col=f<.44?vec3(.33,.58,.24):f<.66?vec3(.43,.66,.29):f<.75?vec3(.86,.76,.25):f<.88?vec3(.55,.66,.33):vec3(.68,.55,.38);col=mix(vec3(.44,.6,.29),col,.35+.65*mid);col*=1.-.07*step(.5,fract((hs(fd)>.5?g.x:g.y)*.5))*fine;}' +
+'else if(m==4){col=b<.45?vec3(.86,.83,.77):b<.62?vec3(.78,.62,.5):b<.8?vec3(.72,.73,.74):vec3(.9,.78,.62);if(n>0){float wn=step(.35,fract(w.y))*step(.4,fract((q.x+q.y)*.8));col=mix(col,vec3(.3,.36,.44),wn*.7*fine);em=wn*fine*step(.45,hs(floor((q.x+q.y)*.8+w.y*vec2(7,3))))*uNight;}em=max(em,(1.-fine)*step(.86,hs(floor(q/3.)))*uNight*.9);}' +
+'else if(m==5)col=mix(vec3(.72,.64,.5),vec3(.62,.55,.42),ns(q*.06));else col=vec3(.2,.42,.55);' +
+'col*=1.+r*.12*fine;float lit=1.;if(uCl>.12&&uCl<.93)lit=1.-.6*smoothstep(.62-uCl*.3,.72-uCl*.3,cl(floor(w.xz/2.)*.16+uDrift*.5));col*=1.-.24*uRain;vec3 L=uAmb*(n==0?1.:n<3?.8:.9)+uSunC*max(dot(N,uSun),0.)*lit;' +
+'vec3 V=w-uEye;vec3 hz=base(normalize(vec3(V.x,0.,V.z)));vec3 c=mix(col*L,vec3(1.,.8,.45),em);if(m==6){vec3 R=reflect(normalize(V),vec3(0,1,0));c=mix(c,base(R),.72)+uSunC*pow(max(dot(normalize(R+.02*vec3(ns(q*.7+uTime)-.5,0.,ns(q*.7-uTime)-.5)),uSd),0.),90.)*1.2;}o=vec4(mix(c,hz,haze(V,w,uDrift)),1);}';
+// Rain: real drops in the air in front of the camera. Each keeps its place in the world while it falls, so near ones pass fast and far
+// ones hang back, and the wind leans them all the same way.
+var RV = '#version 300 es\nprecision highp float;uniform mat4 uVP;uniform vec2 uOff,uPx,uWind;uniform vec3 uC;uniform float uTime,uRain;out vec2 v;out float a;float h(float n){return fract(sin(n*12.9898)*43758.5453);}' +
+'void main(){float i=float(gl_InstanceID);vec3 B=vec3(76.,58.,76.);vec3 s=vec3(h(i+.1),h(i+.37),h(i+.71));float z=h(i+.93);vec3 d=vec3(uWind.x*26.+(z-.5)*1.5,-46.-14.*z,uWind.y*26.+(s.x-.5)*1.5);vec3 p=uC+mod(s*B+d*uTime-uC,B)-B*.5;' +
+'float ln=.032+.02*z;vec4 A=uVP*vec4(p,1),E=uVP*vec4(p+d*ln,1);vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);if(A.w<3.||E.w<3.){gl_Position=vec4(2,2,2,1);return;}vec2 P=A.xy/A.w,Q=E.xy/E.w,t=(Q-P)*uPx;float L=max(length(t),.001);vec2 nn=vec2(-t.y,t.x)/L;' +
+'float wd=clamp(46./A.w,.9,2.6);vec2 S=mix(P,Q,q.y)+nn*(q.x-.5)*2.*wd/uPx*1.6;v=vec2(q.x*2.-1.,q.y);a=smoothstep(3.,12.,A.w)*(1.-smoothstep(46.,74.,A.w))*(.35+.65*z)*min(1.,L/6.);gl_Position=vec4(S+uOff,0,1);}';
+var RF = '#version 300 es\nprecision highp float;in vec2 v;in float a;out vec4 o;uniform vec3 uS1,uS2;uniform float uNight,uRain;void main(){float e=(1.-v.x*v.x)*smoothstep(0.,.55,v.y)*(1.-smoothstep(.86,1.,v.y));o=vec4(mix(uS1*.4+uS2*.6,vec3(.93,.97,1.),.62-.3*uNight),1.)*e*a*(.2+.22*uRain)*(1.-.35*uNight);}';
 var VS = '#version 300 es\nprecision highp float;layout(location=0) in vec3 p;layout(location=1) in uvec2 k;uniform mat4 uVP,uM;uniform int uMat;uniform vec2 uOff,uWind;uniform float uTime;out vec3 w;flat out vec3 n;flat out int m;' +
 'const vec3 N[6]=vec3[6](vec3(0,1,0),vec3(1,0,0),vec3(-1,0,0),vec3(0,0,1),vec3(0,0,-1),vec3(0,-1,0));' +
 'void main(){vec4 q=uM*vec4(p*.25,1);w=q.xyz;n=normalize(mat3(uM)*N[k.x]);m=uMat<0?int(k.y):uMat;if(m>=8&&m<14){float a=length(uWind);q.xz+=(uWind*(.55+.45*sin(uTime*(1.4+a*2.2)+q.x*.11+q.z*.07))+vec2(uWind.y,-uWind.x)*.35*sin(uTime*3.1+q.x*.5))*q.y*.2;}gl_Position=uVP*q;gl_Position.xy+=uOff*gl_Position.w;}';
 var FS = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;in vec3 w;flat in vec3 n;flat in int m;out vec4 o;' +
-'uniform sampler2D uH,uS;uniform vec3 uSun,uSunC,uAmb;uniform sampler2D uL;uniform vec2 uTent;uniform int uGlow,uMat;uniform float uNight,uTime,uRain,uFog,uD;uniform vec3 uEye;uniform vec2 uDrift;' + SKYF +
+'uniform sampler2D uH,uS;uniform vec3 uSun,uSunC,uAmb;uniform sampler2D uL;uniform vec2 uTent;uniform int uGlow,uMat;uniform float uNight,uTime;uniform vec3 uEye;uniform vec2 uDrift;' + SKYF + HAZE +
 'float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}' +
 'float ht(ivec2 c){ivec2 s=textureSize(uH,0);if(c.x<0||c.y<0||c.x>=s.x||c.y>=s.y)return 0.;return texelFetch(uH,c,0).r*255.;}' +
 'void main(){vec3 q=w-n*.02;ivec2 c=ivec2(floor(q.xz));bool dyn=uMat>=0;vec3 px=floor(q*8.);float far=clamp(1.3-length(fwidth(w*8.))*.62,0.,1.);' +
@@ -1634,7 +1651,6 @@ var FS = '#version 300 es\nprecision highp float;precision highp int;precision h
 ' if(n.y<.5&&q.y<-.28-.25*step(.5,h1(vec3(px.x+px.z,1.,2.))))col=vec3(.62,.41,.25)*(1.+r*.3);if(q.y<-2.2)col=vec3(.5,.49,.56)*(1.+r*.25);}' +
 'else if(m==2)col=vec3(.9,.77,.52)*(1.+r*.14);else if(m==3)col=vec3(.79,.75,.68)*(1.+r*.1);else if(m==4)col=vec3(.9,.82,.7)*(1.+r*.12);' +
 'else if(m==5){float ch=mod(float(c.x+c.y),2.);col=mix(vec3(.88,.78,.67),vec3(.94,.86,.76),ch)*(1.+r*.08);}else if(m==6)col=vec3(.78,.5,.38)*(1.+r*.08);' +
-'else if(m==7&&(c.x<0||c.y<0||c.x>=textureSize(uH,0).x||c.y>=textureSize(uH,0).y)){vec2 g=w.xz+14.*vec2(ns(w.xz*.012),ns(w.xz*.012+9.));float f=h1(vec3(floor(g/vec2(46.,34.)),2.));col=(f<.3?vec3(.31,.56,.24):f<.55?vec3(.42,.65,.29):f<.72?vec3(.56,.7,.36):f<.88?vec3(.77,.64,.46):vec3(.66,.62,.38))*(.95+.08*step(.5,fract(g.y*.5))*far+r*.1);}' +
 'else if(m==7)col=mix(vec3(.7,.6,.38),vec3(.55,.66,.33),step(.55,h1(vec3(floor(w.xz/5.),4.))*.6+rb*.4))*(1.+r*.24);' +
 'else if(m<14){col=m==8?vec3(.17,.5,.22):m==9?vec3(.24,.57,.25):m==10?vec3(.13,.43,.25):m==11?vec3(.36,.6,.24):m==12?vec3(.33,.6,.24):vec3(.5,.66,.27);col*=1.+r*.42;' +
 ' if(n.y>.5)col*=1.08;}' +
@@ -1645,10 +1661,10 @@ var FS = '#version 300 es\nprecision highp float;precision highp int;precision h
 '  a=max(a,step(y,ht(c-ivec2(1,0)))*(1.-f.x));a=max(a,step(y,ht(c+ivec2(1,0)))*f.x);a=max(a,step(y,ht(c-ivec2(0,1)))*(1.-f.y));a=max(a,step(y,ht(c+ivec2(0,1)))*f.y);ao=1.-a*.34;}' +
 ' else if(n.y<.5&&w.y>0.)ao=.78+.22*clamp(w.y/2.,0.,1.);}' +
 'if(uCl>.12&&uCl<.93)lit*=1.-.6*smoothstep(.62-uCl*.3,.72-uCl*.3,cl(floor(w.xz/2.)*.16+uDrift*.5));' +
-'float wet=0.;if(uRain>0.&&!dyn){col*=1.-.24*uRain;if(n.y>.5&&w.y<.3){wet=smoothstep(.6,.68,ns(floor(w.xz*2.)*.11))*uRain*((m>1&&m<7)?.55:.16);if(far>.15&&h1(vec3(floor(w.xz*3.),floor(uTime*9.)))>1.-.012*uRain)col+=.35;}}' +
+'float wet=0.;if(uRain>0.&&!dyn){col*=1.-.24*uRain;if(n.y>.5&&w.y<.3){wet=smoothstep(.6,.68,ns(floor(w.xz*2.)*.11))*uRain*((m>1&&m<7)?.55:.16);float near=clamp(1.5-length(fwidth(w.xz))*9.,0.,1.);if(near>0.){vec2 u=w.xz*1.6,i=floor(u);float t=fract(uTime*1.3+h1(vec3(i,1.)));vec2 e=fract(u)-.5-.25*(vec2(h1(vec3(i,2.)),h1(vec3(i,3.)))-.5);float d=length(e),on=step(h1(vec3(i,floor(uTime*1.3+h1(vec3(i,1.))))),.25+.6*uRain);' +
+'col+=on*near*((1.-smoothstep(0.,.05,abs(d-t*.42)))*(1.-t)*(.1+wet*.6)+(1.-smoothstep(.03,.07,d))*step(t,.12)*.4);}}}' +
 'float d=max(dot(n,uSun),0.);float side=n.y>.5?1.:n.y<-.5?.5:abs(n.x)>.5?.8:.9;vec3 L=uAmb*side*ao+uSunC*d*lit;' +
-'vec3 V=w-uEye;vec3 hz=base(normalize(vec3(V.x,0.,V.z)));vec3 c3=mix(mix(col*L,col,em),uS1*.5+uS2*.5,wet);float ds=length(V)/uD,ed=700.+min(min(w.x,w.z),min(float(textureSize(uH,0).x)-w.x,float(textureSize(uH,0).y)-w.z));' +
-'float fg=1.-exp(-(.03+uFog*1.5+uRain*.07)*pow(max(ds-.45,0.),1.4)*(uFog>0.?.75+.5*ns(w.xz*.03+uDrift*.6)*1.4:1.)*(1.1-.4*clamp(w.y/12.,0.,1.)));o=vec4(mix(c3,hz,clamp(max(fg,1.-smoothstep(20.,520.,ed)),0.,1.)),1);}';
+'vec3 V=w-uEye;vec3 hz=base(normalize(vec3(V.x,0.,V.z)));vec3 c3=mix(mix(col*L,col,em),uS1*.5+uS2*.5,wet);o=vec4(mix(c3,hz,haze(V,w,uDrift)),1);}';
 
 function sh(t, s){ var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if(!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x; }
 function unrle(a, n){ var o = new Uint8Array(n), k = 0; for(var i = 0; i < a.length; i += 2){ o.fill(a[i], k, k + a[i + 1]); k += a[i + 1]; } return o; }
@@ -1685,8 +1701,6 @@ function mesh(){
       v = e;
     }
   });
-  // Farmland goes on to the horizon on every side.
-  [[-700, -700, nx + 700, 0], [-700, ny, nx + 700, ny + 700], [-700, 0, 0, ny], [nx, 0, nx + 700, ny]].forEach(function(q){ face(0, 7, [q[0],0,q[1], q[0],0,q[3], q[2],0,q[3], q[2],0,q[1]]); });
   HT = H0.slice();
   for(k = 0; k < D.trees.length; k += 3){
     var tx = D.trees[k] + .5, tz = D.trees[k + 1] + .5, s = D.trees[k + 2], t = (D.trees[k] * 7 + D.trees[k + 1] * 13) % 29, lm = t === 0 ? 12 : t === 1 ? 13 : 8 + t % 4;
@@ -1731,11 +1745,12 @@ function matrices(){
   var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
   var f = [-sy * cp, -sp, -cy * cp], r = [cy, 0, -sy], u = [-sy * sp, cp, -cy * sp];
   eye = [cam.x - f[0] * cam.d, 1.5 - f[1] * cam.d, cam.z - f[2] * cam.d]; B = { f: f, r: r, u: u };
-  var dot = function(a){ return a[0] * eye[0] + a[1] * eye[1] + a[2] * eye[2]; }, n = Math.max(2, cam.d * .2), z = cam.d * 4 + 1500, asp = Math.min(W / H, 1.5);
+  var dot = function(a){ return a[0] * eye[0] + a[1] * eye[1] + a[2] * eye[2]; }, n = Math.max(2, cam.d * .2), z = cam.d * 4 + 2500, asp = Math.min(W / H, 1.5);
   // On a wide screen the height sets the scale; on a tall one the width does, so a phone doesn't see only a sliver.
   var fy = F * Math.min(1, W / H / .8), fx = fy * H / W;
   B.fx = fx; B.fy = fy;
-  VP = mul(new Float32Array([fx,0,0,0, 0,fy,0,0, 0,0,-(z + n) / (z - n),-1, 0,0,-2 * z * n / (z - n),0]), new Float32Array([r[0],u[0],-f[0],0, r[1],u[1],-f[1],0, r[2],u[2],-f[2],0, -dot(r),-dot(u),dot(f),1]));
+  var V = new Float32Array([r[0],u[0],-f[0],0, r[1],u[1],-f[1],0, r[2],u[2],-f[2],0, -dot(r),-dot(u),dot(f),1]);
+  lens = function(n, z){ return mul(new Float32Array([fx,0,0,0, 0,fy,0,0, 0,0,-(z + n) / (z - n),-1, 0,0,-2 * z * n / (z - n),0]), V); }; VP = lens(n, z);
 }
 function project(x, y, z){
   var w = VP[3] * x + VP[7] * y + VP[11] * z + VP[15]; if(w <= 0) return null;
@@ -1776,23 +1791,62 @@ function shared(p, u){   // what both the ground and the sky need to know
   gl.uniform3fv(u.uSunC, light.sun); gl.uniform3fv(u.uAmb, light.amb.map(function(v){ return v + flash * .5; })); gl.uniform2f(u.uOff, off.x, off.y);
 }
 function drawSky(){
-  // The campus is an island in the drawing, so the far edge of its farmland stands in for the horizon: the sky is lowered to meet it.
-  var x = B.f[0], z = B.f[2], h = Math.hypot(x, z), far = 1e9; x /= h; z /= h;
-  if(Math.abs(x) > 1e-4) far = Math.min(far, ((x > 0 ? D.nx + 700 : -700) - eye[0]) / x); if(Math.abs(z) > 1e-4) far = Math.min(far, ((z > 0 ? D.ny + 700 : -700) - eye[2]) / z);
   var u = skyP.u; gl.useProgram(skyP.p); gl.bindVertexArray(bare); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); shared(skyP.p, u);
-  gl.uniform3fv(u.uF, B.f); gl.uniform3fv(u.uR, B.r); gl.uniform3fv(u.uU, B.u); gl.uniform2f(u.uFx, B.fx, B.fy); gl.uniform1f(u.uDrop, eye[1] / Math.max(60, far)); gl.uniform3fv(u.uMd, light.moonAt); gl.uniform1f(u.uBow, wx.bow || 0);
+  gl.uniform3fv(u.uF, B.f); gl.uniform3fv(u.uR, B.r); gl.uniform3fv(u.uU, B.u); gl.uniform2f(u.uFx, B.fx, B.fy); gl.uniform1f(u.uDrop, eye[1] / 12000); gl.uniform3fv(u.uMd, light.moonAt); gl.uniform1f(u.uBow, wx.bow || 0);
   gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
 }
+function drawLand(from, to, vp){
+  if(!rings.length) return; var u = landP.u; gl.useProgram(landP.p); shared(landP.p, u); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform3fv(u.uSun, light.dir); gl.uniform3fv(u.uEye, eye); gl.uniform1f(u.uD, cam.d);
+  for(var i = from; i < to; i++){ gl.bindVertexArray(rings[i].vao); gl.drawElements(gl.TRIANGLES, rings[i].n, gl.UNSIGNED_INT, 0); }
+}
+// One ring of land as flat-topped blocks: neighbours of the same cover and height join into one long top, and a side is drawn wherever the
+// next block is lower. Trees and houses stand a few blocks up. Blocks under the campus or an inner ring are left out.
+function ringMesh(R, inner){
+  var n = R.n, k = unrle(R.k, n * n), h = unrle(R.h, n * n), s = R.s, y = new Int16Array(n * n), P = [], K = [], I = [], v = 0, skip = new Uint8Array(n * n), i, j, a;
+  var hash = function(a, b){ var t = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return t - Math.floor(t); };
+  for(j = 0; j < n; j++) for(i = 0; i < n; i++){
+    a = j * n + i; var X = R.x + i * s, Z = R.z + j * s, c = k[a], r = hash(X, Z), up = 0, edge = !inner && X + s > -6 && Z + s > -6 && X < D.nx + 6 && Z < D.ny + 6;
+    if(inner ? X >= inner.x && Z >= inner.z && X < inner.x + inner.n * inner.s && Z < inner.z + inner.n * inner.s : X >= 0 && Z >= 0 && X + s <= D.nx && Z + s <= D.ny) skip[a] = 1;
+    if(!edge && s < 60) up = c === 0 ? (r < .74 ? 3 + Math.floor(r * 5) : 0) : c === 4 ? (r < .6 ? 2 + Math.floor(r * 7) : 0) : c === 1 ? (r < .2 ? 1 : 0) : 0;
+    y[a] = (h[a] - 20) * R.u * 2 + up - (c === 6 && !edge ? 2 : 0);
+  }
+  var quad = function(nn, m, q){ for(var t = 0; t < 12; t++) P.push(q[t]); K.push(nn, m, nn, m, nn, m, nn, m); I.push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4; };
+  for(j = 0; j < n; j++) for(i = 0; i < n; ){
+    a = j * n + i; if(skip[a]){ i++; continue; }
+    var e = i + 1; while(e < n && e - i < 64 && !skip[j * n + e] && k[j * n + e] === k[a] && y[j * n + e] === y[a]) e++;
+    var x0 = R.x + i * s, x1 = R.x + e * s, z0 = R.z + j * s, z1 = z0 + s, t = y[a], m = k[a]; quad(0, m, [x0,t,z0, x0,t,z1, x1,t,z1, x1,t,z0]);
+    var o = e < n && !skip[a + e - i] ? y[j * n + e] : t; if(o < t) quad(1, m, [x1,o,z1, x1,o,z0, x1,t,z0, x1,t,z1]);
+    o = i > 0 && !skip[a - 1] ? y[a - 1] : t; if(o < t) quad(2, m, [x0,o,z0, x0,o,z1, x0,t,z1, x0,t,z0]);
+    [[1, 3], [-1, 4]].forEach(function(d){
+      if(j + d[0] < 0 || j + d[0] >= n) return;
+      for(var q = i; q < e; ){ var b = (j + d[0]) * n + q, lo = skip[b] ? t : y[b], f = q + 1; while(f < e && (skip[b + f - q] ? t : y[b + f - q]) === lo) f++;
+        if(lo < t){ var xa = R.x + q * s, xb = R.x + f * s; quad(d[1], m, d[0] > 0 ? [xa,lo,z1, xb,lo,z1, xb,t,z1, xa,t,z1] : [xb,lo,z0, xa,lo,z0, xa,t,z0, xb,t,z0]); } q = f; }
+    });
+    i = e;
+  }
+  var va = gl.createVertexArray(), b1 = gl.createBuffer(), b2 = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(va);
+  gl.bindBuffer(gl.ARRAY_BUFFER, b1); gl.bufferData(gl.ARRAY_BUFFER, new Int16Array(P), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.SHORT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, b2); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(K), gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribIPointer(1, 2, gl.UNSIGNED_BYTE, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I), gl.STATIC_DRAW); gl.bindVertexArray(null);
+  return { vao: va, n: I.length };
+}
+// Until the real land arrives (or if it can't be fetched) the same rings are plain fields, so there is always a horizon.
+function setLand(list){
+  around = list; if(!ready) return;
+  var L = list || [[4, 768], [16, 3072], [64, 12288]].map(function(r){ var n = 2 * r[1] / r[0]; return { s: r[0], n: n, x: 384 - r[1], z: 256 - r[1], u: 1, k: [3, n * n], h: [20, n * n] }; });
+  rings.forEach(function(r){ gl.deleteVertexArray(r.vao); }); rings = L.map(function(r, i){ return ringMesh(r, L[i - 1]); }); touch();
+}
 function drawRain(){
-  if(!wx.rain) return; var u = rainP.u, across = wx.wind[0] * B.r[0] + wx.wind[1] * B.r[2];
-  gl.useProgram(rainP.p); gl.bindVertexArray(bare); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  gl.uniform2f(u.uPx, W, H); gl.uniform1f(u.uTime, tick); gl.uniform1f(u.uRain, wx.rain); gl.uniform1f(u.uSlant, .06 + across * .6); gl.uniform1f(u.uNight, light.night);
-  gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+  if(!wx.rain || calm) return; var u = rainP.u, k = 30;
+  gl.useProgram(rainP.p); gl.bindVertexArray(bare); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); shared(rainP.p, u);
+  gl.uniformMatrix4fv(u.uVP, false, lens(1, 200)); gl.uniform2f(u.uPx, W, H); gl.uniform2f(u.uWind, wx.wind[0], wx.wind[1]); gl.uniform1f(u.uTime, tick % 600); gl.uniform3f(u.uC, eye[0] + B.f[0] * k, eye[1] + B.f[1] * k, eye[2] + B.f[2] * k);
+  var gust = .82 + .18 * Math.sin(tick * .7) * Math.sin(tick * .23 + 1); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.round((500 + 6500 * wx.rain) * gust * (pace > 100 ? .4 : 1)));
+  gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
 }
 function draw(quiet){
   dirty = false; if(!ready || !light) return;
   matrices(); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  drawSky(); gl.useProgram(prog); gl.bindVertexArray(vao); shared(prog, U); gl.uniform3fv(U.uEye, eye); gl.uniform1f(U.uD, cam.d); gl.uniform2f(U.uWind, wx.wind[0], wx.wind[1]);
+  drawSky(); drawLand(1, 3, lens(Math.max(6, eye[1] * .4), 32000)); gl.clear(gl.DEPTH_BUFFER_BIT); drawLand(0, 1, VP); gl.useProgram(prog); gl.bindVertexArray(vao); shared(prog, U); gl.uniform3fv(U.uEye, eye); gl.uniform1f(U.uD, cam.d); gl.uniform2f(U.uWind, wx.wind[0], wx.wind[1]);
   gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform1i(U.uGlow, glow); gl.uniform3fv(U.uSun, light.dir);
   gl.uniformMatrix4fv(U.uM, false, new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1])); gl.uniform1i(U.uMat, -1);
   gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
@@ -1823,9 +1877,10 @@ function frame(now){
   if(!calm){
     var real = Math.min(200, now - (frame.was || now)) / 1000; frame.was = now; tick += real; drift[0] += (wx.wind[0] * 1.6 + .05) * real; drift[1] += (wx.wind[1] * 1.6 + .02) * real;
     if(wx.storm){ if(now > nextFlash){ if(nextFlash) flash = 1; nextFlash = now + 7000 + Math.random() * 9000; } flash = Math.max(0, flash - real * 2.2); } else flash = nextFlash = 0;   // one soft flash, seconds apart, never a flicker
+    if(wx.rain && fast && !resting && !busy){ if(real > .03) frame.late = (frame.late || 0) + 1; else frame.late = Math.max(0, (frame.late || 0) - 1); if(frame.late > 25) fast = false; }   // rain runs at full speed only where the device keeps up
     if(!busy){ slow = real * 1000 > pace + 70 ? slow + 1 : Math.max(0, slow - 1); if(slow > 14){ pace = 220; slow = 0; } }   // a phone that can't keep up gets a slower sky
   }
-  draw(!moved); if(fly || run) kick(); else if(!calm){ clearTimeout(timer); timer = setTimeout(kick, pace > 100 ? pace : resting ? 90 : pace - 8); }
+  draw(!moved); if(fly || run) kick(); else if(!calm){ clearTimeout(timer); timer = setTimeout(kick, wx.rain && fast && !resting && pace < 100 ? 0 : pace > 100 ? pace : resting ? 90 : pace - 8); }
 }
 function kick(){ if(!raf && ready) raf = requestAnimationFrame(frame); }
 function touch(){ if(!dirty){ dirty = true; if(!fly && !run && ready) kick(); } }
@@ -1865,20 +1920,21 @@ return {
     var setup = function(){
       var link = function(v, f){ var p = gl.createProgram(), u = {}; gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
         for(var i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--){ var n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p: p, u: u }; };
-      var main = link(VS, FS); prog = main.p; U = main.u; skyP = link(QV, QS); rainP = link(QV, QR); bare = gl.createVertexArray();
+      var main = link(VS, FS); prog = main.p; U = main.u; skyP = link(QV, QS); rainP = link(RV, RF); landP = link(LV, LF); bare = gl.createVertexArray();
       gl.useProgram(prog); gl.uniform1i(gl.getUniformLocation(prog, 'uL'), 2); gl.uniform2fv(gl.getUniformLocation(prog, 'uTent'), D.tent);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, kinds); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.uniform1i(U.uH, 0); gl.uniform1i(U.uS, 1);
       mesh(); texH = tex(0, H0); texS = tex(1, new Uint8Array(D.nx * D.ny)); shadeKey = '';
       gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
     };
-    setup(); ready = true; matrices();
+    setup(); ready = true; setLand(around); matrices();
     // A phone may drop the drawing context in the background: build it again when it comes back.
     cv.addEventListener('webglcontextlost', function(e){ e.preventDefault(); ready = false; });
-    cv.addEventListener('webglcontextrestored', function(){ setup(); ready = true; if(light) shade(light.dir); kick(); });
+    cv.addEventListener('webglcontextrestored', function(){ rings = []; setup(); ready = true; setLand(around); if(light) shade(light.dir); kick(); });
     return true;
   },
   size: function(w, h){ W = w; H = h; dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); touch(); },
   light: function(l, w){ light = l; wx = w; if(ready) shade(l.dir); touch(); },
+  land: setLand,
   rest: function(on){ resting = on; },   // an app covers most of the scene: draw it less often
   glow: function(id){ var g = id ? D.kinds.findIndex(function(k){ return k[0] === id; }) : -1; if(g !== glow){ glow = g; touch(); } },
   // to: {x,z,d,yaw,pitch,follow}, o: where the middle of the free part of the screen is (-1..1)
@@ -1888,7 +1944,7 @@ return {
     fly = { a: { x: cam.x, z: cam.z, d: cam.d, yaw: cam.yaw, pitch: cam.pitch, ox: off.x, oy: off.y }, b: b, t0: performance.now(), ms: ms, up: to.follow ? 0 : Math.min(60, Math.hypot(b.x - cam.x, b.z - cam.z) * .25) };
     last = performance.now(); kick();
   },
-  turn: function(dy, dp){ fly = null; if(run) run.follow = false; cam.yaw += dy; cam.pitch = Math.max(.16, Math.min(1.25, cam.pitch + dp)); touch(); },
+  turn: function(dy, dp){ fly = null; if(run) run.follow = false; cam.yaw += dy; cam.pitch = Math.max(.1, Math.min(1.25, cam.pitch + dp)); touch(); },
   zoom: function(k){ fly = null; cam.d = Math.max(50, Math.min(900, cam.d * k)); touch(); },
   stand: function(x, z){ var p = route([x, z], [x, z]); run = null; coins = []; me.on = true; me.x = p ? p[0][0] : x; me.z = p ? p[0][1] : z; me.a = cam.yaw; touch(); },
   go: function(x, z, done){
@@ -2002,8 +2058,8 @@ function lookAt(id, ms, extra){
   if(!map3) return;
   var p = places[id], f = freeSpace(), wide = !p, to = p ? { x: p[1], z: p[2] } : { x: 421, z: 170 };
   var tall = innerWidth / innerHeight < .8, room = Math.min(f.h / innerHeight / (tall ? .36 : .8), 1.1);
-  to.d = (wide ? (tall ? 500 : 310) : tall ? 215 : 185) / Math.max(.75, room); to.yaw = wide ? .3 : .42; to.pitch = wide ? .24 : TILT;
-  var n = wide ? nazaara() : null; if(n != null){ to.yaw = -n; while(to.yaw - map3.cam.yaw > Math.PI) to.yaw -= 2 * Math.PI; while(map3.cam.yaw - to.yaw > Math.PI) to.yaw += 2 * Math.PI; to.pitch = Math.max(.15, .23 - Math.max(0, (lit.alt > -6 ? lit.alt : lit.moonAlt) - 2) * .016); to.d *= 1.1; }
+  to.d = (wide ? (tall ? 500 : 310) : tall ? 215 : 185) / Math.max(.75, room); to.yaw = wide ? .3 : .42; to.pitch = wide ? .18 : TILT;
+  var n = wide ? nazaara() : null; if(n != null){ to.yaw = -n; while(to.yaw - map3.cam.yaw > Math.PI) to.yaw -= 2 * Math.PI; while(map3.cam.yaw - to.yaw > Math.PI) to.yaw += 2 * Math.PI; to.pitch = Math.max(.1, .17 - Math.max(0, (lit.alt > -6 ? lit.alt : lit.moonAlt) - 2) * .012); to.d *= 1.1; }
   if(wide) f = { x: f.x, y: f.y - (tall ? .08 : .12) };   // room for the sky
   for(var k in extra) to[k] = extra[k];
   map3.look(to, f, ms);
@@ -2049,6 +2105,7 @@ function startMap(){
     places = d.places; map3 = WORLD;
     if(!WORLD.init($('world'), d, { calm: calm, onframe: onFrame })){ map3 = null; return; }
     WORLD.size(innerWidth, innerHeight); moveTime(); $('world').classList.add('in'); goTo(true); showNames(); if(openId) lookAt(openPlace(), 0);
+    fetch('/home/around.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(l){ if(l) WORLD.land(l); }).catch(function(){});
   }).catch(function(e){ map3 = null; if(e) console.warn(e); });
   // Drag to turn the campus, tap a building for its name.
   var cv = $('world'), from = null, moved = 0, two = null, pts = {};

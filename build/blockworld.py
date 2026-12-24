@@ -151,14 +151,20 @@ for y in (747, 768): deck(1503, y, 1594, y + 5, 4, 4.5, 'deck'); deck(1503, y, 1
 deck(1503, 752, 1594, 768, 4, 4.25, 'deck')
 for x in range(1512, 1592, 15): deck(x, 747, x + 3, 773, 7.25, 7.75, 'deck'); deck(x, 747, x + 3, 750, 4.5, 7.25, 'deck'); deck(x, 770, x + 3, 773, 4.5, 7.25, 'deck')
 for x in (1526, 1567): deck(x, 748, x + 4, 752, 0, 4, 'deck'); deck(x, 768, x + 4, 772, 0, 4, 'deck')
-# The library sits behind the Auditorium, whose roof is a shallow blue drum, not a ball.
+# The library sits behind the Auditorium, whose round roof is a shallow blue drum, not a ball.
 build('lib', 6, [L('1500,1022 1606,1022 1594,1100 1512,1098')]); build('libroof', 7, [R(1578, 1036, 1596, 1076)], pid='lib'); hole([R(1540, 1040, 1566, 1066)], PLAZA)
-build('dome', 8, [R(1526, 896, 1578, 940)]); names_dome = 16 + kind('dome')
+# From the front (north): the gate block with its doors set back in the middle, a straight blue roof, then the round one.
+build('aud', 7, [R(1526, 896, 1578, 916)]); hole([R(1541, 892, 1563, 903)], PLAZA); ground(PLAZA, polys=[R(1520, 884, 1584, 897)])
+build('dome', 8, [R(1524, 917, 1574, 945)]); names_dome = 16 + kind('dome')
 for j in range(NY):
     for i in range(NX):
         x, y = X0 + (i + .5) * C, Y0 + (j + .5) * C
-        r = math.hypot(x - 1552, y - 955) / 38
+        r = math.hypot(x - 1549, y - 962) / 38
         if r < 1: mat[j, i] = names_dome; hgt[j, i] = 9 if r > .72 else 10
+deck(1538, 894, 1566, 904, 5, 6, 'lines'); deck(1541, 901.5, 1563, 903.5, 0, 4, 'kdark')   # the canopy over the doors
+for x in (1540, 1550.5, 1561): deck(x, 895, x + 2.5, 897.5, 0, 5, 'steel')
+for x in (1547.5, 1555): deck(x, 900.5, x + 1.5, 902, 0, 4, 'steel')
+for q in (0, 1): deck(1536 - q * 3, 886 + (1 - q) * 3, 1568 + q * 3, 894, 0, .25 * (2 - q), 'deck')       # two wide steps
 # SAB: glass floors round a courtyard. The roof crown floats over them: flat and teal on top, and below that a thick red body
 # that curves in like a leaf, so it is widest at the top and thin at the bottom. The white canopy hangs inside, lowest in the middle.
 build('sab', 8, [geo.SAB[0]]); hole([geo.SAB[1]], PLAZA)
@@ -259,11 +265,23 @@ def cycles(x, y, up=False):
         k = ('kred', 'kblue', 'kdark', 'kgreen', 'kblue', 'kred')[n]
         if up: deck(x - 5, b + 3 + n * 3.75, x + 4, b + 4.5 + n * 3.75, .25, .75, k)
         else: deck(a + 3 + n * 3.75, y - 5, a + 4.5 + n * 3.75, y + 4, .25, .75, k)
-for x, y, up in ((716, 888, 0), (645, 905, 0), (594, 1027, 0), (841, 937, 1), (395, 856, 0), (160, 862, 0), (398, 1078, 1), (362, 1150, 1)): cycles(x, y, up)
+for x, y, up in ((716, 888, 0), (645, 905, 0), (594, 1027, 0), (841, 937, 1), (326, 653, 0), (216, 657, 0), (398, 1078, 1), (362, 1150, 1)): cycles(x, y, up)
 # Chintpurni's entrance, on the side facing the Hostel Courts.
 deck(719, 962, 731, 977, 2, 2.25, 'lines'); deck(718, 965, 720.5, 974, 0, 2, 'kdark')
 for y in (962, 975.5): deck(729.5, y, 731, y + 1.5, 0, 2, 'steel')
 ground(PATH, polys=[R(719, 964, 750, 975)])
+# Ways in from the north, so you walk south to enter (Yatharth): a canopy on posts, a dark doorway and a paved way to it.
+def way_in(x, y, w, road, h=2.75, out=9):
+    deck(x - w / 2, y - out, x + w / 2, y + 2, h, h + .25, 'lines'); 
+    if out > 6: deck(x - w / 2 + 3, y - 1.5, x + w / 2 - 3, y + 4, 0, h - .25, 'kdark')
+    for q in (x - w / 2, x + w / 2 - 1.5): deck(q, y - out, q + 1.5, y - out + 1.5, 0, h, 'steel')
+    ground(PATH, polys=[R(x - w / 2 + 1, road, x + w / 2 - 1, y - 1)])
+for x, y, w, road in ((1070, 679, 26, 664), (1240, 724, 26, 710), (1826, 717, 26, 702), (2010, 666, 26, 650)): way_in(x, y, w, road)      # Chemistry, Mechanical, Electrical, CS
+# Chenab, Beas and Satluj: a gate between the two wings on the north, then a paved forecourt up to the round common block.
+for x0, x1, y, end in ((130, 186, 664, 698), (346, 412, 666, 698), (652, 704, 648, 676)):
+    ground(PLAZA, polys=[R(x0, y, x1, end)]); m = (x0 + x1) / 2
+    for a, b in ((x0, m - 13), (m + 13, x1)): deck(a, y, b, y + 3, 0, 1.5, 'lines')
+    way_in(m, y, 26, 636, 3, 5); ground(PATH, polys=[R(m - 7, y, m + 7, end + 4)])
 # Rose Garden benches, the Fest Ground stage, the Kids Play Area
 for x, y in ((1035, 938), (1105, 938), (1175, 938), (1220, 958), (1246, 1004), (1268, 1050), (1200, 1070), (1130, 1072), (1088, 1020), (1000, 1022)): deck(x - 6, y, x + 6, y + 3, .25, .75, 'wood'); deck(x - 6, y - 1.5, x + 6, y, .25, 1.25, 'wood')
 surface('pitch', circles=[(1155, 445, 74)])
@@ -311,8 +329,9 @@ def rle(a):
         if out and out[-2] == v: out[-1] += 1
         else: out += [int(v), 1]
     return out
+NORTH = dict(chem=(1070, 672), me=(1240, 716), ee=(1826, 709), cse=(2010, 658), chenab=(158, 655), beas=(379, 655), satluj=(678, 640), aud=(1552, 890))   # where a walk to the place ends
 cell = lambda x, y: [round((x - X0) / C, 1), round((y - Y0) / C, 1)]
-places = {p[0]: [p[1]] + cell(p[4], p[5]) + cell(p[6], p[7]) + [p[8], p[9] or p[1]] for p in geo.PL if X0 < p[6] < X1 and Y0 < p[7] < Y1 and X0 < p[4] < X1 and Y0 < p[5] < Y1}
+places = {p[0]: [p[1]] + cell(p[4], p[5]) + cell(*NORTH.get(p[0], (p[6], p[7]))) + [p[8], p[9] or p[1]] for p in geo.PL if X0 < p[6] < X1 and Y0 < p[7] < Y1 and X0 < p[4] < X1 and Y0 < p[5] < Y1}
 out = dict(nx=NX, ny=NY, kinds=names, mat=rle(mat), hgt=rle(hgt), decks=[v for t in decks for v in t], trees=[v for t in trees for v in t], places=places, tent=cell(1802, 1040))
 missing = [p[0] for p in geo.PL if p[0] not in places]; print('places', len(places), 'of', len(geo.PL), 'missing', missing); assert not missing
 os.makedirs(ROOT + '/public/home', exist_ok=True)

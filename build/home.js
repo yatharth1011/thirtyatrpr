@@ -93,8 +93,8 @@ function lookAt(id, ms, extra){
   if(!map3) return;
   var p = places[id], f = freeSpace(), wide = !p, to = p ? { x: p[1], z: p[2] } : { x: 421, z: 170 };
   var tall = innerWidth / innerHeight < .8, room = Math.min(f.h / innerHeight / (tall ? .36 : .8), 1.1);
-  to.d = (wide ? (tall ? 500 : 310) : tall ? 215 : 185) / Math.max(.75, room); to.yaw = wide ? .3 : .42; to.pitch = wide ? .24 : TILT;
-  var n = wide ? nazaara() : null; if(n != null){ to.yaw = -n; while(to.yaw - map3.cam.yaw > Math.PI) to.yaw -= 2 * Math.PI; while(map3.cam.yaw - to.yaw > Math.PI) to.yaw += 2 * Math.PI; to.pitch = Math.max(.15, .23 - Math.max(0, (lit.alt > -6 ? lit.alt : lit.moonAlt) - 2) * .016); to.d *= 1.1; }
+  to.d = (wide ? (tall ? 500 : 310) : tall ? 215 : 185) / Math.max(.75, room); to.yaw = wide ? .3 : .42; to.pitch = wide ? .18 : TILT;
+  var n = wide ? nazaara() : null; if(n != null){ to.yaw = -n; while(to.yaw - map3.cam.yaw > Math.PI) to.yaw -= 2 * Math.PI; while(map3.cam.yaw - to.yaw > Math.PI) to.yaw += 2 * Math.PI; to.pitch = Math.max(.1, .17 - Math.max(0, (lit.alt > -6 ? lit.alt : lit.moonAlt) - 2) * .012); to.d *= 1.1; }
   if(wide) f = { x: f.x, y: f.y - (tall ? .08 : .12) };   // room for the sky
   for(var k in extra) to[k] = extra[k];
   map3.look(to, f, ms);
@@ -140,6 +140,7 @@ function startMap(){
     places = d.places; map3 = WORLD;
     if(!WORLD.init($('world'), d, { calm: calm, onframe: onFrame })){ map3 = null; return; }
     WORLD.size(innerWidth, innerHeight); moveTime(); $('world').classList.add('in'); goTo(true); showNames(); if(openId) lookAt(openPlace(), 0);
+    fetch('/home/around.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(l){ if(l) WORLD.land(l); }).catch(function(){});
   }).catch(function(e){ map3 = null; if(e) console.warn(e); });
   // Drag to turn the campus, tap a building for its name.
   var cv = $('world'), from = null, moved = 0, two = null, pts = {};
