@@ -4,6 +4,12 @@
 (function(){
 'use strict';
 var E = ENGINE, D = E.DATA, esc = E.escapeHtml, T = E.toHHMM;
+// This page shows semester 2 (build/sem2.json). Until its timetable is in, TT is false and the apps that need one say so.
+var TT = Object.keys(D.timetable).some(function(k){ return D.timetable[k].length; }), NO_TT = 'The Semester 2 timetable isn\'t here yet.';
+function inTerm(iso){ var x = D.calendar.examWeeks; return iso >= D.calendar.classesStart && iso <= x[x.length - 1].end; }
+// Reps' changes made for an earlier semester stay out of this one.
+function thisTerm(o){ var t = (o.show || o.hide || {}).temporal, a = D.calendar.rangeStart; return !!t && (t.type === 'date' ? t.date >= a : t.type === 'week' ? t.end >= a : !!t.from && t.from >= a); }
+if(!D.debug && E.setOverlay){ var setAll = E.setOverlay; E.setOverlay = function(l){ setAll((l || []).filter(thisTerm)); }; }
 
 /* ================= attendance (no DOM: tested by verify_all.js) =================
    The UG handbook's rule: at least 75% of the classes actually held, with lectures, tutorials and practicals of a course
@@ -69,7 +75,7 @@ function longDay(iso){ return E.isoToDate(iso).toLocaleDateString('en-GB', { wee
 function shortDay(iso){ return E.isoToDate(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
 function daysTo(iso){ return Math.round((E.isoToDate(iso) - E.isoToDate(E.todayISO())) / 864e5); }
 // The timetable is never shown without the branch reps' live changes, same rule as the dashboard.
-function needsLive(iso){ return live !== 'ok' && live !== 'saved' && E.dayContext(iso).baseClasses; }
+function needsLive(iso){ return TT && live !== 'ok' && live !== 'saved' && E.dayContext(iso).baseClasses; }
 function timed(iso){ return me && !needsLive(iso) ? E.studentDay(me, iso).items.filter(function(i){ return i.sMin != null; }) : []; }
 function sessions(){ if(!sessCache || sessCache.v !== E.overlayVersion() || sessCache.e !== me.entry) sessCache = { v: E.overlayVersion(), e: me.entry, list: sessionsOf(me) }; return sessCache.list; }
 function marks(){ return load(ATT_KEY, {})[me.entry] || {}; }
@@ -101,6 +107,7 @@ var calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)')
 function freeSpace(){   // the part of the screen nothing covers
   var w = innerWidth, h = innerHeight, l = 0, r = w, t = 56, b = h, box;
   if(openId){ box = $('app').getBoundingClientRect(); if(box.left > w * .3) r = box.left; else b = Math.max(t + 60, Math.min(h, $('panel').offsetTop + $('app').offsetTop)); }
+  else if(down) b = h - PEEK;
   else { box = $('now').getBoundingClientRect(); b = Math.min(h, $('tray').getBoundingClientRect().top); if(box.width < w * .6) l = box.right; else { b = Math.min(b, box.top); t = Math.min(110, b * .58); } }
   return { x: (l + r) / w - 1, y: 1 - (t + b) / h, w: r - l, h: b - t };
 }
@@ -110,31 +117,95 @@ function lookAt(id, ms, extra){
   if(!map3 || (openId && innerWidth > 760 && $('app').offsetWidth > innerWidth * .8)) return;
   var p = places[id], f = freeSpace(), wide = !p, to = p ? { x: p[1], z: p[2] } : { x: 421, z: 170 };
   var tall = innerWidth / innerHeight < .8, room = Math.min(f.h / innerHeight / (tall ? .36 : .8), 1.1);
-  to.d = (wide ? (tall ? 500 : 310) : tall ? 215 : 185) / Math.max(.75, room); to.yaw = wide ? .3 : facingDoor(p); to.pitch = wide ? .18 : TILT;
-  var n = wide ? nazaara() : null; if(n != null){ to.yaw = -n; to.pitch = Math.max(.1, .17 - Math.max(0, (lit.alt > -6 ? lit.alt : lit.moonAlt) - 2) * .012); to.d *= 1.1; }
+  if(wide && tall){ to.x = 410; to.z = down ? 178 : 208; }   // the buildings, not the fields beyond them, in the middle
+  to.d = (wide ? (tall ? 330 : 310) : tall ? 215 : 185) / Math.max(.75, room); to.yaw = wide ? .3 : facingDoor(p); to.pitch = wide ? (tall ? .5 : .18) : TILT;
+  var n = wide ? nazaara() : null; if(n != null){ to.yaw = -n; if(!tall) to.pitch = Math.max(.1, .17 - Math.max(0, (lit.alt > -6 ? lit.alt : lit.moonAlt) - 2) * .012); to.d *= 1.1; }
   while(to.yaw - map3.cam.yaw > Math.PI) to.yaw -= 2 * Math.PI; while(map3.cam.yaw - to.yaw > Math.PI) to.yaw += 2 * Math.PI;
-  if(wide) f = { x: f.x, y: f.y - (tall ? .08 : .12) };   // room for the sky
+  if(wide && !tall) f = { x: f.x, y: f.y - .12 };   // room for the sky; a phone's strip is too short for it, so the campus gets the middle
   for(var k in extra) to[k] = extra[k];
   map3.look(to, f, ms);
 }
-function busySpot(){
-  var t = nowT(), items = timed(view.iso), on = items.filter(function(i){ return t >= i.sMin && t < i.eMin; })[0], next = items.filter(function(i){ return i.sMin > t; })[0], it = on || next, id = it && placeOf(it.venue);
-  var before = items.filter(function(i){ return i.eMin <= t; }).pop();
-  return { it: it, id: id && places[id] ? id : null, from: before && placeOf(before.venue) };
+/* ---- where the student probably is: in class, at a meal, on the way, or at their hostel ---- */
+var LIVE_AT = 'thirtyatrpr_hostel', HOSTELS = ['satluj', 'beas', 'chenab', 'brahma', 'raavi', 'chint'], looks = {}, live_ = load(LIVE_AT, null), leaving = false;   // { h: hostel or 'away', m: mess }, only on this device
+function hostel(){ return live_ && places[live_.h] ? live_.h : null; }
+function mess(){
+  if(live_ && places[live_.m]) return live_.m; var h = places[hostel()]; if(!h) return 'mess1';
+  var d = function(m){ return Math.hypot(places[m][3] - h[3], places[m][4] - h[4]); }; return d('mess2') < d('mess1') ? 'mess2' : 'mess1';
 }
-function goTo(first){   // the student heads for the next class, and the camera goes along
+function busySpot(){
+  var t = nowT(), items = timed(view.iso), on = items.filter(function(i){ return t >= i.sMin && t < i.eMin; })[0], next = items.filter(function(i){ return i.sMin > t; })[0], before = items.filter(function(i){ return i.eMin <= t; }).pop();
+  var meal = me && !needsLive(view.iso) && E.mealWindows(view.iso).filter(function(w){ return t >= w.s && t < w.e; })[0], h = hostel(), id, from = before && placeOf(before.venue);
+  var cls = function(i){ id = placeOf(i.venue); return id && places[id] ? { id: id, it: i, tag: E.baseCode(i.subject) || i.title, sub: i.venue, color: i.color, from: from } : { id: null, from: from }; };
+  if(on) return cls(on);
+  var near = next && next.sMin - t <= (h ? 60 : 1440) && cls(next), term = items.length || inTerm(view.iso);
+  if(near && near.id && next.sMin - t <= 10) return near;
+  if(meal && term && places[mess()]) return { id: mess(), tag: meal.label[0].toUpperCase() + meal.label.slice(1), sub: 'Probably at ' + places[mess()][6].replace(' Mess', ''), color: '#ff9226', from: from };
+  if(near && near.id) return near;
+  if(h && term) return { id: h, tag: places[h][6], sub: next ? 'Free till ' + T(next.sMin) : items.length ? 'Done for the day' : 'Your hostel', color: '#35b44a', from: from };
+  return { id: null, from: from };
+}
+function goTo(first){   // the student heads there by the entrances, and the camera goes along
   if(!map3) return;
-  var b = busySpot(), key = b.id || 'none', it = b.it;
+  var b = busySpot(), key = b.id || 'none', h = places[hostel()], out = leaving && h; leaving = false;
   $('pin').hidden = !b.id || !!openId;
-  if(b.id) setHtml($('pin'), '<b style="--c:' + it.color + '">' + esc(E.baseCode(it.subject) || it.title) + '<span>' + esc(it.venue) + '</span></b>');
-  if(key === spot && !first) return;
-  var was = spot; spot = key; map3.glow(b.id && (KIND[b.id] || b.id));
-  if(!b.id){ map3.stand(places.spiral[3], places.spiral[4] + 4); if(!openId) lookAt(null, first ? 0 : 1100); return; }
-  var d = places[b.id], s = places[was] || places[b.from !== b.id && b.from] || places.mess1;
-  if(first || !was || was === 'none' || !map3.me.on) map3.stand(s[3], s[4]);
+  if(b.id) setHtml($('pin'), '<b style="--c:' + b.color + '">' + esc(b.tag) + '<span>' + esc(b.sub) + '</span></b>');
+  if(key === spot && !first && !out) return;
+  var was = spot, c = places.spiral; spot = key; map3.glow(b.id && (KIND[b.id] || b.id));
+  if(!b.id){   // nothing on: out of the hostel by day, for a stroll to the Spiral
+    var day = nowT() >= 360 && nowT() < 1320; if(!openId) lookAt(null, first ? 0 : 1100);
+    if(h && (out || first && day)){ map3.stand(h[3], h[4]); map3.go(c[3], c[4] + 4, null, true); } else if(h && first) map3.inside(); else map3.stand(c[3], c[4] + 4);
+    return;
+  }
+  var d = places[b.id], s = out ? h : places[was] || places[b.from !== b.id && b.from] || h || places.mess1;
+  if(out && b.id === hostel()){ map3.stand(h[3], h[4]); if(!openId) lookAt(b.id, 900); spot = key; setTimeout(function(){ if(spot === key && !map3.running()) map3.inside(); }, 3000); return; }
+  if(first || out || !was || was === 'none' || !map3.me.on) map3.stand(s[3], s[4]);
   if(first) lookAt(null, 0);
   map3.go(d[3], d[4], function(){ map3.inside(); if(!openId) lookAt(b.id, 900); });
   if(!openId) lookAt(b.id, 900, map3.running() ? { x: map3.me.x, z: map3.me.z, follow: true, d: innerWidth < innerHeight ? 150 : 120 } : null);
+}
+// The hostel picker: a banner over the campus, the first time and whenever it is asked for.
+function hostelArt(id){
+  var k = looks[id] || [0, 0, '#f3f1ea', '#d5d0c4', 0, '#5d86a5', '#5d86a5'], s = '', p = function(c, x, y, w, h){ s += '<path fill="' + c + '" d="M' + x + ' ' + y + 'h' + w + 'v' + h + 'h-' + w + 'z"/>'; };
+  p('#1c1b3a', 1, 2, 24, 18); p(k[3], 1, 2, 24, 2); p(k[2], 2, 4, 22, 15);
+  for(var y = 0; y < 3; y++) for(var x = 0; x < 5; x++){ if(y === 2 && x === 2) continue; p((x + y) % 2 ? k[5] : k[6], 3 + x * 4 + (x > 2 ? 1 : 0), 5 + y * 5, 3, 3); p('#33424e', 4 + x * 4 + (x > 2 ? 1 : 0), 5 + y * 5, 1, 2); }
+  p('#1c1b3a', 11, 14, 4, 5); p('#ffd21f', 14, 16, 1, 1); p('#6fbf45', 0, 19, 26, 2);
+  return '<svg class="px" viewBox="0 0 26 21" shape-rendering="crispEdges" aria-hidden="true">' + s + '</svg>';
+}
+function askHostel(){
+  var b = $('hostels'); if(!map3 || b.open) return;
+  b.innerHTML = '<div class="in"><h1>Which hostel do you live in?</h1><p>You\'ll walk out of its door each morning. This stays on this device.</p><div class="hostels">' + HOSTELS.map(function(id){ return '<button data-hostel="' + id + '" aria-pressed="' + (hostel() === id) + '">' + hostelArt(id) + '<b>' + esc(places[id][6]) + '</b></button>'; }).join('') + '</div><div class="acts"><button class="btn" data-hostel="away">I live somewhere else</button><button class="link" data-hostel="">' + (live_ ? 'Cancel' : 'Not now') + '</button></div></div>';
+  b.showModal();
+}
+function pickHostel(id){
+  var b = $('hostels'); if(!id && live_){ b.close(); return; }
+  live_ = { h: id || 'away', m: live_ && live_.m || '' }; store(LIVE_AT, live_); b.close(); leaving = !!hostel();
+  if(openId && leaving) location.hash = ''; else goTo(false); renderApp();
+}
+function firstAsk(){ if(me && map3 && !live_ && !openId) askHostel(); }
+// The day card and the apps slide down to a strip, so the campus has the whole screen.
+var down = false, PEEK = 54;
+function dropBy(){ return innerHeight - PEEK - $('now').offsetTop; }
+function setDown(on){
+  down = on; $('home').classList.toggle('down', on); $('home').style.transform = on ? 'translateY(' + dropBy() + 'px)' : '';
+  [$('tray'), $('nowText'), $('scrub').parentNode, $('backNow')].forEach(function(el){ el.inert = on; });
+  var g = $('grab'); g.setAttribute('aria-expanded', !on); g.setAttribute('aria-label', on ? 'Bring the day card back' : 'Hide this card and see the whole map');
+  if(!openId) lookAt(places[spot] ? spot : null, 500);
+}
+function swipes(){
+  var c = $('now'), from = null, dy = 0, moved = false;
+  c.addEventListener('pointerdown', function(e){ if(e.button || e.target.id === 'scrub') return; from = { y: e.clientY, x: e.clientX, t: e.timeStamp }; dy = 0; moved = false; });
+  addEventListener('pointermove', function(e){
+    if(!from) return; dy = e.clientY - from.y;
+    if(!moved){ if(Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(e.clientX - from.x)) return; moved = true; $('home').classList.add('drag'); try { c.setPointerCapture(e.pointerId); } catch(x){} }
+    var m = dropBy(); $('home').style.transform = 'translateY(' + Math.max(0, Math.min(m, (down ? m : 0) + dy)) + 'px)';
+  });
+  var end = function(e){
+    if(!from) return; var fast = Math.abs(dy) / Math.max(1, e.timeStamp - from.t) > .45; from = null; $('home').classList.remove('drag');
+    if(moved) setDown(e.type !== 'pointercancel' && (Math.abs(dy) > 70 || fast) ? dy > 0 : down);
+    setTimeout(function(){ moved = false; }, 0);
+  };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  c.addEventListener('click', function(e){ if(moved){ e.stopPropagation(); e.preventDefault(); } else if(e.target.closest('#grab') || (down && !e.target.closest('button'))) setDown(!down); }, true);
 }
 function showSign(name, x, y, z){ sign = { x: x, y: y, z: z }; $('sign').textContent = name; $('sign').hidden = false; clearTimeout(signOff); signOff = setTimeout(function(){ sign = null; $('sign').hidden = true; }, 3200); map3.redraw(); }
 function pinTo(el, x, y, z, min){ var p = map3.project(x, y, z); if(p && min) p.y = Math.max(min, p.y); if(p) el.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) scale(var(--pin, 1))'; }
@@ -154,9 +225,9 @@ function showNames(){ $('namesBtn').hidden = !map3;  var on = !!map3 && (namesOn
 function onFrame(){ drawNames();  if(spot && places[spot]) pinTo($('pin'), places[spot][1], map3.roof(places[spot][1], places[spot][2]) + 2, places[spot][2], innerHeight < 700 && innerWidth < 760 ? 122 : 156); if(sign) pinTo($('sign'), sign.x, sign.y, sign.z); }
 function startMap(){
   fetch('/home/campus.json').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
-    places = d.places; map3 = WORLD;
+    places = d.places; map3 = WORLD; d.kinds.forEach(function(k){ looks[k[0]] = looks[k[0]] || k; });
     if(!WORLD.init($('world'), d, { calm: calm, onframe: onFrame })){ map3 = null; return; }
-    WORLD.size(innerWidth, innerHeight); moveTime(); $('world').classList.add('in'); goTo(true); showNames(); if(openId) lookAt(openPlace(), 0);
+    WORLD.size(innerWidth, innerHeight); moveTime(); $('world').classList.add('in'); goTo(true); showNames(); if(openId) lookAt(openPlace(), 0); setTimeout(firstAsk, 900);
     fetch('/home/around.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(l){ if(l) WORLD.land(l); }).catch(function(){});
   }).catch(function(e){ map3 = null; if(e) console.warn(e); });
   // Drag to turn the campus, tap a building for its name.
@@ -186,7 +257,7 @@ function moveTime(){
   document.documentElement.style.setProperty('--sky1', l.sky[0]); document.documentElement.style.setProperty('--sky2', l.sky[1]);
   document.body.classList.toggle('dark', l.night > .5);
   if(map3) map3.light(l, air);
-  $('wx').hidden = !air.live; setHtml($('wx'), (air.temp == null ? '' : air.temp + '\u00b0 ') + air.name + (air.trial ? ' (trying)' : ''));
+  $('wx').hidden = !air.live; setHtml($('wx'), (air.temp == null ? '' : air.temp + '\u00b0 ') + air.name + (air.trial ? ' (trying)' : '') + (air.kmh == null ? '' : '<span>' + (air.kmh < 2 ? 'No wind' : 'Wind ' + air.kmh + ' km/h' + (air.gustKmh > air.kmh + 8 ? ', gusts ' + air.gustKmh : '')) + '</span>')); $('wx').title = (air.kmh > 1 ? 'Wind from the ' + air.from + '. ' : '') + 'Tap to try another sky';
   s.value = t; s.setAttribute('aria-valuetext', T(t)); $('thumb').style.left = k * 100 + '%'; setHtml($('thumb'), ICONS(l.up ? 'sun' : 'moon'));
   $('clock').textContent = T(t); $('dayName').textContent = view.iso === E.todayISO() ? 'Today' : shortDay(view.iso);
   $('backNow').hidden = isLive();
@@ -208,9 +279,9 @@ function nowText(){
   else if(on) h = '<h2>' + esc(on.title) + '</h2><p>' + whereTill(on) + '. ' + left(on.eMin - t) + ' left.' + (next ? '<br>Next: ' + esc(next.code || next.title) + ' at ' + T(next.sMin) + (next.venue ? ', ' + ven(next.venue) : '') : '<br>Nothing after this.') + '</p>';
   else if(next) h = '<h2>Free for ' + left(next.sMin - t) + '</h2><p>Next: ' + esc(next.title.length > 34 ? E.baseCode(next.subject) || next.title : next.title) + ' at ' + T(next.sMin) + (next.venue ? ', ' + ven(next.venue) : '') + '</p>';
   else if(items.length) h = '<h2>Done for the day</h2><p>' + items.length + (items.length === 1 ? ' class is' : ' classes are') + ' behind you.</p>';
-  else h = '<h2>' + (view.iso > D.calendar.examWeeks[D.calendar.examWeeks.length - 1].end ? 'Semester break' : 'No classes') + '</h2><p>' +
-    (ctx.note ? esc(ctx.note.replace(/ — no class.*$/, '')) + '. ' : '') + (view.iso > D.calendar.classesEnd ? 'The next semester\'s timetable isn\'t here yet.' : '') + '</p>' +
-    (view.iso > D.calendar.classesEnd ? '<button class="btn" data-act="classday">Try it on a class day</button>' : '');
+  else h = '<h2>' + (E.dayContext(view.iso).examLabel ? 'Exams' : inTerm(view.iso) ? 'No classes' : 'Semester break') + '</h2><p>' +
+    (ctx.note ? esc(ctx.note.replace(/ — no class.*$/, '')) + '. ' : '') + (view.iso < D.calendar.classesStart ? 'Semester 2 classes start on ' + longDay(D.calendar.classesStart) + '.' : TT ? '' : NO_TT) + '</p>' +
+    (TT && (D.debug || view.iso < D.calendar.classesStart) ? '<button class="btn" data-act="classday">Try it on a class day</button>' : '');
   var show = on || next, note = me && show && !needsLive(view.iso) && notes().c[noteKey(show, view.iso)];
   if(note) h += '<p class="note">' + esc(note) + '</p>';
   if(live === 'saved' && !needsLive(view.iso) && show) h += '<p class="note">' + savedLine() + '</p>';
@@ -234,6 +305,13 @@ function exams(){
 function menuFor(iso){ return (D.mess.menus || []).filter(function(m){ return iso >= m.validFrom && iso <= m.validTo; })[0]; }
 function monthName(iso){ return E.isoToDate(iso).toLocaleDateString('en-GB', { month: 'long' }); }
 function squads(){ var g = load('thirtyatrpr_groups', []); return Array.isArray(g) ? g : []; }
+function datesHtml(examsOnly){
+  var today = E.todayISO(), dm = function(iso){ return shortDay(iso).replace(/^\w+,? /, ''); };
+  return '<div class="dates">' + D.dates.filter(function(d){ return !examsOnly || d.exam; }).map(function(d){ return '<div class="row2' + ((d.to || d.from) < today ? ' past' : '') + '"><time>' + dm(d.from) + '</time><b>' + esc(d.text) + '</b><span class="where">' + (d.to ? 'till ' + dm(d.to) : E.weekdayNameOf(d.from)) + '</span></div>'; }).join('') + '</div>';
+}
+function noTT(what){ return '<h2>Not yet</h2><p>' + NO_TT + ' ' + what + '</p>'; }
+var WAITS = { rooms: 'Free rooms open up here once it is, so nobody walks to a room that\'s taken.', time: 'Finding a time that suits everyone needs it too.', day: 'You\'ll be able to look at any branch or group once it is.', courses: 'Who takes and teaches each course shows here once it is.' };
+function courseList(){ return D.dates ? Object.keys(D.courseNames).map(function(c){ return { code: c, title: D.courseNames[c] }; }) : E.COURSES.filter(function(c){ return c.fresher; }); }
 function squadNow(g){
   return (g.members || []).map(function(e){ return D.roster[e]; }).filter(Boolean).map(function(s){
     var t = nowT(), on = needsLive(view.iso) ? null : E.studentDay(s, view.iso).items.filter(function(i){ return i.sMin != null && t >= i.sMin && t < i.eMin; })[0];
@@ -261,15 +339,15 @@ var APPS = [
   { id: 'mess', c: '#ff8a1f', badge: function(){ var t = nowT(), w = E.mealWindows(view.iso).filter(function(x){ return t >= x.s && t < x.e; })[0]; return w && menuFor(view.iso) ? w.label[0].toUpperCase() + w.label.slice(1) : ''; }, name: 'Mess', words: 'mess food menu breakfast lunch dinner eat hungry timings',
     body: function(){
       var m = menuFor(view.iso), wd = E.weekdayNameOf(view.iso), last = D.mess.menus[D.mess.menus.length - 1];
-      return dayBar() + (m ? m.assumed && m.note ? '<p class="quiet">' + m.note + '</p>' : '' : '<p>There is no menu for this day yet, so these are only the timings. ' + (view.iso > last.validTo ? 'The last menu ran until ' + E.isoToDate(last.validTo).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + '. If you have the new one, send it in the group.' : '') + '</p>') +
+      return dayBar() + (m ? m.assumed && m.note ? '<p class="quiet">' + m.note + '</p>' : '' : '<p>There is no menu for this day yet, so these are only the timings. ' + (last && view.iso > last.validTo ? 'The last menu ran until ' + E.isoToDate(last.validTo).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + '. If you have the new one, send it in the group.' : last ? '' : 'If you have the new menu, send it in the group.') + '</p>') +
         E.mealWindows(view.iso).map(function(w){ return '<div class="meal"><b>' + w.label[0].toUpperCase() + w.label.slice(1) + '</b><span>' + T(w.s) + ' to ' + T(w.e) + '</span>' + (m ? '<div>' + esc((m[w.label][wd] || []).join(', ')) + '</div>' : '') + '</div>'; }).join('') +
         (me ? '<div class="set"><div><b>Show meals in my timetable</b><small>Fits 30 min to eat and 15 to wind down between your classes</small></div>' + toggle('mess', S.messItemsOn(), 'Show meals in my timetable') + '</div>' : ''); } },
   { id: 'exams', c: '#ea3f2e', badge: function(){ var n = exams().filter(function(x){ return x.iso >= view.iso; })[0]; if(!n) return ''; var d = Math.round((E.isoToDate(n.iso) - E.isoToDate(view.iso)) / 864e5); return d > 30 ? '' : d > 1 ? d + ' days' : d ? 'Tomorrow' : 'Today'; }, hint: 'Dates, halls and your seat', name: 'Exams', me: true, words: 'exam seat seating hall midsem endsem quiz date datesheet',
     body: function(){
       var all = exams(), today = E.todayISO(), up = all.filter(function(x){ return x.iso >= today; }), past = all.filter(function(x){ return x.iso < today; }).reverse();
       var row = function(x){ return '<div class="row2"><time>' + shortDay(x.iso).replace(/^\w+,? /, '') + '</time><b>' + esc(x.it.title) + '</b><span class="where">' + (x.it.sMin != null ? T(x.it.sMin) : '') + (x.it.venue ? ', ' + esc(x.it.venue) : '') + '</span></div>'; };
-      return '<h2>Coming up</h2>' + (up.map(row).join('') || '<p>Nothing scheduled yet.</p>') + (past.length ? '<h2>Done</h2>' + past.map(row).join('') : ''); } },
-  { id: 'squads', c: '#f0559b', badge: function(){ var g = squads(); if(!g.length || needsLive(view.iso)) return ''; return squadNow(g[0]).filter(function(x){ return !x.on; }).length + ' free'; }, hint: 'When your friends are free', name: 'Squads', me: true, words: 'squad friends group free together',
+      return '<h2>Coming up</h2>' + (up.map(row).join('') || (D.dates ? datesHtml(true) + '<p class="quiet">The datesheet and seating aren\'t out yet.</p>' : '<p>Nothing scheduled yet.</p>')) + (past.length ? '<h2>Done</h2>' + past.map(row).join('') : ''); } },
+  { id: 'squads', c: '#f0559b', badge: function(){ var g = squads(); if(!TT || !g.length || needsLive(view.iso)) return ''; return squadNow(g[0]).filter(function(x){ return !x.on; }).length + ' free'; }, hint: 'When your friends are free', name: 'Squads', me: true, words: 'squad friends group free together',
     body: squadBody },
   { id: 'rooms', c: '#12a5a0', name: 'Free rooms', tab: 'rooms', badge: function(){ var n = hallsOpen(); return n ? n + ' open' : ''; }, words: 'room empty classroom self study hall spectate venue src free' },
   { id: 'findtime', c: '#8a54d6', name: 'Find a time', tab: 'time', words: 'ta tutorial schedule slot common free time meeting spectate extra class' },
@@ -284,19 +362,19 @@ var APPS = [
         '<h2>Your name here</h2><p>An idea, a sketch, a corrected room or a line of code all count. Send it in the 30@RPR Team group or read <a href="https://github.com/yatharth1011/thirtyatrpr/blob/main/CONTRIBUTING.md">how to contribute</a>.</p>'; } },
   { id: 'courses', c: '#2f86e0', name: 'Courses', off: true, tab: 'courses', words: 'course instructor teacher professor syllabus who takes' },
   { id: 'person', c: '#f0559b', name: 'Person', off: true, words: '', body: personBody },
-  { id: 'settings', c: '#c9d0e4', name: 'Settings', off: true, words: 'settings log out switch account name sleep rhythm kaizen self study classic old dashboard disclaimer sources', body: setBody },
+  { id: 'settings', c: '#c9d0e4', name: 'Settings', off: true, words: 'settings hostel mess room live log out switch account name sleep rhythm kaizen self study classic old dashboard disclaimer sources', body: setBody },
   { id: 'find', c: '#fff0cc', name: 'Find', words: 'find search', body: function(){ return '<label><span class="sr">Find a feature, person, course, room or place</span><input class="input" id="find" type="search" placeholder="A friend, MA101, SRC-107, library" autocomplete="off"></label><div id="found">' + foundHtml('') + '</div>'; } }
 ];
 // Features by what they do, and places on the map by name.
 function foundHtml(q){
   var words = q.toLowerCase().trim().split(/\s+/).filter(Boolean), hit = function(hay){ hay = hay.toLowerCase().split(/[^a-z0-9]+/); return words.every(function(w){ return hay.some(function(x){ return x.indexOf(w) === 0; }); }); };
   var a = APPS.filter(function(x){ return x.id !== 'find' && x.id !== 'person' && (!x.rep || isRep()) && hit(x.name + ' ' + x.words); }), p = words.length && map3 ? Object.keys(places).filter(function(k){ return hit(places[k][0]); }) : [];
-  var long = q.trim().length > 1, ppl = long ? S.searchRoster(q).slice(0, 8) : [], crs = long ? E.COURSES.filter(function(c){ return hit(c.code + ' ' + (c.title || '')); }).slice(0, 6) : [], rms = long ? E.ALL_VENUES.filter(function(v){ return hit(v.name) || v.name.toLowerCase().replace(/[^a-z0-9]/g, '').indexOf(q.toLowerCase().replace(/[^a-z0-9]/g, '') || '?') === 0; }).slice(0, 6) : [];
+  var long = q.trim().length > 1, ppl = long ? S.searchRoster(q).slice(0, 8) : [], crs = long ? (TT ? E.COURSES : courseList()).filter(function(c){ return hit(c.code + ' ' + (c.title || '')); }).slice(0, 6) : [], rms = long ? E.ALL_VENUES.filter(function(v){ return hit(v.name) || v.name.toLowerCase().replace(/[^a-z0-9]/g, '').indexOf(q.toLowerCase().replace(/[^a-z0-9]/g, '') || '?') === 0; }).slice(0, 6) : [];
   if(!a.length && !p.length && !ppl.length && !crs.length && !rms.length) return '<p>Nothing here by that name.</p>';
   var row = function(href, c, icon, name, sub){ return '<a class="hit" href="' + href + '"><span class="mini" style="--c:' + c + '">' + ICONS(icon) + '</span><span>' + esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></a>'; };
   return a.map(function(x){ return row('#' + x.id, x.c, x.id, x.name); }).join('') +
     ppl.map(function(s){ return row('#person/' + s.entry, '#f0559b', 'squads', nameOf(s), s.entry); }).join('') +
-    crs.map(function(c){ return row('#courses/' + encodeURIComponent(c.code), '#2f86e0', 'courses', c.code, c.title); }).join('') +
+    crs.map(function(c){ return row((TT ? '#courses/' : '#resources/') + encodeURIComponent(c.code), '#2f86e0', TT ? 'courses' : 'resources', c.code, c.title); }).join('') +
     rms.map(function(v){ return row('#rooms/' + encodeURIComponent(v.name), '#12a5a0', 'rooms', v.name); }).join('') +
     p.slice(0, 12).map(function(k){ return '<button class="hit" data-place="' + k + '"><span class="mini" style="--c:#35b44a">' + ICONS('map') + '</span>' + esc(places[k][0]) + '</button>'; }).join('');
 }
@@ -356,7 +434,8 @@ function ttBody(){
   if(show) extras.forEach(function(i){ rows.push({ s: i.sMin + .5, h: extraRow(i, own, today, t) }); });
   rows.sort(function(a, b){ return a.s - b.s; });
   if(can && extras.length) h += '<div class="set thin"><div>Meals, self-study and my courses</div>' + toggle('extras', !!show, 'Show meals, self-study and personal courses') + '</div>';
-  h += rows.map(function(r){ return r.h; }).join('') || (d.note ? '' : '<p>Nothing scheduled.</p>');
+  h += rows.map(function(r){ return r.h; }).join('') || (d.note ? '' : TT ? '<p>Nothing scheduled.</p>' : '<p>' + NO_TT + '</p>');
+  if(!TT) h += '<h2>Semester 2 dates</h2>' + datesHtml() + '<p class="quiet">From the Academic Section\'s calendar of 19 November 2026. It names no other holidays yet.</p>';
   h += core.filter(function(i){ return i.sMin == null; }).map(function(i){ return '<div class="row2"><time>No time</time><b>' + esc(i.title) + '</b><span class="where">' + esc(i.rawTime || i.venue || '') + '</span></div>'; }).join('');
   if(own && isRep()) h += '<div class="acts"><a class="btn" href="#br">Change a class (BR Tools)</a></div>';
   if(own && day) h += '<div id="kaizenPanel" class="kz-panel"></div>' + sleepLine(day, core.concat(extras));
@@ -367,7 +446,7 @@ function ttBody(){
   if(v) c.push('This timetable was checked by ' + person(v) + '.');
   if(br.length) c.push((own ? 'Your' : 'Their') + ' branch rep' + (br.length > 1 ? 's are ' : ' is ') + andList(br.map(function(b){ return person(b.entry); })) + '.');
   if(s.mentor && s.mentorEntry) c.push((own ? 'Your' : 'Their') + ' mentor is ' + person(s.mentorEntry, E.titleCase(s.mentor)) + '.');
-  if(s.ismpGroup && s.academicGroup && String(s.ismpGroup) !== s.academicGroup.replace('G', '')) c.push('Classes follow Academic Group ' + esc(s.academicGroup) + ', and orientation events ISMP Group ' + esc(s.ismpGroup) + '.');
+  if(D.ismpSchedule.length && s.ismpGroup && s.academicGroup && String(s.ismpGroup) !== s.academicGroup.replace('G', '')) c.push('Classes follow Academic Group ' + esc(s.academicGroup) + ', and orientation events ISMP Group ' + esc(s.ismpGroup) + '.');
   return head + h + (c.length ? '<p class="quiet credits">' + c.join(' ') + '</p>' : '');
 }
 
@@ -382,7 +461,7 @@ function personBody(){
   var roles = S.personRolesFor(e), did = S.contributionSummaryFor(e), v = S.verifierForStudent(s), br = S.brsForStudent(s), g = S.loadGroups(), sq = g.filter(function(q){ return q.members.indexOf(e) !== -1; }), t = nowT(), head = S.personCardHeading(roles).replace(/^\W+/, '');
   var on = needsLive(view.iso) ? null : E.studentDay(s, view.iso).items.filter(function(i){ return i.sMin != null && t >= i.sMin && t < i.eMin; })[0];
   return '<h2>' + esc(nameOf(s)) + '</h2><p>' + esc(head === 'Student' ? '' : head + (did ? '. ' : '.')) + esc(did ? did + '.' : '') + '</p>' +
-    (needsLive(view.iso) ? '' : fact(isLive() ? 'Right now' : shortDay(view.iso) + ', ' + T(t), on ? esc(on.title) + (on.venue ? ', ' + ven(on.venue) : '') + ' until ' + T(on.eMin) : 'Free')) +
+    (!TT || needsLive(view.iso) ? '' : fact(isLive() ? 'Right now' : shortDay(view.iso) + ', ' + T(t), on ? esc(on.title) + (on.venue ? ', ' + ven(on.venue) : '') + ' until ' + T(on.eMin) : 'Free')) +
     fact('Entry number', esc(s.entry)) + fact('Branch', esc(D.branchNames[s.branch] || s.branch)) + fact('Group', esc([s.academicGroup, s.division].filter(Boolean).join(', '))) +
     fact(br.length > 1 ? 'Branch reps' : 'Branch rep', br.map(function(b){ return person(b.entry); }).join(', ')) + fact('Mentor', s.mentorEntry ? person(s.mentorEntry, E.titleCase(s.mentor)) : '') + fact('Timetable checked by', v ? person(v) : '') +
     '<div class="acts"><button class="btn" data-see="' + e + '">See ' + (s === me ? 'your' : 'their') + ' timetable</button></div>' +
@@ -426,22 +505,43 @@ function hallsHtml(){
 
 /* ================= resources ================= */
 var draft = { title: '', url: '', course: '', note: '' }, resQ = '', resErr = '';
+function kindOf(u){ return /\/folders\//.test(u) ? ['Folder', '#ffd21f'] : /\/document\//.test(u) ? ['Doc', '#9fdcff'] : /\/spreadsheets\//.test(u) ? ['Sheet', '#a5d487'] : /\/presentation\//.test(u) ? ['Slides', '#ffb56b'] : /\/forms\//.test(u) ? ['Form', '#d9b8f5'] : ['File', '#ffb0cf']; }
+function courseTitle(c){ var n = E.courseName(c); return n && n !== c ? n : ''; }
+function resRow(x, course){
+  var k = kindOf(x.url), r = NATIVE.res, mine = r.role === 'creator' || (r.role && x.createdBy === r.user);
+  return '<div class="res"><a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer"><i style="--c:' + k[1] + '">' + k[0] + '</i><span><b>' + esc(x.title) + '</b>' + (x.note ? '<span>' + esc(x.note) + '</span>' : '') + '<small>' + (course && x.course ? esc(x.course) + ', from ' : 'From ') + esc(x.createdByName) + (x.createdAt && x.createdAt.toDate ? ', ' + x.createdAt.toDate().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '') + '</small></span></a>' + (mine ? '<button class="icon-btn" data-unshare="' + esc(x.id) + '" aria-label="Remove ' + esc(x.title) + '" title="Remove">&times;</button>' : '') + '</div>';
+}
+// #resources is the shelf, #resources/MA101 one course, #resources/share the form, #resources/people who may add.
 function resBody(){
-  var r = NATIVE.res, can = !!r.role, h = '';
+  var r = NATIVE.res, at = openArg;
   if(!r.list) return '<p>' + (r.fail ? 'Couldn\'t load the links. Check your connection and open this again.' : 'Loading the shared links\u2026') + '</p>';
-  if(r.list.length) h += '<input class="input" id="resQ" type="search" autocomplete="off" placeholder="Search the links" aria-label="Search the links" value="' + esc(resQ) + '"><div id="resList">' + resList() + '</div>';
-  else h += '<p>No links yet. Branch reps and the team can share Google Drive links to notes, slides and past papers here, and everyone can open them.</p>';
-  if(can) h += '<h2>Share a link</h2><form id="resForm" class="stack"><label>Google Drive or Docs link<input class="input" type="url" inputmode="url" data-draft="url" maxlength="500" placeholder="https://drive.google.com/\u2026" value="' + esc(draft.url) + '"></label><label>What it is<input class="input" data-draft="title" maxlength="100" placeholder="MA101 tutorial solutions" value="' + esc(draft.title) + '"></label><label>Course<select class="input" data-draft="course"><option value="">Any course</option>' + E.COURSES.filter(function(c){ return c.fresher; }).map(function(c){ return '<option' + (draft.course === c.code ? ' selected' : '') + ' value="' + esc(c.code) + '">' + esc(c.code + (c.title ? ' ' + c.title : '')) + '</option>'; }).join('') + '</select></label><label>Note, if it needs one<input class="input" data-draft="note" maxlength="300" value="' + esc(draft.note) + '"></label><small>In Drive, set the link to "Anyone with the link", or people can\'t open it. Your name is shown with it.</small><div><button class="btn">Share with everyone</button></div></form>';
-  h += '<div class="err" role="alert">' + esc(resErr) + '</div>';
-  if(r.role === 'creator') h += '<h2>Who else can add links</h2><p class="quiet">Every branch rep already can.</p><div class="chips">' + r.team.map(function(p){ return '<span class="member">' + esc(p.name || p.entry) + ' <small>' + esc(p.entry) + '</small><button data-ban="' + esc(p.entry) + '" aria-label="Remove ' + esc(p.name || p.entry) + '">&times;</button></span>'; }).join('') + '</div><input class="input" id="teamAdd" type="search" autocomplete="off" placeholder="Allow someone, by name or entry number" aria-label="Allow someone, by name or entry number"><div id="teamRes"></div>';
-  h += '<p class="quiet credits">' + (r.user ? 'Signed in as ' + esc(r.user === 'other' ? 'an account outside IIT Ropar' : r.user) + (can ? '. ' : '. Only branch reps and people the creator has allowed can add links. ') + '<button class="link" data-act="resout">Sign out</button>' : 'Branch rep or team member? <button class="link" data-act="resin">Sign in with your IIT Ropar Google account to add a link</button>') + '</p>';
-  return h;
+  if(at === 'share') return resShare(r);
+  if(at === 'people' && r.role === 'creator') return resPeople(r);
+  if(at){
+    var c = at === 'general' ? '' : at, l = r.list.filter(function(x){ return (x.course || '') === c; });
+    return '<div class="course-top" style="--c:' + (c ? E.subjectColor(c) : '#c9d0e4') + '"><b>' + esc(c || 'General') + '</b><span>' + esc(c ? courseTitle(c) : 'Things that fit no single course') + '</span></div>' +
+      (l.map(function(x){ return resRow(x); }).join('') || '<p>Nothing has been shared for ' + esc(c || 'this shelf') + ' yet.</p>') + '<div class="acts"><button class="btn go" data-share="' + esc(c) + '">Add a link here</button></div>';
+  }
+  return '<div class="shelf-top"><input class="input" id="resQ" type="search" autocomplete="off" placeholder="Search notes and papers" aria-label="Search notes and papers" value="' + esc(resQ) + '"><button class="btn go" data-share="">Share a link</button></div><div id="resList">' + resList() + '</div>' +
+    (r.role === 'creator' ? '<div class="acts"><a class="btn" href="#resources/people">Who can add links</a></div>' : '');
 }
 function resList(){
-  var r = NATIVE.res, q = resQ.toLowerCase().trim().split(/\s+/).filter(Boolean), l = r.list.filter(function(x){ var hay = (x.title + ' ' + x.course + ' ' + (E.courseName(x.course) || '') + ' ' + x.note + ' ' + x.createdByName).toLowerCase(); return q.every(function(w){ return hay.indexOf(w) !== -1; }); }), by = {};
-  l.forEach(function(x){ (by[x.course || ''] = by[x.course || ''] || []).push(x); });
-  return Object.keys(by).sort(function(a, b){ return !a - !b || (a < b ? -1 : 1); }).map(function(c){ return '<h2>' + esc(c ? c + (E.courseName(c) && E.courseName(c) !== c ? ' ' + E.courseName(c) : '') : 'Any course') + '</h2>' + by[c].map(function(x){
-    return '<div class="res"><a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title) + '</a>' + (x.note ? '<p>' + esc(x.note) + '</p>' : '') + '<small>Shared by ' + esc(x.createdByName) + (x.createdAt && x.createdAt.toDate ? ', ' + x.createdAt.toDate().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '') + '</small>' + (r.role === 'creator' || (r.role && x.createdBy === r.user) ? '<button class="link bad" data-unshare="' + esc(x.id) + '">Remove</button>' : '') + '</div>'; }).join(''); }).join('') || '<p>No link matches that.</p>';
+  var r = NATIVE.res, q = resQ.toLowerCase().trim().split(/\s+/).filter(Boolean), n = {};
+  if(q.length) return r.list.filter(function(x){ var hay = (x.title + ' ' + x.course + ' ' + courseTitle(x.course) + ' ' + x.note + ' ' + x.createdByName).toLowerCase(); return q.every(function(w){ return hay.indexOf(w) !== -1; }); }).map(function(x){ return resRow(x, true); }).join('') || '<p>No link matches that.</p>';
+  r.list.forEach(function(x){ n[x.course || ''] = (n[x.course || ''] || 0) + 1; });
+  var codes = courseList().map(function(c){ return c.code; }); Object.keys(n).forEach(function(c){ if(c && codes.indexOf(c) === -1) codes.push(c); });
+  codes.sort(function(a, b){ return !n[a] - !n[b] || (a < b ? -1 : 1); }); codes.push('');
+  return (r.list.length ? '<h2>Latest</h2>' + r.list.slice(0, 3).map(function(x){ return resRow(x, true); }).join('') + '<h2>By course</h2>' : '') + '<div class="shelf">' + codes.map(function(c){
+    return '<a class="book' + (n[c] ? '' : ' empty') + '" href="#resources/' + encodeURIComponent(c || 'general') + '" style="--c:' + (c ? E.subjectColor(c) : '#c9d0e4') + '"><b>' + esc(c || 'General') + '</b><span>' + esc(c ? courseTitle(c) : 'Everything else') + '</span><small>' + (n[c] ? n[c] + (n[c] === 1 ? ' link' : ' links') : 'Nothing yet') + '</small></a>'; }).join('') + '</div>';
+}
+function resShare(r){
+  var err = '<div class="err" role="alert">' + esc(resErr) + '</div>';
+  if(!r.role) return '<h2>' + (r.user ? 'This account can\'t add links' : 'Sign in to share') + '</h2><p>Branch reps can add links, and so can anyone the creator has allowed. ' + (r.user ? 'You are signed in as ' + esc(r.user === 'other' ? 'an account outside IIT Ropar' : r.user) + '.' : 'Use your IIT Ropar Google account.') + ' Opening links never needs a sign-in.</p><div class="acts"><button class="btn go" data-act="' + (r.user ? 'resout">Use another account' : 'resin">Sign in with Google') + '</button></div>' + err;
+  return '<form id="resForm" class="stack"><label>Google Drive or Docs link<input class="input" type="url" inputmode="url" data-draft="url" maxlength="500" placeholder="https://drive.google.com/\u2026" value="' + esc(draft.url) + '"></label><label>What it is<input class="input" data-draft="title" maxlength="100" placeholder="MA101 tutorial solutions" value="' + esc(draft.title) + '"></label><label>Course<select class="input" data-draft="course"><option value="">General</option>' + courseList().map(function(c){ return '<option' + (draft.course === c.code ? ' selected' : '') + ' value="' + esc(c.code) + '">' + esc(c.code + (c.title ? ' ' + c.title : '')) + '</option>'; }).join('') + '</select></label><label>Note, if it needs one<input class="input" data-draft="note" maxlength="300" value="' + esc(draft.note) + '"></label><small>In Drive, set the link to "Anyone with the link", or people can\'t open it. Your name is shown with it.</small><div><button class="btn go">Share with everyone</button></div></form>' + err +
+    '<p class="quiet credits">Signed in as ' + esc(r.user) + '. <button class="link" data-act="resout">Sign out</button></p>';
+}
+function resPeople(r){
+  return '<p>Every branch rep can already add links. Allow anyone else here.</p><input class="input" id="teamAdd" type="search" autocomplete="off" placeholder="Name or entry number" aria-label="Allow someone, by name or entry number"><div id="teamRes"></div><h2>Allowed</h2>' + (r.team.length ? '<div class="chips">' + r.team.map(function(p){ return '<span class="member">' + esc(p.name || p.entry) + ' <small>' + esc(p.entry) + '</small><button data-ban="' + esc(p.entry) + '" aria-label="Remove ' + esc(p.name || p.entry) + '">&times;</button></span>'; }).join('') + '</div>' : '<p class="quiet">Nobody yet.</p>') + '<div class="err" role="alert">' + esc(resErr) + '</div>';
 }
 function oops(e){ var c = (e && e.code) || ''; resErr = /popup-closed|cancelled/.test(c) ? '' : /permission/.test(c) ? 'That account isn\'t allowed to do this.' : /popup-blocked/.test(c) ? 'The browser blocked the sign-in window. Allow pop-ups for this site and try again.' : (e && e.message) || 'That didn\'t work. Try again.'; renderApp(); }
 function did(p){ resErr = ''; return p.then(function(){ renderApp(); }, oops); }
@@ -451,6 +551,8 @@ function setBody(){
   var x = S.settings, row = function(label, hint, control){ return '<div class="set"><div><b>' + label + '</b><small>' + hint + '</small></div>' + control + '</div>'; }, num = function(k, min, max, step){ return '<input class="input" type="number" data-rhythm="' + k + '" value="' + x[k] + '" min="' + min + '" max="' + max + '" step="' + step + '">'; };
   return (me ? '<p>You are <a href="#person/' + me.entry + '">' + esc(nameOf(me)) + '</a>, ' + me.entry + '.</p>' +
       row('What to call you', 'Only you see this', '<input class="input" id="alias" maxlength="30" autocomplete="off" aria-label="What to call you" placeholder="' + esc(S.titleCaseFirstName(me.name)) + '" value="' + esc(S.currentNameAliases[me.entry] || '') + '">') +
+      row('My hostel', live_ && live_.h === 'away' ? 'You haven\'t picked one' : hostel() ? 'The walk around campus starts here' : 'Pick it and the walk starts there', '<button class="btn" data-act="hostel">' + (hostel() ? esc(places[hostel()][6]) : 'Choose') + '</button>') +
+      (map3 ? row('My mess', 'Where the walk goes at meal times', '<select class="input" id="myMess" aria-label="My mess">' + ['mess1', 'mess2'].map(function(m){ return '<option value="' + m + '"' + (mess() === m ? ' selected' : '') + '>' + esc(places[m][6].replace(' Mess', '')) + '</option>'; }).join('') + '</select>') : '') +
       row('Meals in my timetable', '30 min to eat and 15 to wind down, fitted between classes', '<button class="switch" id="messSwitch" data-flip="mess" role="switch" aria-label="Meals in my timetable"><i></i></button>') +
       row('Kaizen self-study', 'Fits study blocks into your free time every day. Uses your IIT Ropar Google account', '<button class="switch" id="kaizenSwitch" data-flip="kaizen" role="switch" aria-label="Kaizen self-study"><i></i></button>') + '<div class="kz-note err" style="display:none"></div>' +
       '<div id="kaizenMore" class="more-set">' + row('Minutes a day', 'From 15 to 480', '<input class="input" type="number" id="selfStudyMins" min="15" max="480" step="15">') + row('Start from', 'Which end of the day fills first', '<span class="chips" id="selfStudyFrom"><button class="chip" data-from="morning">Morning</button><button class="chip" data-from="evening">Evening</button></span>') + '</div>' +
@@ -491,7 +593,8 @@ function walkHtml(){
 /* ================= what the buttons do ================= */
 function appClick(b, act){
   var v = function(n){ return b.getAttribute('data-' + n); }, has = function(n){ return b.hasAttribute('data-' + n); }, g;
-  if(has('pick')) toDay(v('pick'));
+  if(act === 'hostel') askHostel();
+  else if(has('pick')) toDay(v('pick'));
   else if(act === 'cal'){ calOpen = !calOpen; calMonth = view.iso.slice(0, 7); renderApp(); }
   else if(has('calm')){ g = E.isoToDate(calMonth + '-15'); g.setMonth(g.getMonth() + +v('calm')); calMonth = g.getFullYear() + '-' + String(g.getMonth() + 1).padStart(2, '0'); renderApp(); }
   else if(act === 'alt'){ altOn = !altOn; renderApp(); }
@@ -509,6 +612,7 @@ function appClick(b, act){
   else if(has('hall')){ hallOpen = hallOpen === +v('hall') ? -1 : +v('hall'); halls(); }
   else if(act === 'resin'){ try { did(NATIVE.signIn()); } catch(e){ oops(e); } }
   else if(act === 'resout') did(NATIVE.signOut());
+  else if(has('share')){ if(v('share')) draft.course = v('share'); resErr = ''; location.hash = 'resources/share'; }
   else if(has('unshare')){ if(confirm('Remove this link for everyone?')) did(NATIVE.remove(v('unshare'))); }
   else if(has('allow')) did(NATIVE.allow(v('allow')));
   else if(has('ban')) did(NATIVE.disallow(v('ban')));
@@ -531,7 +635,7 @@ function appSubmit(f){
   else if(f.id === 'resForm'){
     var u = NATIVE.link(draft.url); document.activeElement.blur();
     if(!u || draft.title.trim().length < 2){ resErr = !u ? 'That isn\'t a Google Drive or Docs link. It starts with https://drive.google.com or https://docs.google.com.' : 'Say what the link is, so people can find it.'; return renderApp(); }
-    did(NATIVE.add({ title: draft.title, url: u, course: draft.course, note: draft.note }).then(function(){ draft = { title: '', url: '', course: '', note: '' }; }));
+    did(NATIVE.add({ title: draft.title, url: u, course: draft.course, note: draft.note }).then(function(){ var c = draft.course; draft = { title: '', url: '', course: '', note: '' }; trail = []; openArg = 'done'; location.hash = 'resources/' + (c || 'general'); }));
   }
 }
 function appInput(el){
@@ -545,16 +649,21 @@ function appChange(el){
   var k = el.getAttribute('data-rhythm'), n;
   if(k){ n = k === 'arrive' ? el.value : +el.value; if(n === '' || (k !== 'arrive' && !(n >= +el.min && n <= +el.max))){ el.value = S.settings[k]; return; } S.settings[k] = n; store(RHYTHM, S.settings); stale = true; }
   else if(el.hasAttribute('data-tick')) el.hasAttribute('data-n') ? window.__toggleCourseItem(el.getAttribute('data-tick'), +el.getAttribute('data-n')) : window.__toggleKaizen(el.getAttribute('data-tick'));
+  else if(el.id === 'myMess'){ live_ = { h: live_ ? live_.h : 'away', m: el.value }; store(LIVE_AT, live_); el.blur(); goTo(false); }
   else if(el.id === 'selfStudyMins') S.ssSetPrefs({ min: Math.max(15, Math.min(480, +el.value || 120)) });
   else if(el.hasAttribute('data-walk')){ walk[el.getAttribute('data-walk')] = el.value; el.blur(); renderApp(); }
 }
-function hello(){ $('hello').textContent = me ? (S.isKaizenUser(me.entry) ? S.kzGreeting(me.entry) + ', ' + aka() + '-' + S.kzHonorific(me.entry) : 'Hi, ' + aka()) : ''; }
+// Kaizen greetings, short ones only, so the name always fits beside them on a phone. One pick per visit.
+var greet = null;
+function greeting(){ if(!greet){ var h = new Date().getHours(), l = ['Yosh', 'Ikuzo', 'Faito'].concat(h >= 4 && h < 11 ? ['Ohayo', 'Ohayo'] : []); greet = l[Math.floor(Math.random() * l.length)]; } return greet; }
+function hello(){ $('hello').textContent = me ? (S.isKaizenUser(me.entry) || S.personRolesFor(me.entry).isCreator ? greeting() + ', ' + aka() + '-' + S.kzHonorific(me.entry) : 'Hi, ' + aka()) : ''; }
 function sizeName(){ var on = $('app').classList.contains('wide'); $('sizeBtn').setAttribute('aria-label', on ? 'Make smaller' : 'Make bigger'); $('sizeBtn').title = on ? 'Make smaller' : 'Make bigger'; }
 var BY_ID = {}; APPS.forEach(function(a){ BY_ID[a.id] = a; });
 
 /* attendance app */
 var att = { month: null, iso: null };
 function attBody(){
+  if(!TT) return noTT('Classes start on ' + longDay(D.calendar.classesStart) + ', and you can mark them here once it is.');
   if(live !== 'ok') return waiting();
   var all = sessions(), m = marks(), today = E.todayISO(), min = E.nowMinutes(), byDay = {};
   all.forEach(function(s){ (byDay[s.iso] = byDay[s.iso] || []).push(s); });
@@ -595,6 +704,7 @@ function loginHtml(){ return '<p>Type your entry number. There is no password: i
 function renderApp(){
   var f = document.activeElement, a = BY_ID[openId], el = $('appBody');
   if(!a || (f && f.matches('textarea, #appBody input, #appBody select') && el.contains(f))) return;
+  if(!TT && (a.tab || a.id === 'br')) return setHtml(el, noTT(a.tab ? WAITS[a.tab] : 'There are no classes to change until it is.'));
   if(a.tab || a.id === 'br') return showBox(a, el);
   setHtml(el, a.me && !me && !(a.id === 'timetable' && seeing) ? loginHtml() : a.body());
   if(a.id === 'timetable' && $('kaizenPanel')) S.kzWidget();
@@ -620,7 +730,7 @@ function renderAll(){ hello(); drawDay(); renderTiles(); if(openId) renderApp();
 // Opening an app turns the campus to the place it is about.
 function openPlace(){
   var b = busySpot(), x;
-  if(openId === 'timetable') return b.id; if(openId === 'mess') return 'mess1'; if(openId === 'attendance') return 'lhc'; if(openId === 'squads') return 'sac'; if(openId === 'team') return 'spiral';
+  if(openId === 'timetable') return b.id; if(openId === 'mess') return mess(); if(openId === 'attendance') return 'lhc'; if(openId === 'squads') return 'sac'; if(openId === 'team') return 'spiral';
   if(openId === 'exams' && me){ x = exams().filter(function(e){ return e.iso >= E.todayISO(); })[0]; return x && placeOf(x.it.venue) || 'aud'; }
   return null;
 }
@@ -681,8 +791,10 @@ function init(){
     var v = $('entry').value.trim().toUpperCase();
     if(!D.roster[v]){ $('loginErr').textContent = 'That entry number isn\'t in the 2026 batch list. It looks like 2026AIB1001.'; return; }
     me = D.roster[v]; stale = true; document.activeElement.blur(); renderTiles(); try { localStorage.setItem('thirtyatrpr_entry', v); } catch(err){}
-    daysOf(me); renderAll(); S.kzStart(); S.kpStart();
+    daysOf(me); renderAll(); S.kzStart(); S.kpStart(); setTimeout(firstAsk, 400);
   });
+  $('hostels').addEventListener('click', function(e){ var b = e.target.closest('[data-hostel]'); if(b) pickHostel(b.getAttribute('data-hostel')); });
+  $('hostels').addEventListener('cancel', function(e){ e.preventDefault(); pickHostel(''); });
   $('appBody').addEventListener('input', function(e){
     var el = e.target; if(el.hasAttribute('data-note')) saveNote('c', el.getAttribute('data-note'), el.value); else if(el.hasAttribute('data-link')) saveNote('l', el.getAttribute('data-link'), el.value);
   });
@@ -693,14 +805,14 @@ function init(){
   $('appBody').addEventListener('input', function(e){ appInput(e.target); if(e.target.id === 'find') $('found').innerHTML = foundHtml(e.target.value); });
   $('appBody').addEventListener('keydown', function(e){ if(e.target.id === 'find' && e.key === 'Enter'){ var f = $('found').querySelector('.hit'); e.preventDefault(); if(f && e.target.value.trim()) f.click(); } });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && openId && !e.target.closest('.embed')) location.hash = ''; });
-  var w = 0; addEventListener('resize', function(){ cancelAnimationFrame(w); w = requestAnimationFrame(function(){ if(!map3) return; map3.size(innerWidth, innerHeight); lookAt(openId ? openPlace() : places[spot] ? spot : null, 0); }); });
+  var w = 0; addEventListener('resize', function(){ cancelAnimationFrame(w); w = requestAnimationFrame(function(){ if(!map3) return; map3.size(innerWidth, innerHeight); if(down) $('home').style.transform = 'translateY(' + dropBy() + 'px)'; lookAt(openId ? openPlace() : places[spot] ? spot : null, 0); }); });
   addEventListener('hashchange', function(){ route(); });
   $('mark').addEventListener('click', function(e){ if(!location.hash) e.preventDefault(); });
   SKY.load(moveTime); setInterval(function(){ if(document.hidden) return; SKY.load(moveTime); if(isLive()){ moveTime(); renderTiles(); } }, 30000);
   $('appBody').addEventListener('change', function(e){ appChange(e.target); });
   $('sizeBtn').addEventListener('click', function(){ var on = $('app').classList.toggle('wide'); store('thirtyatrpr_home_wide', on); sizeName(); });
   $('app').classList.toggle('wide', load('thirtyatrpr_home_wide', false)); sizeName();
-  $('gear').innerHTML = ICONS('settings');
+  $('gear').innerHTML = ICONS('settings'); swipes(); if(D.debug) document.querySelector('.draft').textContent = 'Sem 1 data';
   started = true; document.body.classList.add('ready');
   if(me){ daysOf(me); S.kzStart(); S.kpStart(); }
   setInterval(function(){ if(!document.hidden && openId === 'timetable' && $('kaizenPanel')) S.kzWidget(); if(!document.hidden && openId === 'rooms') halls(); }, 60000);

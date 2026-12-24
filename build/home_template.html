@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- "dark" on purpose, like the other pages: it keeps Chrome's auto-dark off our colours. -->
 <meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
 <title>THIRTY@RPR — Home (draft)</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Jersey+15&display=swap" media="print" onload="this.media='all'">
@@ -40,7 +41,9 @@
 <main id="home">
   <section class="box now" id="now" aria-label="Your day"><div class="in">
     <div class="now-head">
-      <div><div class="hello" id="hello"></div><div class="clock" id="clock"></div><button class="wx" id="wx" title="Tap to try another sky" hidden></button></div>
+      <button id="grab" aria-expanded="true" aria-controls="nowText tray" aria-label="Hide this card and see the whole map"><i></i></button>
+      <div class="hello" id="hello"></div>
+      <div><div class="clock" id="clock"></div><button class="wx" id="wx" title="Tap to try another sky" hidden></button></div>
       <div class="daynav">
         <button class="icon-btn" data-day="-1" aria-label="Previous day">&#8249;</button>
         <span id="dayName"></span>
@@ -55,6 +58,8 @@
   <div class="box tray" id="tray"><nav class="in tiles" id="tiles" aria-label="Apps"></nav></div>
 </main>
 
+<dialog class="box" id="hostels" aria-label="Which hostel do you live in?"></dialog>
+
 <main id="app" hidden><section class="box" id="panel"><div class="in">
   <div class="bar"><button class="icon-btn" id="backBtn" aria-label="Back" title="Back" hidden>&#8249;</button><span class="mini" id="appIcon"></span><h1 id="appTitle" tabindex="-1"></h1><button class="icon-btn size" id="sizeBtn"><i></i></button><a class="btn close" href="#">Close</a></div>
   <div id="appBody"></div>
@@ -63,6 +68,7 @@
 <script>
 /*__THIRTY_DATA__*/
 </script>
+<script>if(/[?&]data=sem1\b/.test(location.search)) document.write('<script src="/home/sem1.js"><\/script>');   // the old semester, for debugging</script>
 <script>
 /*__ENGINE_JS__*/
 </script>

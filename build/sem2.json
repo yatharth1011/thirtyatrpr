@@ -1,0 +1,35 @@
+{
+  "_about": "What /home-draft-1 shows instead of semester 1's data (build/splice.py). Dates: IIT Ropar's official Academic Calendar January 2027 to December 2027 (revised 19 Nov 2026). When the semester 2 timetable arrives, fill in timetable, electives and the rest here in the shape build/merge.py writes. Semester 1 opens with ?data=sem1, for debugging only.",
+  "term": "Semester 2",
+  "calendar": {
+    "rangeStart": "2026-12-01", "rangeEnd": "2027-07-23", "classesStart": "2027-01-05", "classesEnd": "2027-04-30",
+    "holidays": { "2027-01-26": "Republic Day — no classes" },
+    "noClassDays": { "2027-02-05": "Student Activity Day — no classes", "2027-02-24": "Foundation Day — no classes", "2027-03-04": "Mid-Semester Project Evaluation — no classes", "2027-03-12": "Student Activity Day — no classes" },
+    "followsWeekday": { "2027-02-25": "Friday", "2027-04-17": "Wednesday" },
+    "ambiguousWeekday": {}, "examStartDisputed": {},
+    "examWeeks": [ { "start": "2027-02-26", "end": "2027-03-03", "label": "Mid-Semester Examinations" }, { "start": "2027-05-03", "end": "2027-05-12", "label": "End-Semester Examinations" } ]
+  },
+  "dates": [
+    { "from": "2027-01-04", "text": "Last day to register without a late fee" },
+    { "from": "2027-01-05", "text": "Classes start" },
+    { "from": "2027-01-13", "text": "Last day to add or drop a course" },
+    { "from": "2027-01-26", "text": "Republic Day, no classes" },
+    { "from": "2027-02-05", "text": "Student Activity Day, no classes" },
+    { "from": "2027-02-24", "text": "Foundation Day, no classes" },
+    { "from": "2027-02-25", "text": "Runs Friday's timetable" },
+    { "from": "2027-02-26", "to": "2027-03-03", "text": "Mid-sems", "exam": true },
+    { "from": "2027-03-04", "text": "Project evaluation, no classes" },
+    { "from": "2027-03-11", "text": "Last day to withdraw from a course or audit it" },
+    { "from": "2027-03-12", "text": "Student Activity Day, no classes" },
+    { "from": "2027-04-17", "text": "Working Saturday, runs Wednesday's timetable" },
+    { "from": "2027-04-30", "text": "Last day of classes" },
+    { "from": "2027-05-03", "to": "2027-05-12", "text": "End-sems", "exam": true },
+    { "from": "2027-05-19", "to": "2027-07-23", "text": "Summer vacation" }
+  ],
+  "courseNames": {
+    "MA102": "Maths II", "CY101": "Chemistry for Engineers", "PH101": "Physics for Engineers", "CS100": "Introduction to Computing and Data Structures", "AI101": "Data Science and AI Essentials with Python", "AI111": "Mathematical Foundation for AI and DE",
+    "HS110": "Speak, Think, Pitch: English Communication through Stories, Films and Ideas", "HS111": "English Communication and Personality Development", "HS112": "Professional Communication", "HS113": "Self, Society & Technology", "IK101": "Indian Knowledge Systems: Insights for Modern Science and Living"
+  },
+  "timetable": {}, "electives": [], "hs113Progress": null, "ismpSchedule": [], "dateOverrides": {}, "personalCourses": [], "weeklyCourses": [], "sequentialCourses": [], "selfStudy": null,
+  "examSeating": {}, "notices": [], "cancellations": [], "venueRelocations": [], "scheduleVerifications": [], "instituteTimetable": {}, "instituteCalendar": {}, "courseCatalog": {}
+}

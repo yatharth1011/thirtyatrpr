@@ -288,8 +288,18 @@ home_out = open(BASE + '/build/home_template.html', 'r', encoding='utf-8').read(
 import share
 _read = lambda f: open(BASE + '/build/' + f, 'r', encoding='utf-8').read()
 _dash = _read('index_template_dashboard.html')
+# Its data is semester 2 only (build/sem2.json over what doesn't change by semester). Semester 1 goes to a file of its own, read only with ?data=sem1.
+_new = {k: v for k, v in json.load(open(BASE + '/build/sem2.json', 'r', encoding='utf-8')).items() if k[0] != '_'}
+_old = json.load(open(BASE + '/build/thirty_data.json', 'r', encoding='utf-8'))
+_old['sequentialCourses'] = []; _old['debug'] = True   # nobody's personal courses, in either semester
+_js = lambda d: 'var THIRTY_DATA = ' + json.dumps(d, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';\n'
+open(BASE + '/public/home/sem1.js', 'w', encoding='utf-8').write(_js(_old))
+_keep = {k: _old[k] for k in ('meta', 'branchNames', 'venueLegend', 'batchReps')}
+_keep['roster'] = {e: {k: v for k, v in s.items() if k not in ('hsElective', 'hs113Group')} for e, s in _old['roster'].items()}
+_keep['mess'] = dict(_old['mess'], menus=[m for m in _old['mess']['menus'] if m['validTo'] >= _new['calendar']['rangeStart']])
+home_data_js = _js({**_keep, **_new})
 for _ph, _val in [('/*__HOME_CSS__*/', open(BASE + '/build/home.css', 'r', encoding='utf-8').read()),
-                  ('/*__THIRTY_DATA__*/', data_js), ('/*__ENGINE_JS__*/', engine_js), ('/*__HOME_JS__*/', _read('native.js') + _read('home.js')),
+                  ('/*__THIRTY_DATA__*/', home_data_js), ('/*__ENGINE_JS__*/', engine_js), ('/*__HOME_JS__*/', _read('native.js') + _read('home.js')),
                   ('/*__SHARED_JS__*/', share.home_shared(_read('app3.js'))), ('/*__EMBED_JS__*/', share.home_embed(_read, sub_theme_css)), ('/*__KAIZEN_BRIDGE_JS__*/', _read('kaizen_bridge.js')),
                   ('/*__ROLES__*/', share.dashboard_bit(_dash, 'var ROLES = {', '\n};')), ('/*__FAST_OVERLAY__*/', share.dashboard_bit(_dash, 'window.__overlayFast = (function(){', '\n})();')),
                   ('/*__WORLD_JS__*/', open(BASE + '/build/icons.js', 'r', encoding='utf-8').read() + open(BASE + '/build/sky.js', 'r', encoding='utf-8').read() + open(BASE + '/build/world.js', 'r', encoding='utf-8').read()),

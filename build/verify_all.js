@@ -1830,5 +1830,22 @@ allPass &= (function(){
   } catch (e) { console.log('FAIL', name, '-', e.message.slice(0, 1500)); return false; }
 })();
 
+// The home draft holds semester 2 only: no semester 1 classes, exams or personal courses, and its apps cope without a timetable.
+allPass &= (function(){
+  const name = 'Home draft: semester 2 data only, with the official dates and nobody\'s personal courses';
+  try {
+    const page = fs.readFileSync(path.join(BASE, '../public/home-draft-1.html'), 'utf8'), all = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    const sb = makeSandbox(); vm.runInContext(all.find((t) => t.includes('var THIRTY_DATA = ')) + '\n' + fs.readFileSync(path.join(BASE, 'engine.js'), 'utf8') + '\n' + fs.readFileSync(path.join(BASE, 'home.js'), 'utf8').replace("typeof document === 'undefined'", 'true'), sb);
+    const D = sb.__home.DATA, E = sb.__home.ENGINE;
+    assert(!D.debug && D.sequentialCourses.length === 0 && !/CS229|CS50|2026-(0[7-9]|1[01])-/.test(JSON.stringify(Object.assign({}, D, { meta: 0, mess: 0 }))), 'semester 1 or personal data is left in');
+    assert(Object.keys(D.roster).length > 400, 'the roster is missing');
+    for (const [iso, wd] of [['2027-01-05', 'Tuesday'], ['2027-02-26', 'Friday'], ['2027-04-17', 'Saturday'], ['2027-04-30', 'Friday'], ['2027-05-03', 'Monday']]) assert(E.weekdayNameOf(iso) === wd, iso + ' is not a ' + wd);
+    assert(!E.dayContext('2027-01-04').baseClasses && E.dayContext('2027-01-05').baseClasses && !E.dayContext('2027-01-26').baseClasses && E.dayContext('2027-02-25').classWd === 'Friday', 'class days');
+    const old = fs.readFileSync(path.join(BASE, '../public/home/sem1.js'), 'utf8'); assert(!/CS229|CS50x/.test(old), 'personal courses in the debug copy');
+    console.log('PASS', name);
+    return true;
+  } catch (e) { console.log('FAIL', name, '-', e.message.slice(0, 800)); return false; }
+})();
+
 console.log(allPass ? '\nALL SCENARIOS PASSED' : '\nSOME SCENARIOS FAILED');
 process.exit(allPass ? 0 : 1);

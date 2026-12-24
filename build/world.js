@@ -6,7 +6,7 @@ var WORLD = (function(){
 var gl, cv, cam = { x: 399, z: 140, d: 330, yaw: .42, pitch: .74 }, off = { x: 0, y: 0 }, W = 1, H = 1, dpr = 1, D = null, ready = false;
 var prog, U = {}, vao, count = 0, cube, texH, texS, H0, HT, M0, kinds = [], EX = {}, light = null, glow = -1, dirty = false, raf = 0, last = 0;
 var fly = null, run = null, resting = false, me = { x: 0, z: 0, a: 0, step: 0, on: false }, coins = [], onframe = function(){}, calm = false;
-var tick = 0, wx = { cloud: 0, rain: 0, fog: 0, wind: [0, 0], storm: false }, drift = [0, 0], flash = 0, nextFlash = 0, pace = 40, slow = 0, timer = 0, skyP, rainP, landP, bare, rings = [], around = null, lens, fast = true;
+var tick = 0, wx = { cloud: 0, rain: 0, fog: 0, wind: [0, 0], gust: 0, storm: false }, blow = [0, 0], blown = [0, 0], drift = [0, 0], flash = 0, nextFlash = 0, pace = 40, slow = 0, timer = 0, skyP, rainP, landP, bare, rings = [], around = null, lens, fast = true;
 var SKYF = 'uniform vec3 uS1,uS2,uHalo,uSd;uniform float uCl;' +
 'vec3 base(vec3 d){float e=clamp(d.y,0.,1.);vec3 c=mix(uS2,uS1,pow(min(1.,e*2.1),.62));float a=max(dot(normalize(d.xz+1e-5),normalize(uSd.xz+1e-5)),0.);return c+uHalo*(pow(a,5.)*exp(-e*4.5)*.42+pow(max(dot(d,uSd),0.),60.)*.32);}' +
 'float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}' +
@@ -42,9 +42,9 @@ var RV = '#version 300 es\nprecision highp float;uniform mat4 uVP;uniform vec2 u
 'float ln=.032+.02*z;vec4 A=uVP*vec4(p,1),E=uVP*vec4(p+d*ln,1);vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);if(A.w<3.||E.w<3.){gl_Position=vec4(2,2,2,1);return;}vec2 P=A.xy/A.w,Q=E.xy/E.w,t=(Q-P)*uPx;float L=max(length(t),.001);vec2 nn=vec2(-t.y,t.x)/L;' +
 'float wd=clamp(46./A.w,.9,2.6);vec2 S=mix(P,Q,q.y)+nn*(q.x-.5)*2.*wd/uPx*1.6;v=vec2(q.x*2.-1.,q.y);a=smoothstep(3.,12.,A.w)*(1.-smoothstep(46.,74.,A.w))*(.35+.65*z)*min(1.,L/6.);gl_Position=vec4(S+uOff,0,1);}';
 var RF = '#version 300 es\nprecision highp float;in vec2 v;in float a;out vec4 o;uniform vec3 uS1,uS2;uniform float uNight,uRain;void main(){float e=(1.-v.x*v.x)*smoothstep(0.,.55,v.y)*(1.-smoothstep(.86,1.,v.y));o=vec4(mix(uS1*.4+uS2*.6,vec3(.93,.97,1.),.62-.3*uNight),1.)*e*a*(.2+.22*uRain)*(1.-.35*uNight);}';
-var VS = '#version 300 es\nprecision highp float;layout(location=0) in vec3 p;layout(location=1) in uvec2 k;uniform mat4 uVP,uM;uniform int uMat;uniform vec2 uOff,uWind;uniform float uTime;out vec3 w;flat out vec3 n;flat out int m;' +
+var VS = '#version 300 es\nprecision highp float;layout(location=0) in vec3 p;layout(location=1) in uvec2 k;uniform mat4 uVP,uM;uniform int uMat;uniform vec2 uOff,uWind,uBlow;uniform float uTime;out vec3 w;flat out vec3 n;flat out int m;' +
 'const vec3 N[6]=vec3[6](vec3(0,1,0),vec3(1,0,0),vec3(-1,0,0),vec3(0,0,1),vec3(0,0,-1),vec3(0,-1,0));' +
-'void main(){vec4 q=uM*vec4(p*.25,1);w=q.xyz;n=normalize(mat3(uM)*N[k.x]);m=uMat<0?int(k.y):uMat;if(m>=8&&m<14){float a=length(uWind);q.xz+=(uWind*(.55+.45*sin(uTime*(1.4+a*2.2)+q.x*.11+q.z*.07))+vec2(uWind.y,-uWind.x)*.35*sin(uTime*3.1+q.x*.5))*q.y*.2;}gl_Position=uVP*q;gl_Position.xy+=uOff*gl_Position.w;}';
+'void main(){vec4 q=uM*vec4(p*.03125,1);w=q.xyz;n=normalize(mat3(uM)*N[k.x]);m=uMat<0?int(k.y):uMat;if(m>=8&&m<15){float a=length(uWind),L=min(.4,.008*a+.001*a*a);vec2 dr=uWind/max(a,.01),g=q.xz-uBlow;float ph=q.x*.1+q.z*.07;q.xz+=(dr*(.5+.32*sin(dot(g,dr)*.09)+.22*sin(uTime*1.7+ph))+vec2(dr.y,-dr.x)*.3*sin(uTime*2.3+ph*1.3))*L*q.y;}gl_Position=uVP*q;gl_Position.xy+=uOff*gl_Position.w;}';
 var FS = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;in vec3 w;flat in vec3 n;flat in int m;out vec4 o;' +
 'uniform sampler2D uH,uS;uniform vec3 uSun,uSunC,uAmb;uniform sampler2D uL;uniform vec2 uTent;uniform int uGlow,uMat;uniform float uNight,uTime;uniform vec3 uEye;uniform vec2 uDrift;' + SKYF + HAZE +
 'float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}' +
@@ -91,12 +91,33 @@ var FS = '#version 300 es\nprecision highp float;precision highp int;precision h
 function sh(t, s){ var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if(!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x; }
 function unrle(a, n){ var o = new Uint8Array(n), k = 0; for(var i = 0; i < a.length; i += 2){ o.fill(a[i], k, k + a[i + 1]); k += a[i + 1]; } return o; }
 
+// Crowded trees overlap, and two leaf faces lying in exactly the same plane flicker as the graphics card swaps between them. So each
+// tree is cut a little differently from every neighbour it touches: no two of their faces share a plane. In 32nds of a block.
+function treeSizes(T){
+  var wide = 1024, big = [38, 53, 61], at = new Int32Array(wide * wide), out = [], q, k;
+  for(k = 0; k < T.length; k += 3){
+    var x = T[k], z = T[k + 1], s = T[k + 2], cx = x * 32 + 16, cz = z * 32 + 16, near = [], best = null, score = -1;
+    for(var j = -4; j <= 4; j++) for(var i = -4; i <= 4; i++){ var o = x + i >= 0 && z + j >= 0 && at[(z + j) * wide + x + i]; if(o && Math.max(Math.abs(i), Math.abs(j)) * 32 < big[s] + big[T[o * 3 - 1]]) near.push(out[o - 1][4]); }
+    for(q = 0; q < 240 && score < 3; q++){
+      var h = (x * 7 + z * 13 + q * 11) % 48, W = [27, 42, 50][s] + h % 6 * 2 + (q / 48 | 0) % 2, V = Math.round(W * .6) + (q / 48 | 0), top = [90, 128, 158][s] + (h / 6 | 0) * 4 + h % 3 + (q / 48 | 0), mid = [70, 98, 122][s] + (h * 5 % 8) * 3;
+      var P = [[cx + W, cx + V], [cx - W, cx - V], [cz + W, cz + V], [cz - W, cz - V], [mid, top]], m = 3;
+      for(var f = 0; f < 5 && m > score; f++) for(var a = 0; a < 2; a++){
+        var v = P[f][a], e = v & 31; m = Math.min(m, Math.min(e, 32 - e) * 1.5);   // walls and roofs stand on whole blocks
+        for(var t = 0; t < near.length; t++) m = Math.min(m, Math.abs(v - near[t][f][0]), Math.abs(v - near[t][f][1]));
+      }
+      if(m > score){ score = m; best = [W, V, mid, top, P, m]; }
+    }
+    out.push(best); at[z * wide + x] = out.length;
+  }
+  return out;
+}
+
 /* ---- the mesh: equal neighbours merge into one big face ---- */
 function mesh(){
   var nx = D.nx, ny = D.ny, cap = 1 << 17, vb = new ArrayBuffer(cap * 8), pi = new Int16Array(vb), by = new Uint8Array(vb), nv = 0;
   function face(n, m, a){   // four corners in blocks
     if((nv + 4) > cap){ cap *= 2; var b = new ArrayBuffer(cap * 8); new Uint8Array(b).set(by); vb = b; pi = new Int16Array(vb); by = new Uint8Array(vb); }
-    for(var i = 0; i < 4; i++, nv++){ pi[nv * 4] = a[i * 3] * 4; pi[nv * 4 + 1] = a[i * 3 + 1] * 4; pi[nv * 4 + 2] = a[i * 3 + 2] * 4; by[nv * 8 + 6] = n; by[nv * 8 + 7] = m; }
+    for(var i = 0; i < 4; i++, nv++){ pi[nv * 4] = Math.round(a[i * 3] * 32); pi[nv * 4 + 1] = Math.round(a[i * 3 + 1] * 32); pi[nv * 4 + 2] = Math.round(a[i * 3 + 2] * 32); by[nv * 8 + 6] = n; by[nv * 8 + 7] = m; }
   }
   function box(x0, y0, z0, x1, y1, z1, m){
     face(0, m, [x0,y1,z0, x0,y1,z1, x1,y1,z1, x1,y1,z0]); face(1, m, [x1,y0,z0, x1,y1,z0, x1,y1,z1, x1,y0,z1]); face(2, m, [x0,y0,z1, x0,y1,z1, x0,y1,z0, x0,y0,z0]);
@@ -124,11 +145,12 @@ function mesh(){
     }
   });
   HT = H0.slice();
+  var cut = treeSizes(D.trees);
   for(k = 0; k < D.trees.length; k += 3){
     var tx = D.trees[k] + .5, tz = D.trees[k + 1] + .5, s = D.trees[k + 2], t = (D.trees[k] * 7 + D.trees[k + 1] * 13) % 29, lm = t === 0 ? 12 : t === 1 ? 13 : 8 + t % 4;
-    var wd = [1, 1.5, 1.75][s], hh = [2, 3, 3.75][s], base = [1, 1.25, 1.5][s];
-    box(tx - .25, 0, tz - .25, tx + .25, base, tz + .25, 14); box(tx - wd, base, tz - wd, tx + wd, base + hh * .65, tz + wd, lm); box(tx - wd * .6, base + hh * .65, tz - wd * .6, tx + wd * .6, base + hh, tz + wd * .6, lm);
-    var R = s ? 1 : 0; for(j = -R; j <= R; j++) for(i = -R; i <= R; i++){ var c = (D.trees[k + 1] + j) * nx + D.trees[k] + i; HT[c] = Math.max(HT[c], Math.round(base + hh * (i || j ? .65 : 1))); }
+    var z4 = cut[k / 3], wd = z4[0] / 32, w2 = z4[1] / 32, mid = z4[2] / 32, top = z4[3] / 32, base = [1, 1.25, 1.5][s];
+    box(tx - .25, 0, tz - .25, tx + .25, base, tz + .25, 14); box(tx - wd, base, tz - wd, tx + wd, mid, tz + wd, lm); box(tx - w2, mid, tz - w2, tx + w2, top, tz + w2, lm);
+    var R = s ? 1 : 0; for(j = -R; j <= R; j++) for(i = -R; i <= R; i++){ var c = (D.trees[k + 1] + j) * nx + D.trees[k] + i; HT[c] = Math.max(HT[c], Math.round(i || j ? mid : top)); }
   }
   // Things that hang in the air: bridges, the SAB canopy, the frames on the gate.
   for(k = 0; k < D.decks.length; k += 7){ var d = D.decks.slice(k, k + 7).map(function(v, q){ return q < 6 ? v / 4 : v; }); box(d[0], d[4], d[1], d[2], d[5], d[3], 16 + d[6]); if(!/lattice|slats/.test(D.kinds[d[6]][0])) for(j = Math.floor(d[1]); j < d[3]; j++) for(i = Math.floor(d[0]); i < d[2]; i++) HT[j * nx + i] = Math.max(HT[j * nx + i], Math.floor(d[5])); }
@@ -261,14 +283,15 @@ function setLand(list){
 function drawRain(){
   if(!wx.rain || calm) return; var u = rainP.u, k = 30;
   gl.useProgram(rainP.p); gl.bindVertexArray(bare); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); shared(rainP.p, u);
-  gl.uniformMatrix4fv(u.uVP, false, lens(1, 200)); gl.uniform2f(u.uPx, W, H); gl.uniform2f(u.uWind, wx.wind[0], wx.wind[1]); gl.uniform1f(u.uTime, tick % 600); gl.uniform3f(u.uC, eye[0] + B.f[0] * k, eye[1] + B.f[1] * k, eye[2] + B.f[2] * k);
+  gl.uniformMatrix4fv(u.uVP, false, lens(1, 200)); gl.uniform2f(u.uPx, W, H); var sp = Math.hypot(wx.wind[0], wx.wind[1]) || 1, ln = Math.min(1.7, sp / 7) / sp * 50 / 26;   // a raindrop falls at about 7 m/s
+  gl.uniform2f(u.uWind, wx.wind[0] * ln, wx.wind[1] * ln); gl.uniform1f(u.uTime, tick % 600); gl.uniform3f(u.uC, eye[0] + B.f[0] * k, eye[1] + B.f[1] * k, eye[2] + B.f[2] * k);
   var gust = .82 + .18 * Math.sin(tick * .7) * Math.sin(tick * .23 + 1); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.round((500 + 6500 * wx.rain) * gust * (pace > 100 ? .4 : 1)));
   gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
 }
 function draw(quiet){
   dirty = false; if(!ready || !light) return;
   matrices(); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  drawSky(); drawLand(1, 3, lens(Math.max(6, eye[1] * .4), 32000)); gl.clear(gl.DEPTH_BUFFER_BIT); drawLand(0, 1, VP); gl.useProgram(prog); gl.bindVertexArray(vao); shared(prog, U); gl.uniform3fv(U.uEye, eye); gl.uniform1f(U.uD, cam.d); gl.uniform2f(U.uWind, wx.wind[0], wx.wind[1]);
+  drawSky(); drawLand(1, 3, lens(Math.max(6, eye[1] * .4), 32000)); gl.clear(gl.DEPTH_BUFFER_BIT); drawLand(0, 1, VP); gl.useProgram(prog); gl.bindVertexArray(vao); shared(prog, U); gl.uniform3fv(U.uEye, eye); gl.uniform1f(U.uD, cam.d); gl.uniform2f(U.uWind, blow[0], blow[1]); gl.uniform2f(U.uBlow, blown[0], blown[1]);
   gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform1i(U.uGlow, glow); gl.uniform3fv(U.uSun, light.dir);
   gl.uniformMatrix4fv(U.uM, false, new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1])); gl.uniform1i(U.uMat, -1);
   gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
@@ -297,12 +320,14 @@ function frame(now){
   }
   var busy = fly || run, moved = dirty || busy;
   if(!calm){
-    var real = Math.min(200, now - (frame.was || now)) / 1000; frame.was = now; tick += real; drift[0] += (wx.wind[0] * 1.6 + .05) * real; drift[1] += (wx.wind[1] * 1.6 + .02) * real;
+    var real = Math.min(200, now - (frame.was || now)) / 1000; frame.was = now; tick += real; // Wind in metres a second. It rises to the reported gusts and falls back; a cloud block is about 167 m, and the wind up there about twice as strong.
+    var sp = Math.hypot(wx.wind[0], wx.wind[1]) || .01, puff = Math.max(-.5, Math.sin(tick * .43) * .5 + Math.sin(tick * .19 + 2) * .4 + Math.sin(tick * 1.07) * .2), k = (puff > 0 ? sp + (Math.max(wx.gust || 0, sp) - sp) * Math.min(1, puff * 1.2) : sp * (1 + puff * .6)) / sp;
+    for(var a2 = 0; a2 < 2; a2++){ blow[a2] = wx.wind[a2] * k; blown[a2] += blow[a2] / 3.07 * real; drift[a2] += wx.wind[a2] * 2 / 167 * real; }
     if(wx.storm){ if(now > nextFlash){ if(nextFlash) flash = 1; nextFlash = now + 7000 + Math.random() * 9000; } flash = Math.max(0, flash - real * 2.2); } else flash = nextFlash = 0;   // one soft flash, seconds apart, never a flicker
     if(wx.rain && fast && !resting && !busy){ if(real > .03) frame.late = (frame.late || 0) + 1; else frame.late = Math.max(0, (frame.late || 0) - 1); if(frame.late > 25) fast = false; }   // rain runs at full speed only where the device keeps up
     if(!busy){ slow = real * 1000 > pace + 70 ? slow + 1 : Math.max(0, slow - 1); if(slow > 14){ pace = 220; slow = 0; } }   // a phone that can't keep up gets a slower sky
   }
-  draw(!moved); if(fly || run) kick(); else if(!calm){ clearTimeout(timer); timer = setTimeout(kick, wx.rain && fast && !resting && pace < 100 ? 0 : pace > 100 ? pace : resting ? 90 : pace - 8); }
+  draw(!moved); if(fly || run) kick(); else if(!calm){ clearTimeout(timer); timer = setTimeout(kick, (wx.rain || Math.hypot(blow[0], blow[1]) > 6) && fast && !resting && pace < 100 ? 0 : pace > 100 ? pace : resting ? 90 : pace - 8); }
 }
 function kick(){ if(!raf && ready) raf = requestAnimationFrame(frame); }
 function touch(){ if(!dirty){ dirty = true; if(!fly && !run && ready) kick(); } }
@@ -369,9 +394,9 @@ return {
   turn: function(dy, dp){ fly = null; if(run) run.follow = false; cam.yaw += dy; cam.pitch = Math.max(.1, Math.min(1.25, cam.pitch + dp)); touch(); },
   zoom: function(k){ fly = null; cam.d = Math.max(50, Math.min(900, cam.d * k)); touch(); },
   stand: function(x, z){ var p = route([x, z], [x, z]); run = null; coins = []; me.on = true; me.x = p ? p[0][0] : x; me.z = p ? p[0][1] : z; me.a = cam.yaw; touch(); },
-  go: function(x, z, done){
+  go: function(x, z, done, still){   // still: the camera stays where it is
     var p = me.on && route([me.x, me.z], [x, z]); if(!p || p.length < 3 || calm){ this.stand(x, z); if(done) done(); return false; }
-    var ms = Math.max(1400, Math.min(5200, p.length * 26)); run = { p: p, s: 0, v: (p.length - 1) / ms, follow: true, done: done };
+    var ms = Math.max(1400, Math.min(5200, p.length * 26)); run = { p: p, s: 0, v: (p.length - 1) / ms, follow: !still, done: done };
     coins = []; for(var i = 8; i < p.length - 3; i += 6) coins.push({ x: p[i][0], z: p[i][1], i: i });
     last = performance.now(); kick(); return ms;
   },

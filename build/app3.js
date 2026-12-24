@@ -4,7 +4,7 @@ var DATA = THIRTY_DATA;
 var LS_KEY = 'thirtyatrpr_entry';
 var THEME_KEY = 'thirtyatrpr_theme'; // 'a' (frosted, default) or 'b' (solid)
 var HS_KEY = 'thirtyatrpr_hs_elective'; // course code, e.g. 'HS110', or '' if not chosen yet
-var CLASSES_START = '2026-08-03'; // no classes are scheduled before this date
+var CLASSES_START = (DATA.calendar && DATA.calendar.classesStart) || '2026-08-03'; // no classes are scheduled before this date
 
 // Personal display-name override for your own greeting only (e.g. official records list surname
 // first — "CHAUDHARI NISHTHA BHUPENDRAKUMAR" — so the naive first-token split shows "Chaudhari"
@@ -1240,7 +1240,7 @@ function kzPlanner(student){
 // assignments and tutorials, placed at fixed times from the start of the day (they never drift or roll over),
 // through End-Sem. Off by default, except for the Kaizen roadmap's own student, whose plan was built around 2 h.
 var SS_PREFS_KEY = 'thirtyatrpr_selfstudy_prefs';
-var SELF_STUDY_UNTIL = '2026-11-26';   // last day of End-Sem
+var SELF_STUDY_UNTIL = ((DATA.calendar && DATA.calendar.examWeeks) || []).reduce(function(m, w){ return w.end > m ? w.end : m; }, '2026-11-26');   // last day of End-Sem
 function ssPrefs(){
   var p = kzLoad(SS_PREFS_KEY, null) || {};
   var c = kzCourse(), member = !!(c && state.loginEntry && c.students.indexOf(state.loginEntry) !== -1);

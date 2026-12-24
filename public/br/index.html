@@ -1408,7 +1408,7 @@ function escapeHtml(s){
 }
 
 /* ================= mirrored from app3.js ================= */
-var CLASSES_START = '2026-08-03';
+var CLASSES_START = (DATA.calendar && DATA.calendar.classesStart) || '2026-08-03';
 var TIME_ORDER = {
   '8.00 - 8.50': 480, '9.00 - 9.50': 540, '10.00 - 10. 50': 600, '10.00 - 10.50': 600,
   '11.00 - 11.50': 660, '12.00 - 12. 50': 720, '12.00 - 12.50': 720,
