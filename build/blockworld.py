@@ -82,7 +82,7 @@ SIGNS = []   # real lettering: where, which way it faces, its size in blocks, it
 def sign(x, y, z, face, w, h, lines, bg, fg, edge='', to=4):   # the board it hangs on is a deck, so its face is on a quarter block
     snap = lambda v, on: round(v * to) / to if on else round(v, 2)
     SIGNS.append([snap((x - X0) / C, face in 'we'), round(z * Z, 3), snap((y - Y0) / C, face in 'ns'), face, w, h, lines, bg, fg, edge])
-PRESS = dict({k: 2 for k in ('boys', 'girls', 'brahma', 'chint', 'visitor', 'director', 't4', 't5', 't6', 'misc', 'shop', 'work', 'blue', 'shed', 'drum')}, **{k: 1.333 for k in ('admin', 'chem', 'me', 'ee', 'cse')}, **{k: 1.5 for k in ('aud', 'audp', 'dome', 'rim', 'lib')})
+PRESS = dict({k: 2 for k in ('boys', 'girls', 'brahma', 'chint', 'visitor', 'director', 'util', 't4', 't5', 't6', 'misc', 'shop', 'work', 'blue', 'shed', 'drum')}, **{k: 1.333 for k in ('admin', 'chem', 'me', 'ee', 'cse')}, **{k: 1.5 for k in ('aud', 'audp', 'dome', 'rim', 'lib')})
 names, decks = [], []   # names[i] is what mat 16+i is made of; decks are blocks that hang in the air
 def kind(k, pid=None, name=None):
     n = [pid or k, name if name is not None else LOOKS[k][1]] + LOOKS[k][2:7] + [PRESS.get(k, 1)]
@@ -103,7 +103,7 @@ def fine(x0, y0, x1, y1, lo, hi, k):   # like deck, but down to a tenth of a met
 ox, oy = xy(30.9735, 76.4590, 18); OX, OY = int(ox * 256) + 1100, int(oy * 256) + 300
 def P(q): x, y = xy(q['lat'], q['lon'], 18); return x * 256 - OX, y * 256 - OY
 pl = {p[0]: p for p in geo.PL}
-AT = dict(util=(930, 968, 905.5, 969), sac=(925, 925, 905.5, 921), sbi=(938, 945, 905.5, 969), badm=(332, 1053, 362, 1109), mandir=(2146, 934, 2146, 945), bake=(1126.5, 856, 1152, 856), chai=(1921, 833, 1921, 848), amul=(718.5, 1194, 718.5, 1184), bom=(643.5, 867, 643.5, 857), burger=(812, 943, 812, 956), maggi=(815, 906, 836, 906), kerala=(770, 1083.5, 746, 1083.5), juice=(770, 1095, 746, 1095), cafe=(770, 1106.5, 746, 1106.5), lhc=(1320, 955, 1267, 906))
+AT = dict(util=(930, 968, 905.5, 980), sac=(925, 925, 905.5, 938), sbi=(938, 945, 905.5, 938), badm=(332, 1053, 362, 1109), mandir=(2146, 934, 2146, 945), bake=(1126.5, 856, 1152, 856), chai=(1921, 833, 1921, 848), amul=(718.5, 1194, 718.5, 1184), bom=(643.5, 867, 643.5, 857), burger=(812, 943, 812, 956), maggi=(815, 906, 836, 906), kerala=(770, 1083.5, 746, 1083.5), juice=(770, 1095, 746, 1095), cafe=(770, 1106.5, 746, 1106.5), lhc=(1320, 955, 1267, 906))
 for i, q in AT.items(): pl[i] = pl[i][:4] + type(pl[i])(q) + pl[i][8:]
 def near(poly, ids):
     x = sum(p[0] for p in poly) / len(poly); y = sum(p[1] for p in poly) / len(poly)
@@ -136,7 +136,7 @@ for e in json.load(open('osm.json'))['elements']:
     p = [P(q) for q in e['geometry']]
     if t == 'hostel': hostel(p)
     elif t == 'dining': pass
-    else: build('util', 2, [p])
+    else: build('util', 1, [p])
 build('chint', 3, [geo.CHINT[0]]); hole([geo.CHINT[1]])
 hole(geo.HOLES)
 # Brahmaputra's entrance runs between its two wings under a tin roof at half their height: closed by a jaali at the back, open at the front.
@@ -261,32 +261,48 @@ j = row(1055); e = X0 + (edge(j, col(1490), col(1615))[1] + 1) * C   # the libra
 deck(e, 1046, e + 1.5, 1066, 0, 2.5, 'slate'); deck(e + 1.5, 1050, e + 3, 1062, .5, 2.25, 'door'); deck(e, 1046, e + 7.5, 1066, 2.5, 2.75, 'misc2')
 for q in (0, 1): deck(e, 1045, e + 9 - q * 3, 1067, q / 4, (q + 1) / 4, 'slate')
 j = row(1078); q = X0 + (edge(j, col(1490), col(1615))[1] + 1) * C; sign(q, 1080, 3.6, 'e', 2.8, .6, ['NALANDA LIBRARY'], '', 'silver', '#59616b')
-Z = 1   # Utility: a row of slanted roof lights behind the parapet makes its sawtooth outline; SBI's blue board is over the middle door.
-for y in range(906, 1008, 15):
-    for q in range(5): deck(911, y + q * 2.25, 933, y + q * 2.25 + 2.25, 2, 2.125 + q * .125, 'misc2')
-fine(910.2, 939.5, 911, 951.5, 1.3, 1.8, 'sign'); sign(910.2, 945.5, 1.55, 'w', 1.9, .46, ['SBI'], '#2f84c0', '#ffffff', to=32)
-# Its only entrances are the Student Activity Centre's two big ones, on the west, toward Chintpurni; SBI is inside and has no door of its own.
-# The building is raised, with steps up to each gate and a wheelchair ramp beside it, on opposite sides of the two gates (all Yatharth).
-# Paved strips cross the lawn to them from the road, as on the satellite view. How high it is and which gate's ramp goes which way are guesses.
+Z = 1
+# The Utility Block, which is the Student Activity Centre, after a video from September 2026: cream walls with a row of tall narrow slots, two
+# gates set deep in the wall behind yellow frames, the name in silver on a long beam over the wall between them, SBI's teal board and India
+# Post's red one left of the north gate, white concrete frames across the roof. It is raised: each gate has a black stone platform with a low
+# step, hedges, and a wheelchair ramp along the wall, going north from the north gate and south from the south one (Yatharth). SBI is inside
+# and has no door of its own. The gates' places are the two dark patches on the satellite view. The floor being built on top is left out.
 STAND = []   # where a walker stands higher: x0, y0, x1, y1 and the height, in blocks
 def stand(x0, y0, x1, y1, h): STAND.append((x0, y0, x1, y1, h))
-SACH = .1875; fine(908.4, 903, 911.4, 1008, 0, SACH, 'slab')
-for y, d in ((921, -1), (969, 1)):
-    w, n = 3.8, 4; e = (2 * w - 2) / n; z = SACH
-    ground(16 + kind('slab'), polys=[R(896, y - 4.5, 912, y + 4.5)])
-    fine(903.6, y - 4.4, 909.4, y + 4.4, 0, z, 'slab'); stand(903.6, y - 4.4, 911.4, y + 4.4, z)
-    for q in (1, 2): fine(903.6 - q * .9, y - 4.4, 904.5 - q * .9, y + 4.4, 0, z - q * z / 3, 'slab'); stand(903.6 - q * .9, y - 4.4, 904.5 - q * .9, y + 4.4, z - q * z / 3)
-    fine(909.4, y - w, 911.4, y + w, z, 2.1, 'lines'); fine(909.2, y - w + .8, 909.4, y + w - .8, z, z + 1.02, 'kyellow')
-    for q in range(n):
-        for lo, hi in ((.06, .74), (.79, .97)): fine(909, y - w + 1.1 + q * e, 909.2, y - w + .9 + (q + 1) * e, z + lo, z + hi, 'kdark')
-    fine(904.2, y - 4.4, 909.4, y + 4.4, z + 1.2, z + 1.3, 'lines')
-    for v in (y - w, y + w - .5): fine(904.9, v, 905.4, v + .5, z, z + 1.2, 'steel')
-    for q in range(16):   # the ramp runs down along the front wall, between two rails
-        a, b = sorted((y + d * (4.4 + q * .75), y + d * (5.15 + q * .75))); t = z * (1 - (q + .5) / 16)
-        fine(904.6, a, 907.8, b, 0, t, 'concrete')
-        for x in (904.6, 907.6):
-            fine(x, a, x + .2, b, t + .28, t + .31, 'steel')
-            if q % 5 == 0: fine(x, a + .2, x + .2, a + .4, t, t + .28, 'steel')
+SACH = .1875; GATES = ((932, 944, -1), (974, 986, 1)); hole([R(910, a, 916, b) for a, b, d in GATES])
+for a, b, top in ((905.6, 932, 1.5), (944, 974, 1.56), (986, 1008, 1.5)):   # the three slotted walls
+    fine(909, a, 911.5, b, 0, top, 'lines')
+    for q in range(int((b - a - 5) / 1.3)): fine(908.8, a + 2.8 + q * 1.3, 909, a + 3.35 + q * 1.3, .56, 1.06, 'kdark')
+fine(911, 905.6, 929, 1008, 1, 1.42, 'lines')
+for a, b, d in GATES:
+    fine(909, a, 916.4, b, 1.08, 1.5, 'lines'); ground(16 + kind('slab'), polys=[R(898, a - 1, 916, b + 1)])
+    for y in (a, b - .4): fine(909.4, y, 916, y + .4, 0, 1.1, 'cream')
+    fine(901.6, a - 1.5, 909, b + 1.5, 0, SACH, 'kdark'); fine(909, a, 916.2, b, 0, SACH, 'kdark'); stand(901.6, a - 1.5, 916.2, b + 1.5, SACH)
+    fine(900.4, a - 1.5, 901.6, b + 1.5, 0, SACH / 2, 'kdark'); stand(900.4, a - 1.5, 901.6, b + 1.5, SACH / 2)
+    fine(915.6, a + .4, 916.1, b - .4, SACH, 1.08, 'kyellow')
+    for q in range(6):
+        y = a + .75 + q * 1.8
+        for lo, hi in ((.05, .4), (.44, .66), (.7, .84)): fine(915.4, y, 915.6, y + 1.5, SACH + lo, SACH + hi, 'kdark')
+    e = a - 1.5 if d < 0 else b + 1.5; f = b + 1.8 if d < 0 else a - 1.8
+    for q in range(16):   # the ramp, between two rails
+        u, v = sorted((e + d * q * .75, e + d * (q + 1) * .75)); t = SACH * (1 - (q + .5) / 16); fine(905.6, u, 908.8, v, 0, t, 'concrete')
+        for x in (905.6, 908.5):
+            fine(x, u, x + .2, v, t + .28, t + .31, 'steel')
+            if q % 5 == 0: fine(x, u + .2, x + .2, u + .4, t, t + .28, 'steel')
+    u, v = sorted((e + d * .3, e + d * 11)); fine(901.8, u, 904.6, v, 0, .36, 'hedge')
+    u, v = sorted((f, f - d * 6)); fine(901.8, u, 904.6, v, 0, .3, 'hedge'); fine(905.4, u, 908.4, v, 0, .38, 'hedge')
+for y in (910, 925, 940, 955, 970, 985, 1000):   # the frames over the roof: a post on the wall, a beam running back, a post behind
+    fine(909.2, y, 911, y + 1.5, 1.4, 2.02, 'lines'); fine(909.2, y, 929, y + 1.5, 1.88, 2.02, 'lines'); fine(927.2, y, 929, y + 1.5, 1.4, 2.02, 'lines')
+fine(908.4, 941, 909.2, 977, 1.64, 1.98, 'lines'); sign(908.4, 959, 1.81, 'w', 5.6, .34, ['STUDENTS ACTIVITY CENTRE'], '', 'silver', '#59616b', to=32)
+fine(908.4, 917, 909, 931, 1.44, 1.86, 'teal'); sign(908.4, 924, 1.65, 'w', 2.25, .38, ['SBI'], '#2b939b', '#ffffff', to=32)
+fine(908.4, 926, 909, 931, 1.26, 1.43, 'kred'); sign(908.4, 928.5, 1.345, 'w', .78, .15, ['India Post'], '#c8202c', '#ffd23c', to=32)
+for x, y, h in ((903.2, 911, 1.4), (903, 946.6, 1), (902.8, 1002, 1.6), (903.2, 971.6, 1)):   # palms
+    fine(x - .35, y - .35, x + .35, y + .35, 0, h, 'concrete'); fine(x - .5, y - .5, x + .5, y + .5, h, h + .2, 'hedge')
+    for q in range(8):
+        c_, s_ = math.cos(q * math.pi / 4 + .3), math.sin(q * math.pi / 4 + .3)
+        for t in range(4): u, v = x + c_ * (t + .7) * 1.1, y + s_ * (t + .7) * 1.1; fine(u - .5, v - .5, u + .5, v + .5, h + (.2, .24, .16, .02)[t], h + (.28, .32, .24, .12)[t], 'hedge')
+for x, y in ((905, 957.5), (904.6, 961.5)):   # the small round trees under the name
+    fine(x - .2, y - .2, x + .2, y + .2, 0, .5, 'wood'); fine(x - 1.5, y - 1.5, x + 1.5, y + 1.5, .45, .85, 'hedge'); fine(x - 1, y - 1, x + 1, y + 1, .85, 1.05, 'hedge')
 # The Lecture Hall Complex (S. Radhakrishnan Complex), read off Google's 2026 imagery: five blue-grey pitched roofs with bright blue
 # eaves, all running north-west to south-east, over plain walls. Its porch is on the north-west end of the longest one and carries the
 # name; the circle stands to the left of it: a low wall, a long opening and a white band, all bending round a small open court.
@@ -330,16 +346,19 @@ def slab_(a0, a1, o0, o1, lo, hi, k):   # a turned slab: a along the front, o ou
         if run: deck(run[0], z, run[-1] + 1.5, z + 1.5, lo, hi, k)
 slab_(-half, half, 0, 11, 2.4, 3.1, 'misc2'); slab_(-half, half, 9.5, 12, 2.4, 3.6, 'misc2'); slab_(-half + 3, half - 3, 0, 1.5, .25, 2.2, 'door'); slab_(-half, half, 0, 9, 0, .25, 'slate')
 for a in (-half + 1, half - 1): slab_(a - .8, a + .8, 8.5, 10.5, 0, 2.4, 'misc2')
-# The circle: a low wall, eight posts and a white band above a long opening, unbroken all the way round until it meets the porch or the halls.
+# The circle: a low wall, posts and a white band above a long opening. Both ends run into the buildings: one into the wall of the hall beside
+# it, the other into the porch (Yatharth: they are joined). The only gap is the way in between those two. Its place is from the satellite view.
+RX, RY = 1289, 896; h2 = np.array(lp(540, 315)); n2 = np.array(lp(600, 265)) - h2; n2 = np.array([-n2[1], n2[0]]) / np.linalg.norm(n2); n2 = n2 if n2[1] > 0 else -n2
 def arc(r0, r1, lo, hi, posts=False):
-    for z in np.arange(893 - r1, 893 + r1, .75):
+    st = .375
+    for z in np.arange(RY - r1, RY + r1, st):
         run = None
-        for x in np.arange(1287 - r1, 1287 + r1 + 1.5, .75):
-            c = np.array([x + .375, z + .375]); r = math.hypot(c[0] - 1287, c[1] - 893); a_, o_ = (c - pm) @ pw, (c - pm) @ po; t = math.degrees(math.atan2(c[1] - 893, c[0] - 1287)) % 45
-            on = r0 <= r <= r1 and not hgt[row(c[1]), col(c[0])] and not (abs(a_) < half + 1 and o_ < 12.6) and (not posts or t < 7) and not 35 < math.degrees(math.atan2(c[1] - 893, c[0] - 1287)) < 120
+        for x in np.arange(RX - r1, RX + r1 + 2 * st, st):
+            c = np.array([x + st / 2, z + st / 2]); r = math.hypot(c[0] - RX, c[1] - RY); a_, o_ = (c - pm) @ pw, (c - pm) @ po; g = math.degrees(math.atan2(c[1] - RY, c[0] - RX))
+            on = r0 <= r <= r1 and (c - h2) @ n2 < 4 and not (abs(a_) < half - 1.2 and o_ < 10.5) and not 80 < g < 125 and (not posts or g % 45 < 7)
             if on and run is None: run = x
-            if not on and run is not None: fine(run, z, x, z + .75, lo, hi, 'misc2'); run = None
-arc(11, 12.4, 0, .34); arc(11, 12.4, .34, 1, True); arc(10.8, 12.6, 1, 1.62)   # 12.7 m across, open toward the halls (satellite)
+            if not on and run is not None: fine(run, z, x, z + st, lo, hi, 'misc2'); run = None
+arc(11, 12.4, 0, .34); arc(11, 12.4, .34, 1, True); arc(10.8, 12.6, 1, 1.62)   # 12.7 m across
 sx, sy = pm + po * 13.6; SIGNS.append([round((sx - X0) / C, 2), 1.95, round((sy - Y0) / C, 2), [round(float(v), 4) for v in po], 2.6, .66, ['एस. राधाकृष्णन परिसर', 'S. RADHAKRISHNAN COMPLEX'], '#7b4636', 'silver', ''])
 Z = 1   # Raavi's board, on the link between two wings.
 y = min(j for j in range(row(1100), row(1130)) if hgt[j, col(900)]) * C + Y0
@@ -770,9 +789,14 @@ for x0, x1, y, end in ((130, 186, 664, 698), (346, 412, 666, 698), (652, 704, 64
 # Rose Garden benches, the Fest Ground stage, the Kids Play Area
 for x, y in ((1035, 938), (1105, 938), (1175, 938), (1220, 958), (1246, 1004), (1268, 1050), (1200, 1070), (1130, 1072), (1088, 1020), (1000, 1022)): (fine(x - 3.6, y - 1.6, x + 3.6, y + 3.4, 0, .0625, 'slab'), fine(x - 1.8, y, x + 1.8, y + .9, .12, .16, 'wood'), fine(x - 1.8, y - .2, x + 1.8, y, .12, .3, 'wood'), fine(x - 1.5, y, x - 1.2, y + .9, 0, .12, 'kdark'), fine(x + 1.2, y, x + 1.5, y + .9, 0, .12, 'kdark'))
 surface('pitch', circles=[(1155, 445, 74)])
-Z = .45; deck(1121, 378, 1189, 401, 0, 1, 'wood'); deck(1121, 370, 1189, 378, 0, 5, 'kred')
-for x in (1119, 1187): deck(x, 398, x + 3, 401, 0, 5, 'kdark')
-deck(1119, 398, 1190, 401, 5, 5.5, 'kyellow')
+# The stage is a permanent concrete one on the east side, 38 by 11 m, facing west over the ground. Yatharth marked where on a screenshot; the
+# flags in it gave the spot. Its height is from videos of the November 2026 fest, the panels, steps and ramp are guesses. Lights and screens are hired.
+SH = .46875; fine(1193, 412, 1215, 486, 0, SH - .06, 'concrete'); fine(1192.4, 411.4, 1215.6, 486.6, SH - .06, SH, 'slab'); fine(1194.5, 413.5, 1213.5, 484.5, SH, SH + .012, 'dstone'); stand(1192.4, 411.4, 1215.6, 486.6, SH)
+for q in range(12): fine(1192.6, 413 + q * 6.05, 1193, 418.4 + q * 6.05, .06, SH - .11, 'dstone')   # sunk panels along the front
+for y, d in ((411.4, -1), (486.6, 1)):   # steps at both ends, with a rail
+    for q in range(5): a, b = sorted((y + d * q * .9, y + d * (q + 1) * .9)); z = SH * (5 - q) / 6; fine(1195, a, 1203, b, 0, z, 'slab'); stand(1195, a, 1203, b, z); fine(1203, a, 1203.3, b, z + .28, z + .32, 'steel'); fine(1203, a, 1203.3, a + .3, 0, z + .3, 'steel')
+for q in range(16): fine(1215.6 + q * .95, 442, 1216.55 + q * .95, 456, 0, SH * (1 - (q + .5) / 16), 'concrete')   # the loading ramp behind
+Z = 1
 for n in range(28): a = n * math.pi / 14; x, y = 1155 + 146 * math.cos(a), 445 + 78 * math.sin(a); fine(x, y, x + .3, y + .3, 0, 1.2, 'kdark'); fine(x + .3, y, x + 2.3, y + .2, .75, 1.15, ('kred', 'kyellow', 'kgreen', 'lines')[n % 4])
 Z = .35; surface('pitch', circles=[(2185, 606, 28), (2215, 606, 28)])
 for x in (2168, 2189): deck(x, 604, x + 1.5, 606, 0, 3, 'kdark')
@@ -827,7 +851,7 @@ for (x0, y0), (x1, y1), lit in WALK:
     for q in range(int(n // 5) if lit else 0):
         cx, cy = x0 + u * (q * 5 + 2), y0 + v * (q * 5 + 2)
         for t in range(9): e = (t - 4) * 2.1; z = 1.16 + .02 * (t - 4) ** 2; fine(cx - v * e - .1, cy + u * e - .1, cx - v * e + .1, cy + u * e + .1, z, z + .045, 'bulb')
-m = (cover(circles=[(1287, 893, 12.4)], polys=[R(1290, 893, 1308, 911)]) > .3) & (hgt == 0); mat[m] = 16 + kind('slab')   # the Lecture Hall circle's floor: grey tiles
+m = (cover(circles=[(RX, RY, 12.4)], polys=[R(1290, 893, 1308, 911), [(1289, 896), (1293, 909), (1286, 915), (1279, 904)]]) > .3) & (hgt == 0); mat[m] = 16 + kind('slab')   # the Lecture Hall circle's floor: grey tiles
 # Fences. The campus wall follows the boundary OpenStreetMap has for the institute; the hostels' are wire on thin dark posts, as in the
 # campus tours: one round Chintpurni that takes in the courts beside it (Yatharth). They open wherever a way crosses.
 def along(pts, step):   # points every so often along a line, with the direction there

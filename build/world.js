@@ -572,9 +572,9 @@ return {
     touch(); return true;
   },
   stand: function(x, z){ var p = route([x, z], [x, z]); run = null; coins = []; me.on = true; me.x = p ? p[0][0] : x; me.z = p ? p[0][1] : z; me.a = cam.yaw; touch(); },
-  go: function(x, z, done, still){   // still: the camera stays where it is
+  go: function(x, z, done, still, slow){   // still: the camera stays where it is; slow: an easy pace that someone can follow turn by turn
     var p = me.on && route([me.x, me.z], [x, z]); if(!p || p.length < 3 || calm){ this.stand(x, z); if(done) done(); return false; }
-    var ms = Math.max(1400, Math.min(5200, p.length * 26)); run = { p: p, s: 0, v: (p.length - 1) / ms, follow: !still, done: done };
+    var ms = slow ? Math.max(4000, p.length * 150) : Math.max(1400, Math.min(5200, p.length * 26)); run = { p: p, s: 0, v: (p.length - 1) / ms, follow: !still, done: done };
     coins = []; for(var i = 8; i < p.length - 3; i += 6) coins.push({ x: p[i][0], z: p[i][1], i: i });
     last = performance.now(); kick(); return ms;
   },
