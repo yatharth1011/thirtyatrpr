@@ -54,6 +54,7 @@ LOOKS = {k: [k] + v for k, v in dict(
   admin=['Admin Block', '#e3e6e4', '#2f3c56', 4, '#ddd6b2', '#33506e'], mess1=['Annapurna Mess', '#f2f1ec', '#c9c1b2', 6, '#2b2c33', '#7fa3bd'], mess2=['Shivalik Mess', '#f2f1ec', '#d9d3c6', 6, '#2b2c33', '#5f8fc0'],
   lhc=['Lecture Hall Complex', '#f3f0e9', '#c8c0b2', 9, '#7d8c98', '#7d8c98'], aud=['Auditorium', '#cfcdc8', '#d3cab6', 1, '#5a5f66', '#5a5f66'], dome=['Auditorium', '#bfc4ca', '#8ea6e4', 1, '#fff', '#fff'], lib=['Nalanda Library', '#d9d5cb', '#c4bca9', 9, '#4f6d86', '#4f6d86'], libroof=['Nalanda Library', '#d9d5cb', '#3f8fd0', 9, '#4f6d86', '#4f6d86'],
   sab=['Super Academic Block', '#ece3d2', '#44828a', 5, '#33424e', '#c23b34'], sabin=['Super Academic Block', '#ece3d2', '#cdbfa6', 5, '#33424e', '#c23b34'], tent=['Super Academic Block', '#fdf9ef', '#fdf9ef', 8, '#4c5148', '#b5382f'], red=['Super Academic Block', '#b8433a', '#b8433a', 1, '#fff', '#fff'],
+  tin=['Brahmaputra Hostel', '#b4c0bd', '#a6b4af', 12, '#fff', '#fff'],
   drum=['', '#f3f1ea', '#e4e1d8', 5, '#33424e', '#33424e'],
   crown=['Super Academic Block', '#c9302b', '#c9302b', 1, '#fff', '#fff'], crowntop=['Super Academic Block', '#d9d8d2', '#44828a', 1, '#fff', '#fff'],
   crf=['Central Research Facility', '#e9e5dc', '#6f9593', 9, '#44525e', '#44525e'], util=['Utility Block', '#ece8de', '#b4aea3', 0, '#7f9cb0', '#7f9cb0'],
@@ -101,6 +102,7 @@ for cls, h, p in geo.B:
     elif cls == 'home' and 2140 < cx < 2185 and 420 < cy < 470: build('director', 3, [p], .4, pid='home')
     elif cls == 'home': t = 't5' if cy < 600 else 't4' if cy < 1100 else 't6'; build(t, 6 if t != 't6' or cy > 1500 else 4, [p], .4, pid='home')
     elif cls == 'blue' and cy > 2200: build('blue', 3, [p], pid='pav', name='Sports Pavilion')
+    elif cls == 'util' and 290 < cx < 360 and 1095 < cy < 1130: build('tin', 4, [p], .3, pid='brahma')   # tin sheets between Brahmaputra's wings, half their height
     elif cls == 'old': build('shed', 2, [p])
     elif cls in ('blue', 'work'): build(cls, 3, [p], pid='work')
     elif cls == 'grey': build('crf', 6, [p])
@@ -233,10 +235,12 @@ CARS = ('lines', 'kred', 'slab', 'lines', 'kblue', 'slab')
 for n, (x, y) in enumerate([(850, 645), (860, 645), (882, 645), (856, 775), (872, 775), (918, 775)] + [(x, 1872) for x in (1545, 1560, 1590, 1635, 1650, 1710, 1770)] + [(x, 1888) for x in (1560, 1605, 1680, 1740)] + [(x, y) for y in (905, 1030) for x in (1978, 1993, 2008, 2050)] + [(x, 862) for x in (1700, 1715, 1745, 1790, 1835, 1880)] + [(x, 850) for x in (1008, 1022, 1046)]): car(x, y, CARS[n % 6])
 for y in (674, 705, 734, 765): deck(848, y, 896, y + 3, 0, .75, 'kgreen')
 # food stalls: a white hut with a coloured awning; the Nescafe hut is all red
-def stall(x, y, k, body='lines'): deck(x - 9, y - 6, x + 9, y + 6, 0, 2, body); deck(x - 7.5, y - 1.5, x + 7.5, y + 7.5, .75, 1.5, 'kdark'); deck(x - 11, y - 7.5, x + 11, y + 12, 2, 2.5, k)
+def stall(x, y, k, body='lines', w=18, h=12):   # the roof is as big as the stall's own outline
+    a, b = w / 2, h / 2; deck(x - a + 1.5, y - b + 1.5, x + a - 1.5, y + b - 3, 0, 2, body); deck(x - a + 3, y + b - 4.5, x + a - 3, y + b - 1.5, .75, 1.5, 'kdark'); deck(x - a, y - b, x + a, y + b, 2, 2.5, k)
 P_ = lambda i: (pl[i][4], pl[i][5])
 for q in [R(753, 1076, 787, 1113), R(631, 864, 643, 877), R(1912, 828, 1924, 846), R(807, 931, 828, 954), R(810, 901, 834, 916)]: hole([[(a + (4 if a > q[0][0] else -4), b + (4 if b > q[0][1] else -4)) for a, b in q]], PLAZA)
-for i, k, bd in (('kerala', 'kred', 'lines'), ('juice', 'kgreen', 'lines'), ('cafe', 'kyellow', 'lines'), ('burger', 'kgreen', 'kdark'), ('maggi', 'kred', 'kred'), ('amul', 'kred', 'lines'), ('bom', 'wood', 'lines'), ('bake', 'wood', 'lines'), ('chai', 'kred', 'lines'), ('backyard', 'kgreen', 'wood')): stall(*P_(i), k, bd)
+# Sizes in map units (0.512 m): outlines from Map 1, Bake-o-Mocha's from its roof in the imagery. Amul and Cafe Backyard have none, so they keep a plain hut's size.
+for i, k, bd, w, h in (('kerala', 'kred', 'lines', 34, 12), ('juice', 'kgreen', 'lines', 34, 12), ('cafe', 'kyellow', 'lines', 34, 12), ('burger', 'steel', 'kdark', 21, 23), ('maggi', 'kred', 'kred', 24, 15), ('amul', 'kred', 'lines', 18, 12), ('bom', 'wood', 'lines', 12, 13), ('bake', 'steel', 'lines', 26, 14), ('chai', 'kred', 'lines', 12, 18), ('backyard', 'kgreen', 'wood', 18, 12)): stall(*P_(i), k, bd, w, h)
 # Rose Garden benches, the Fest Ground stage, the Kids Play Area
 for x, y in ((1035, 938), (1105, 938), (1175, 938), (1220, 958), (1246, 1004), (1268, 1050), (1200, 1070), (1130, 1072), (1088, 1020), (1000, 1022)): deck(x - 6, y, x + 6, y + 3, .25, .75, 'wood'); deck(x - 6, y - 1.5, x + 6, y, .25, 1.25, 'wood')
 surface('pitch', circles=[(1155, 445, 74)])
