@@ -103,7 +103,7 @@ def fine(x0, y0, x1, y1, lo, hi, k):   # like deck, but down to a tenth of a met
 ox, oy = xy(30.9735, 76.4590, 18); OX, OY = int(ox * 256) + 1100, int(oy * 256) + 300
 def P(q): x, y = xy(q['lat'], q['lon'], 18); return x * 256 - OX, y * 256 - OY
 pl = {p[0]: p for p in geo.PL}
-AT = dict(badm=(332, 1053, 362, 1109), mandir=(2146, 934, 2146, 945), bake=(1126.5, 856, 1152, 856), chai=(1921, 833, 1921, 848), amul=(718.5, 1194, 718.5, 1184), bom=(643.5, 867, 643.5, 857), burger=(812, 943, 812, 956), maggi=(815, 906, 836, 906), kerala=(770, 1083.5, 746, 1083.5), juice=(770, 1095, 746, 1095), cafe=(770, 1106.5, 746, 1106.5), lhc=(1320, 955, 1267, 906))
+AT = dict(util=(930, 968, 902, 969), sac=(925, 925, 902, 921), sbi=(938, 945, 902, 945.5), badm=(332, 1053, 362, 1109), mandir=(2146, 934, 2146, 945), bake=(1126.5, 856, 1152, 856), chai=(1921, 833, 1921, 848), amul=(718.5, 1194, 718.5, 1184), bom=(643.5, 867, 643.5, 857), burger=(812, 943, 812, 956), maggi=(815, 906, 836, 906), kerala=(770, 1083.5, 746, 1083.5), juice=(770, 1095, 746, 1095), cafe=(770, 1106.5, 746, 1106.5), lhc=(1320, 955, 1267, 906))
 for i, q in AT.items(): pl[i] = pl[i][:4] + type(pl[i])(q) + pl[i][8:]
 def near(poly, ids):
     x = sum(p[0] for p in poly) / len(poly); y = sum(p[1] for p in poly) / len(poly)
@@ -265,6 +265,17 @@ Z = 1   # Utility: a row of slanted roof lights behind the parapet makes its saw
 for y in range(906, 1008, 15):
     for q in range(5): deck(911, y + q * 2.25, 933, y + q * 2.25 + 2.25, 2, 2.125 + q * .125, 'misc2')
 fine(910.2, 939.5, 911, 951.5, 1.3, 1.8, 'sign'); sign(910.2, 945.5, 1.55, 'w', 1.9, .46, ['SBI'], '#2f84c0', '#ffffff', to=32)
+# Its entrances are all on the west, toward Chintpurni (Yatharth): the main one, SBI's under its board, and the Student Activity Centre's.
+# Paved strips cross the lawn to them from the road, as on the satellite view; which strip leads where is a guess.
+for y, w, h in ((969, 3.8, 1.95), (945.5, 2.6, 1.24), (921, 2.6, 1.5)):
+    ground(16 + kind('slab'), polys=[R(896, y - 4.5, 912, y + 4.5)])
+    fine(909.4, y - w, 911.4, y + w, 0, h, 'lines'); fine(909.2, y - w + .8, 909.4, y + w - .8, .06, 1.02, 'kyellow')
+    n = 4 if w > 3 else 2; e = (2 * w - 2) / n
+    for q in range(n): fine(909, y - w + 1.1 + q * e, 909.2, y - w + .9 + (q + 1) * e, .09, .74, 'kdark'); fine(909, y - w + 1.1 + q * e, 909.2, y - w + .9 + (q + 1) * e, .79, .97, 'kdark')
+    fine(907.4, y - w, 909.4, y + w, 0, .06, 'misc2')
+    if w > 3:
+        fine(904.4, y - w - .6, 909.4, y + w + .6, 1.2, 1.3, 'lines')
+        for v in (y - w, y + w - .5): fine(904.9, v, 905.4, v + .5, 0, 1.2, 'steel')
 # The Lecture Hall Complex (S. Radhakrishnan Complex), read off Google's 2026 imagery: five blue-grey pitched roofs with bright blue
 # eaves, all running north-west to south-east, over plain walls. Its porch is on the north-west end of the longest one and carries the
 # name; the circle stands to the left of it: a low wall, a long opening and a white band, all bending round a small open court.
@@ -327,8 +338,10 @@ fine(894.5, y - .8, 905.5, y, 1.62, 2.38, 'sign'); sign(900, y - .8, 2, 'n', 1.7
 def painted(pid, x0, x1, lines):   # x0..x1: the stretch of map where that wing's outer front end lies
     cs = range(col(x0), col(x1) + 1); top = {c: next((j for j in range(row(600), row(760)) if hgt[j, c] >= 4), 999) for c in cs}; y_ = min(top.values()); c1 = max(c for c in cs if top[c] <= y_ + 6 / C)
     x = X0 + (c1 + 1) * C; y = Y0 + y_ * C; print('painted', pid, x, y, C, [t - y_ for t in top.values()])
-    fine(x - 7.4, y - 1, x + .2, Y0 + max(top[c1], y_ + 1) * C, 0, 4.12, 'misc2'); sign(x - 3.6, y - 1, 2.8, 'n', 1.22, .86, lines, '#4a2023', '#ffffff', to=32)
+    fine(x - 7.4, y - 1, x + .2, Y0 + max(top[c1], y_ + 1) * C, 0, 4.12, 'misc2'); sign(x - 3.6, y - 1, 2.8, 'n', 1.22, .86, lines, '#4a2023', 'silver', to=32)
 painted('chenab', 180, 260, ['चिनाब', 'छात्रावास', 'CHENAB', 'HOSTEL']); painted('beas', 400, 480, ['ब्यास', 'छात्रावास', 'BEAS', 'HOSTEL']); painted('satluj', 700, 780, ['सतलुज', 'छात्रावास', 'SUTLEJ', 'HOSTEL'])
+# Chintpurni's is at the top right of its east face, the one you see behind Nescafe: silver on brown like Chenab's (Yatharth).
+fine(717.5, 919.7, 718.6, 933.5, 1.98, 3.04, 'lines'); sign(718.6, 926.6, 2.5, 'e', 1.9, .82, ['चिंतपूर्णी', 'छात्रावास', 'CHINTPURNI', 'HOSTEL'], '#4a2023', 'silver', to=32)
 # Teal name boards by the road, each on a grey foot.
 def totem(x, y, face, lines):
     a, b = (3, .5) if face == 'n' else (.5, 3); fine(x - a, y - b, x + a, y + b, 0, .25, 'slab'); fine(x - a, y - b, x + a, y + b, .25, 1, 'teal')
