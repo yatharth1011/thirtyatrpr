@@ -67,7 +67,7 @@ LOOKS = {k: [k] + v for k, v in dict(
   work=['Workshops', '#f1eee6', '#e4dfd3', 0, '#7f9cb0', '#7f9cb0'], blue=['Workshops', '#f1eee6', '#62acd8', 0, '#7f9cb0', '#7f9cb0'],
   t4=['Faculty Residences', '#a9685a', '#d9d4c9', 7, '#8d4d42', '#dcd7cc'], t5=['Faculty Residences', '#f0e6c4', '#ddd8cc', 7, '#e2cf96', '#ffffff'], t6=['Faculty Residences', '#f3efe6', '#ddd8cc', 7, '#cf4a30', '#ecd56b'],
   visitor=['Guest House', '#e0b594', '#d2bd9f', 0, '#8a6a58', '#8a6a58'], director=["Director's Residence", '#cfa566', '#d9c49a', 0, '#6d5a44', '#6d5a44'], shop=['Shops', '#e9e4d9', '#d0554a', 0, '#7f9cb0', '#7f9cb0'], misc=['', '#eae6da', '#d6cfc0', 0, '#8aa0ad', '#8aa0ad'],
-  gate=['Main Gate', '#d3bf96', '#dcc79c', 10, '#a48d62', '#fff'], steel=['', '#aeb6bf', '#c9d0d8', 1, '#fff', '#fff'], bronze=['', '#8c7a66', '#b7a58c', 1, '#fff', '#fff'], mandir=['Shiv Mandir', '#f4efe4', '#e8772e', 1, '#fff', '#fff'],
+  gate=['Main Gate', '#d3bf96', '#dcc79c', 10, '#a48d62', '#fff'], steel=['', '#aeb6bf', '#c9d0d8', 1, '#fff', '#fff'], bronze=['', '#8c7a66', '#b7a58c', 1, '#fff', '#fff'], slat=['Chai Sutta Bar', '#6e4526', '#6e4526', 1, '#fff', '#fff'], mandir=['Shiv Mandir', '#e9e6e4', '#e9e6e4', 1, '#fff', '#fff'], tinroof=['Shiv Mandir', '#8d9298', '#a9aeb4', 1, '#fff', '#fff'], pink=['', '#e4568f', '#ee6ba0', 1, '#fff', '#fff'], lilac=['', '#8f72c4', '#8f72c4', 1, '#fff', '#fff'],
   deck=['Admin Block', '#f2f1ec', '#d6d3ca', 1, '#fff', '#fff'], glass=['Admin Block', '#7fa9c0', '#7fa9c0', 1, '#fff', '#fff'], walk=['', '#7fa9a0', '#7fa9a0', 1, '#fff', '#fff'], brick=['', '#c06a50', '#c06a50', 1, '#fff', '#fff'], lines=['', '#fbf8ea', '#fbf8ea', 1, '#fff', '#fff'], turf=['', '#6fa84a', '#6fa84a', 1, '#fff', '#fff'], turf2=['', '#639a43', '#639a43', 1, '#fff', '#fff'], track=['', '#96a066', '#96a066', 1, '#fff', '#fff'], pitch=['', '#c8b083', '#c8b083', 1, '#fff', '#fff'],
   cocoa=['Nescafe / Maggi Point', '#6b4632', '#4a3024', 22, '#e8502a', '#2c3138'], canteen=['Cafeteria', '#ece6d8', '#7f93ab', 22, '#f0c12c', '#3a4a58'], cabin=['Chai Sutta Bar', '#c98848', '#c9433a', 22, '#8a5428', '#f7dfae'], bakery=['Bake-o-Mocha', '#a9adb0', '#efe8d6', 22, '#23262c', '#d9b27a'],
   roofblue=['', '#a3aec4', '#aeb8cc', 1, '#fff', '#fff'], eave=['', '#2f7fe0', '#4a93ea', 1, '#fff', '#fff'], maroon=['', '#8c2f2c', '#8c2f2c', 1, '#fff', '#fff'], tiles=['Super Academic Block', '#efeeea', '#e4e1d9', 21, '#cfc6b6', '#cf3b31'], bulb=['', '#ffd98a', '#ffd98a', 23, '#fff', '#fff'], cream=['', '#efe3c6', '#efe3c6', 1, '#fff', '#fff'],
@@ -102,7 +102,7 @@ def fine(x0, y0, x1, y1, lo, hi, k):   # like deck, but down to a tenth of a met
 ox, oy = xy(30.9735, 76.4590, 18); OX, OY = int(ox * 256) + 1100, int(oy * 256) + 300
 def P(q): x, y = xy(q['lat'], q['lon'], 18); return x * 256 - OX, y * 256 - OY
 pl = {p[0]: p for p in geo.PL}
-AT = dict(bake=(1126.5, 856, 1150, 856), chai=(1921, 833, 1921, 848), amul=(718.5, 1194, 709, 1194), bom=(643.5, 867, 643.5, 857), burger=(817, 943, 817, 955), maggi=(815, 906, 826, 906), kerala=(770, 1083.5, 746, 1083.5), juice=(770, 1095, 746, 1095), cafe=(770, 1106.5, 746, 1106.5), lhc=(1320, 955, 1267, 906))
+AT = dict(mandir=(2146, 934, 2146, 945), bake=(1126.5, 856, 1150, 856), chai=(1921, 833, 1921, 848), amul=(718.5, 1194, 709, 1194), bom=(643.5, 867, 643.5, 857), burger=(817, 943, 817, 955), maggi=(815, 906, 826, 906), kerala=(770, 1083.5, 746, 1083.5), juice=(770, 1095, 746, 1095), cafe=(770, 1106.5, 746, 1106.5), lhc=(1320, 955, 1267, 906))
 for i, q in AT.items(): pl[i] = pl[i][:4] + type(pl[i])(q) + pl[i][8:]
 def near(poly, ids):
     x = sum(p[0] for p in poly) / len(poly); y = sum(p[1] for p in poly) / len(poly)
@@ -136,7 +136,7 @@ for e in json.load(open('osm.json'))['elements']:
     if t == 'hostel': hostel(p)
     elif t == 'dining': pass
     else: build('util', 2, [p])
-build('chint', 4, [geo.CHINT[0]]); hole([geo.CHINT[1]])
+build('chint', 3, [geo.CHINT[0]]); hole([geo.CHINT[1]])
 hole(geo.HOLES)
 # Brahmaputra's entrance runs between its two wings under a tin roof at half their height: walled at the back, open at the front.
 under = (cover(polys=[[(293, 1094), (351, 1099), (354, 1122), (293, 1113)]]) > .3) & (hgt == 0); mat[under] = PLAZA
@@ -287,6 +287,13 @@ sx, sy = pm + po * 13.6; SIGNS.append([round((sx - X0) / C, 2), 1.95, round((sy 
 Z = 1   # Raavi's board, on the link between two wings.
 y = min(j for j in range(row(1100), row(1130)) if hgt[j, col(900)]) * C + Y0
 fine(894.5, y - .8, 905.5, y, 1.62, 2.38, 'sign'); sign(900, y - .8, 2, 'n', 1.75, .68, ['रावी छात्रावास', 'RAVI HOSTEL'], '#5c3029', 'silver', to=32)
+# Satluj, Beas and Chenab: a plain pale wall stands out from the front of the left wing (as you face the hostel from the road), at its outer
+# end, with the name painted on maroon across the third and fourth floors (the user's photo of Chenab).
+def painted(pid, x0, x1, lines):   # x0..x1: the stretch of map where that wing's outer front end lies
+    cs = range(col(x0), col(x1) + 1); top = {c: next((j for j in range(row(600), row(760)) if hgt[j, c] >= 4), 999) for c in cs}; y_ = min(top.values()); c1 = max(c for c in cs if top[c] <= y_ + 6 / C)
+    x = X0 + (c1 + 1) * C; y = Y0 + y_ * C; print('painted', pid, x, y, C, [t - y_ for t in top.values()])
+    fine(x - 7.4, y - 1, x + .2, Y0 + max(top[c1], y_ + 1) * C, 0, 4.12, 'misc2'); sign(x - 3.6, y - 1, 2.8, 'n', 1.22, .86, lines, '#4a2023', '#ffffff', to=32)
+painted('chenab', 180, 260, ['चिनाब', 'छात्रावास', 'CHENAB', 'HOSTEL']); painted('beas', 400, 480, ['ब्यास', 'छात्रावास', 'BEAS', 'HOSTEL']); painted('satluj', 700, 780, ['सतलुज', 'छात्रावास', 'SUTLEJ', 'HOSTEL'])
 # Teal name boards by the road, each on a grey foot.
 def totem(x, y, face, lines):
     a, b = (3, .5) if face == 'n' else (.5, 3); fine(x - a, y - b, x + a, y + b, 0, .25, 'slab'); fine(x - a, y - b, x + a, y + b, .25, 1, 'teal')
@@ -437,7 +444,26 @@ for n in range(5):
     for q in range(6): e = (q - 2.5) * .42 * (1 if n % 2 else -1); o_ = (.5, -.4, .3, -.5, .2)[n]; fine(1546.9 + e + o_, 479 - e * .5, 1551.1 + e + o_, 483 - e * .5, .16 + n * .56 + q * .094, .16 + n * .56 + (q + 1) * .094, 'steel' if n % 2 else 'bronze')
 i, j = int((1549 - X0) / C) * 4, int((481 - Y0) / C) * 4
 mat[j // 4, i // 4] = PLAZA
-build('mandir', 1, [R(2136, 924, 2156, 944)]); build('mandir', 4, [R(2142, 930, 2150, 938)], .4)
+# Shiv Mandir, from the user's photo inside it: an open shed of white corrugated sheets under a grey sloping tin roof, on black granite. The
+# back wall has two small windows, a framed picture and garlands; the right wall is open in the middle. In front of the picture the murti in
+# red on a steel table; to its right the shivling on its granite block, under a copper pot on a tall stand, with Nandi beside it.
+hole([R(2130, 918, 2162, 950)]); ground(16 + kind('slab'), polys=[R(2134, 941, 2158, 946)])
+fine(2135, 926, 2157, 942, 0, .06, 'kdark')
+for q in (2141, 2147.4): fine(q, 928, q + .5, 941.6, .06, .075, 'slab')
+fine(2136, 927, 2156, 927.4, .06, .9, 'mandir'); fine(2155.6, 927.4, 2156, 940.6, .06, .5, 'mandir'); fine(2155.6, 927.4, 2156, 940.6, .7, .95, 'mandir')
+for q in range(9): fine(2136, 927.4, 2155.6, 927.6, .1 + q * .09, .14 + q * .09, 'steel')
+for q in range(4): fine(2156, 927.4, 2156.2, 940.6, .1 + q * .1, .14 + q * .1, 'steel')
+for q in (2136, 2142.6, 2149.2, 2155.4): fine(q, 940.4, q + .5, 940.9, .06, 1.06, 'lines'); fine(q, 927.4, q + .4, 927.8, .06, .9, 'lines')
+for q in range(16): fine(2134.8, 925.8 + q, 2157.2, 926.8 + q, .9 + q * .012, .95 + q * .012, 'tinroof')
+for x in (2139, 2150.4): fine(x, 927.5, x + 2.1, 927.8, .42, .62, 'lines'); fine(x + .2, 927.8, x + 1.9, 927.9, .44, .6, 'kblue')
+sign(2145, 927.7, .7, 's', .32, .36, ['#picture'], '#b8862e', '#ffffff', to=32)
+fine(2143.8, 929.2, 2146.2, 931, .06, .3, 'steel'); fine(2143.6, 929, 2146.4, 931.2, .3, .33, 'kred')
+fine(2144.3, 929.4, 2145.7, 930.6, .33, .43, 'kred'); fine(2144.6, 929.6, 2145.4, 930.4, .43, .5, 'kred'); fine(2144.75, 929.7, 2145.25, 930.3, .5, .56, 'cream'); fine(2144.7, 929.7, 2145.3, 930.3, .56, .61, 'kyellow')
+fine(2141.8, 930.6, 2143.3, 931.8, .06, .13, 'maroon'); fine(2140, 933, 2143, 935.4, .06, .075, 'kred'); fine(2140.6, 933.5, 2142.4, 934.9, .075, .085, 'kyellow')
+fine(2150.6, 929.4, 2153.8, 931.4, .06, .22, 'maroon'); fine(2151, 929.9, 2151.9, 930.9, .22, .25, 'kdark'); fine(2151.2, 930.1, 2151.7, 930.7, .25, .36, 'kdark'); fine(2152.4, 930, 2153.5, 930.6, .22, .29, 'lines'); fine(2153.2, 930.1, 2153.6, 930.5, .29, .33, 'lines')
+for x, y in ((2150.3, 929.3), (2152.3, 929.3), (2151.3, 931.5)): fine(x, y, x + .15, y + .15, .06, .56, 'kdark')
+fine(2150.9, 929.8, 2152, 931, .56, .7, 'bronze'); fine(2151.15, 930.05, 2151.75, 930.75, .7, .74, 'bronze')
+for x, y, z in ((2137.6, 928, .3), (2138.2, 928, .4), (2142.1, 928, .36), (2139.4, 940.6, .82), (2146, 940.6, .84), (2152.4, 940.6, .8), (2154.6, 928.2, .62)): fine(x, y, x + .4, y + .4, z, .92 if y < 930 and x > 2150 else z + .2, 'lilac'); fine(x + .1, y, x + .6, y + .3, z + .16, z + .25, 'hedge')
 
 
 # ---- everything else on Map 1: sports grounds, courts, the bus stand, food stalls, gardens, car parks ----
@@ -490,15 +516,15 @@ for y in (674, 705, 734, 765): deck(848, y, 896, y + 3, 0, .75, 'kgreen')
 P_ = lambda i: (pl[i][4], pl[i][5])
 for q in [R(753, 1076, 787, 1113), R(631, 864, 643, 877), R(1912, 828, 1924, 846), R(807, 931, 828, 954), R(810, 901, 834, 916)]: hole([[(a + (4 if a > q[0][0] else -4), b + (4 if b > q[0][1] else -4)) for a, b in q]], PLAZA)
 def hut(x0, y0, x1, y1, h, wall, roof, over=1.5): deck(x0, y0, x1, y1, 0, h, wall); deck(x0 - over, y0 - over, x1 + over, y1 + over, h, h + .25, roof)
-def table(x, y, top, board='maroon'):   # a table for four, a bench on each side, under a pointed four-sided roof: 2.7 m across and 3 m to the tip
+def table(x, y, top, board='maroon', leg='kdark'):   # a table for four, a bench on each side, under a pointed four-sided roof: 2.7 m across and 3 m to the tip
     fine(x - 1.2, y - 1.2, x + 1.2, y + 1.2, .21, .25, board); fine(x - .2, y - .2, x + .2, y + .2, 0, .72, 'kdark')
-    for q in (-2.2, 1.6): fine(x - 1.2, y + q, x + 1.2, y + q + .6, .12, .16, 'wood'); fine(x + q, y - 1.2, x + q + .6, y + 1.2, .12, .16, 'wood'); [(fine(x + e, y + q + .2, x + e + .2, y + q + .4, 0, .12, 'kdark'), fine(x + q + .2, y + e, x + q + .4, y + e + .2, 0, .12, 'kdark')) for e in (-1.1, .9)]
+    for q in (-2.2, 1.6): fine(x - 1.2, y + q, x + 1.2, y + q + .6, .12, .16, 'wood'); fine(x + q, y - 1.2, x + q + .6, y + 1.2, .12, .16, 'wood'); [(fine(x + e, y + q + .2, x + e + .2, y + q + .4, 0, .12, leg), fine(x + q + .2, y + e, x + q + .4, y + e + .2, 0, .12, leg)) for e in (-1.1, .9)]
     for q in range(5): fine(x - 2.6 + q * .56, y - 2.6 + q * .56, x + 2.6 - q * .56, y + 2.6 - q * .56, .69 + q * .0625, .75 + q * .0625, top)
 # Nescafe, also Maggi Point: a brown hut with red-orange window frames under one flat roof, open to the east.
 hut(810.5, 898.5, 820.5, 913.5, 1.25, 'cocoa', 'cocoa'); deck(820.5, 900, 823.5, 912, 1, 1.25, 'cocoa'); fine(823.5, 899.6, 824, 912.4, .94, 1.34, 'cocoa'); sign(824.1, 906, 1.14, 'e', 1.9, .32, ['#nescafe'], '#c8161d', '#ffffff', to=32); table(832.5, 904, 'maroon')
 # Burger House, from the user's photo of its front (south): a black printed wall with the logo, the food and gold chevrons, a glowing navy board
 # over the left half, steps up to a door beside a yellow poster, an air conditioner in the wall, a blue bin at the right end, a red carpet.
-hut(809, 936.5, 825, 948, 1.15, 'lines', 'slab'); surface('slab', polys=[R(806, 948, 832, 967)])
+hut(809, 936.5, 825, 948, 1.15, 'lines', 'slab'); surface('strips', polys=[R(806, 948, 832, 967)])
 fine(809, 948, 825, 949, 0, 1.15, 'kdark'); fine(808.6, 949, 818, 949.5, .94, 1.15, 'kdark')
 for q in range(3): fine(809, 949, 815, 952 - q * .9, q * .05, (q + 1) * .05, 'slab')
 sign(820, 949.1, .56, 's', 1.62, .96, ['#wall'], '#0e0e10', '#ffffff', to=32); sign(812, 949.1, .5, 's', .98, .68, ['#door'], '#0e0e10', '#ffffff', to=32)
@@ -507,7 +533,7 @@ fine(818.3, 949, 819.9, 950.2, .56, .76, 'lines'); fine(825, 945.6, 825.8, 947.4
 fine(826.2, 949.4, 828, 951.2, .22, .6, 'kblue'); fine(826, 949.2, 828.2, 951.4, .6, .66, 'kblue')
 for x in (826.4, 827.5): fine(x, 950, x + .3, 950.6, 0, .22, 'steel')
 fine(815.5, 951, 825, 954.5, 0, .035, 'maroon')
-table(823.5, 963, 'slab', 'steel')   # just the one
+table(823.5, 963, 'maroon', 'steel')   # just the one
 # The Cafeteria: Kerala Canteen, Sohail Juice and the Cafeteria share one building and one big grey-blue roof. It looks west.
 deck(756, 1078.5, 786.5, 1110.5, 0, 1.75, 'canteen')
 deck(752, 1077, 788, 1112, 1.75, 2, 'roofblue')
@@ -517,7 +543,18 @@ for y in (1083.5, 1095, 1106.5):   # three doorways to the west, one each, facin
 # Their boards, as filmed: red with yellow capitals; white with a blue curve and a red name; red with white letters.
 for y, k, w, t_, bg, fg in ((1083.5, 'kred', 1.6, ['KERALA', 'CANTEEN'], '#c4242c', '#ffd21f'), (1095, 'kblue', 1.6, ['Sohil', 'Juice Corner'], '#ffffff', '#d8322c'), (1106.5, 'kred', 1.6, ['Welcome To', 'Cafeteria'], '#d8322c', '#ffffff')):
     fine(751.4, y - 5.2, 752, y + 5.2, 1.62, 2.3, k); sign(751.4, y, 1.96, 'w', w, .56, t_, bg, fg, to=32)
-for x, y in ((741.5, 1075.5), (738, 1086.5), (733, 1100)): table(x, y, 'kred')
+for x, y in ((741.5, 1075.5), (738, 1086.5), (733, 1100)): table(x, y, 'maroon', 'steel', 'kblue')
+# The tree nearest Chintpurni, just north of the first table: pink flowers on thin branches, a strip of light wound round its trunk, and
+# strings of lights with little rope wreaths hanging from it to the canteen (the user's photo).
+tx, ty = 742, 1066; fine(tx - .55, ty - .55, tx + .55, ty + .55, 0, 1.15, 'wood')
+for q in range(8): fine(tx - .65, ty - .65, tx + .65, ty + .65, .12 + q * .12, .145 + q * .12, 'bulb')
+for a, b, z, w, h in ((-3.4, -2.6, 1.15, 3, .3), (.6, -3, 1.2, 3.2, .32), (-2.6, .4, 1.1, 3.2, .3), (.4, .6, 1.25, 3, .3), (-1.6, -1.6, 1.45, 3.2, .4), (2.6, -1, 1.05, 2, .22), (-4.4, -.6, 1.05, 1.9, .22)): fine(tx + a, ty + b, tx + a + w, ty + b + w, z, z + h, 'hedge')
+for q in range(34):
+    a = q * 2.4; r = 1 + 3.4 * ((q * 7 % 34) / 34); z = 1.1 + (1 - r / 4.6) * .8 + (q * 5 % 9) * .02; fine(tx + r * math.cos(a) - .35, ty + r * math.sin(a) - .35, tx + r * math.cos(a) + .35, ty + r * math.sin(a) + .35, z, z + .13, 'pink')
+for y1 in (1072, 1082):
+    for q in range(1, 14):
+        t = q / 14; x, y, z = tx + (752 - tx) * t, ty + (y1 - ty) * t, 1.3 - .16 * math.sin(math.pi * t); fine(x, y, x + .2, y + .2, z, z + .04, 'bulb')
+        if q % 3 == 0: fine(x + .05, y + .05, x + .15, y + .15, z - .28, z, 'cream'); fine(x - .15, y - .15, x + .35, y + .35, z - .4, z - .28, 'bronze')
 # Amul: a red kiosk with a tall red board standing on its roof, at the end of the lane; a grey shed behind it.
 hut(714, 1190.5, 723, 1197.5, 1.25, 'kred', 'kred', 0); deck(712.5, 1191.5, 714, 1196.5, .5, 1, 'kdark'); deck(712.5, 1189.5, 714, 1198.5, 1.25, 2.5, 'kred'); sign(712.5, 1194, 1.875, 'w', 1.45, 1.1, ['Amul', 'ਅਮੂਲ'], '#d8322c', '#ffffff'); hut(720, 1199, 730, 1206, 1, 'steel', 'slab', 0)
 for y in (1188, 1200): deck(711, y, 712.5, y + 1.5, 0, .25, 'kblue')
@@ -526,15 +563,26 @@ hut(638, 863, 649, 872, 1.25, 'lines', 'lines'); deck(639.5, 861.5, 647.5, 863, 
 deck(1108.5, 847, 1144.5, 865, 0, 1.5, 'bakery'); deck(1144.5, 853, 1146, 859, 0, 1.25, 'kdark'); surface('maroon', polys=[R(1145, 849, 1157, 863)])
 for q in range(14): fine(1106.5, 845 + q * .75, 1147, 867 - q * .75, 1.5 + q * .07, 1.57 + q * .07, 'cream')   # both slopes of the roof, up to a ridge along the middle
 sign(1147.5, 856, 1.62, 'e', 2.1, .3, ['BAKE-O-MOCHA'], '#23262c', '#ff9a3c')
-# Chai Sutta Bar: a wooden cabin with a pitched red roof, open to the south, strung with lights. East of it, tables on paving under the trees.
-deck(1915, 826, 1927.5, 840, 0, 1.25, 'cabin'); deck(1916.5, 840, 1923, 841.5, .5, 1, 'bulb'); deck(1915, 840, 1927.5, 841.5, 0, .5, 'wood')
-for q in range(5): deck(1913.5 + q * 1.5, 824.5, 1929 - q * 1.5, 842.5, 1.25 + q * .25, 1.5 + q * .25, 'maroon' if q == 0 else 'red')
-for q in range(4): deck(1916.5 + q * 1.5, 841, 1926 - q * 1.5, 842.5, 1.25 + q * .25, 1.5 + q * .25, 'wood')
-surface('strips', polys=[R(1929, 812, 1962, 848), R(1908, 842, 1935, 852)])
-for x, y, k in ((1936, 819, 'maroon'), (1950, 822, 'cream'), (1937, 835, 'cream'), (1951, 838, 'maroon')): table(x, y, k)
-for x0, y0, x1, y1 in ((1929, 841, 1958, 846), (1958, 813, 1958, 846), (1929, 826, 1958, 813)):
+# Chai Sutta Bar, from the user's night photo: brown walls of upright slats without windows, a low-pitched red tin roof with a red edge, on a
+# concrete base wider than the hut. Open to the south, strung with lights. East of it, tables on paving under the trees.
+fine(1911.5, 822.5, 1929, 843.5, 0, .07, 'slab'); fine(1915, 826, 1927.5, 840, .07, .98, 'slat')
+for q in range(16): fine(1915 + q * .8, 825.8, 1915.4 + q * .8, 826, .07, .98, 'wood')
+for q in range(18): fine(1914.8, 826 + q * .8, 1915, 826.4 + q * .8, .07, .98, 'wood'); fine(1927.5, 826 + q * .8, 1927.7, 826.4 + q * .8, .07, .98, 'wood')
+fine(1917, 840, 1925.5, 840.3, .44, .86, 'bulb'); fine(1916.5, 840, 1926, 841.4, .07, .4, 'wood'); fine(1916.3, 840, 1926.2, 841.8, .4, .44, 'slat')
+fine(1913.2, 824.2, 1929.3, 842.6, .92, 1.02, 'kred')
+for q in range(8): fine(1913.4 + q, 824.4, 1929.1 - q, 842.4, 1.02 + q * .05, 1.07 + q * .05, 'red')
+for q in range(7): fine(1914.6 + q, 842.4, 1927.9 - q, 842.5, 1.02 + q * .05, 1.07 + q * .05, 'slat'); fine(1914.6 + q, 824.3, 1927.9 - q, 824.4, 1.02 + q * .05, 1.07 + q * .05, 'slat')
+# How far it spreads: Google's 2026 satellite view. Striped paving runs from the hut to a wide court and up to the main path.
+surface('strips', polys=[R(1931, 826, 2038, 850), R(1951, 778, 1998, 803), R(1969, 778, 1998, 850), R(1908, 842, 1935, 852)])
+def marble(x, y):   # a round white marble table on the lawn, with three stone stools
+    fine(x - .35, y - .35, x + .35, y + .35, 0, .22, 'slab')
+    for a, b in ((1.4, .55), (1.15, 1), (.75, 1.3)): fine(x - a, y - b, x + a, y + b, .22, .26, 'lines')
+    for u, v in ((-2.1, .3), (1.7, -1), (.4, 1.9)): fine(x + u, y + v, x + u + .8, y + v + .8, 0, .14, 'slab')
+for x, y in ((1899, 829), (1903, 840), (1935, 818), (1943, 813)): marble(x, y)
+for x, y, k in ((1938, 832, 'cream'), (1948, 841, 'maroon'), (1956, 831, 'cream'), (1966, 842, 'maroon'), (1978, 831, 'cream'), (1990, 841, 'maroon'), (1976, 813, 'maroon'), (1990, 819, 'cream'), (1963, 791, 'maroon'), (2006, 834, 'cream'), (2020, 842, 'maroon')): table(x, y, k)
+for x0, y0, x1, y1 in ((1929, 841, 1962, 847), (1962, 847, 1997, 847), (1997, 810, 1997, 847), (1968, 810, 1997, 810), (1929, 826, 1968, 810)):
     for q in range(15): t = q / 14; x, y, z = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 1.05 - .22 * math.sin(math.pi * t); fine(x, y, x + .5, y + .5, z, z + .08, 'bulb')
-for x, y in ((1958, 846), (1958, 813)): fine(x, y, x + .5, y + .5, 0, 1.12, 'steel')
+for x, y in ((1962, 847), (1997, 847), (1997, 810), (1968, 810)): fine(x, y, x + .5, y + .5, 0, 1.12, 'steel')
 hut(1283, 40, 1295, 49, 1.5, 'wood', 'kgreen')   # Cafe Backyard has no picture yet
 # White four-panel roofs on posts: where Google's 2026 imagery shows them. The hostels' own cycles stand in the open (Yatharth), in long
 # rows by the entrances. Chintpurni's rows, on its north and east, are a guess.
@@ -573,9 +621,11 @@ def slant(p0, p1, away):   # p0 to p1 is the wall; the row stands that far out f
 for away in (8, 19): slant((399, 1040), (374, 1081.7), away); slant((351, 1126.3), (323, 1175.7), away)
 # Chintpurni's entrance, on the side facing the Hostel Courts: a yellow column, a maroon strip over the whole ground floor, and at the
 # south end a strip of yellow, blue and red bands. The windows are framed blue below and tan above.
-Z = .5; deck(719, 921, 723.5, 1017, 2, 2.25, 'maroon'); deck(718, 965, 720.5, 974, 0, 2, 'kdark'); deck(719, 958, 725, 964, 0, 8.5, 'kyellow')
-for n in range(8): deck(719, 1008, 720.5, 1014, n + .25, n + .75, ('kyellow', 'kblue', 'kred')[n % 3])
-deck(719, 1003.5, 720.5, 1006.5, .25, 7.75, 'kyellow')
+Z = .5; deck(719, 921, 723.5, 1017, 2, 2.25, 'maroon'); deck(718, 965, 720.5, 974, 0, 2, 'door'); deck(719, 958, 725, 964, 0, 6.5, 'kyellow')
+for q in range(3): fine(720.5, 964.5, 723 - q * .8, 974.5, q * .05, (q + 1) * .05, 'slab')   # steps up to the glass doors, and the red fire box beside them (the user's photo; three storeys, not four)
+fine(719.6, 976, 720.6, 977, .3, .65, 'kred')
+for n in range(6): deck(719, 1008, 720.5, 1014, n + .25, n + .75, ('kyellow', 'kblue', 'kred')[n % 3])
+deck(719, 1003.5, 720.5, 1006.5, .25, 5.75, 'kyellow')
 for y in (921, 990, 1015.5): deck(722, y, 723.5, y + 1.5, 0, 2, 'steel')
 Z = 1; ground(PATH, polys=[R(719, 964, 750, 975)])
 # Ways in from the north, so you walk south to enter (Yatharth): a canopy on posts, a dark doorway and a paved way to it.

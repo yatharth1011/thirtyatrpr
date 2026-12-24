@@ -4,7 +4,7 @@ Each room: r = its boxes in quarter blocks (x0, z0, x1, z1, bottom, top, look), 
 cam = where the camera looks and from how far."""
 import math
 
-NEW = dict(rwood=['', '#a9743f', '#a9743f', 12, '#fff', '#fff'], rfloor=['', '#c99a63', '#c99a63', 1, '#fff', '#fff'], rseat=['', '#8a2433', '#a02c3d', 1, '#fff', '#fff'], rorange=['', '#e07b2c', '#e07b2c', 12, '#fff', '#fff'],
+NEW = dict(rpanel=['', '#7a5546', '#7a5546', 1, '#fff', '#fff'], rslate=['', '#2f4a40', '#2f4a40', 1, '#fff', '#fff'], rwood=['', '#a9743f', '#a9743f', 12, '#fff', '#fff'], rfloor=['', '#c99a63', '#c99a63', 1, '#fff', '#fff'], rseat=['', '#8a2433', '#a02c3d', 1, '#fff', '#fff'], rorange=['', '#e07b2c', '#e07b2c', 12, '#fff', '#fff'],
            rblue=['', '#2c4f9a', '#2c4f9a', 12, '#fff', '#fff'], rred=['', '#b3262c', '#b3262c', 12, '#fff', '#fff'], rboard=['', '#2f6b4f', '#2f6b4f', 1, '#fff', '#fff'], rcub=['', '#4f86c6', '#6b9cd6', 1, '#fff', '#fff'],
            rback=['', '#6f7680', '#6f7680', 1, '#fff', '#fff'], rwall=['', '#efe9dc', '#d8d0c0', 1, '#fff', '#fff'], rskin=['', '#d9a47a', '#33241c', 1, '#fff', '#fff'], rtile=['', '#dcd5c6', '#dcd5c6', 5, '#fff', '#fff'], rmos=['', '#2f7fc4', '#5aa9e0', 1, '#fff', '#fff'])
 
@@ -35,19 +35,25 @@ def build(kind):
             if (q * 7 + n * 5) % 11 in (0, 3) and not (n == 2 and abs(q - 6) < 2): pupil(x + .5, y + .5, z + 1.75, shirts[(q + n * 3) % 7])
     ra = 19; done('lhc', 'Inside a ground-floor lecture hall', [26.5, 1.5, 4 - 17 + math.sqrt(36 ** 2 - 36) + 1.8, 3.14], [20, 14, 92, .5, .62])
 
-    # A first-floor one (SRC-1xx), as Yatharth describes it: a flat floor, straight rows of black cushioned benches with plastic backs,
-    # and two projector screens that come down over the blackboard.
-    shell(40, 31, 9.5, 'rwall', 'rtile'); b(5, 0, 35, .25, 2, 6.5, 'wood'); b(5.5, 0, 34.5, .5, 2.25, 6.25, 'rboard')
-    for x in (6.5, 24): b(x, .5, x + 9.5, .75, 2.5, 8.25, 'lines'); b(x - .25, 0, x + 9.75, .75, 8.25, 8.75, 'kdark')
-    b(5, 3, 7.5, 5, 0, 2, 'wood'); b(18, 3, 24, 4.5, 0, 1.5, 'wood')
+    # A first-floor one (SRC-1xx), from Yatharth's photo: a flat floor, brown panelling under a beige wall, a long green board with the two
+    # projector screens hanging from white cases over its ends, straight rows of wood-fronted desks and black chairs with open backs.
+    shell(40, 31, 9.5, 'rwall', 'rtile'); b(0, 0, 40, .25, 0, 3, 'rpanel'); b(0, .25, .25, 31, 0, 3, 'rpanel')
+    b(5, 0, 35, .5, 2, 6.5, 'steel'); b(5.25, .5, 34.75, .75, 2.25, 6.25, 'rslate'); b(5, .5, 35, 1, 2, 2.25, 'lines')
+    for x in (4, 26.5):
+        b(x, .75, x + 9.5, 1, 2.5, 7.25, 'lines'); b(x, .75, x + 9.5, 1, 7.25, 8.25, 'kdark'); b(x - .25, .5, x + 9.75, 1.25, 8.25, 8.75, 'lines'); b(x - .25, .75, x + 9.75, 1.25, 2.25, 2.5, 'lines')
+        b(x + .5, 1, x + 7.5, 1.25, 6.5, 6.75, 'kblue')
+        for q, w in enumerate((8, 6.5, 7.25, 4)): b(x + .75, 1, x + .75 + w, 1.25, 5.5 - q * .75, 5.75 - q * .75, 'steel')
+    b(35.5, 3, 38.5, 5, 0, 1.75, 'rpanel'); b(35.25, 2.75, 38.75, 5.25, 1.75, 2, 'wood'); b(24, 2.5, 25.5, 4, .75, 1, 'kdark'); b(24, 2.25, 25.5, 2.5, 1, 2.75, 'kdark'); b(24.5, 3, 25, 3.5, 0, .75, 'kdark')
     for z in range(2, 30, 7): b(0, z, .25, z + 5, 3, 7.5, 'steel'); b(0, z + .5, .5, z + 4.5, 3.5, 7, 'glass')
     for n in range(6):
         z = 9 + n * 3.5
         for x0, x1 in ((3, 13.5), (15.5, 26), (28, 38.5)):
-            b(x0, z, x1, z + 1, 1.25, 1.5, 'wood'); b(x0, z + .25, x0 + .25, z + .75, 0, 1.25, 'kdark'); b(x1 - .25, z + .25, x1, z + .75, 0, 1.25, 'kdark')
-            b(x0, z + 1.5, x1, z + 2.5, .5, .75, 'kdark'); b(x0 + .5, z + 1.75, x0 + .75, z + 2.25, 0, .5, 'steel'); b(x1 - .75, z + 1.75, x1 - .5, z + 2.25, 0, .5, 'steel'); b(x0, z + 2.5, x1, z + 2.75, 1, 2, 'rback')
+            b(x0, z, x1, z + 1, 1.25, 1.5, 'wood'); b(x0 + .25, z, x1 - .25, z + .25, .25, 1.25, 'rwood')
+            for x in (x0, x1 - .25): b(x, z, x + .25, z + 1, 0, 1.25, 'kdark')
             for q in range(5):
-                if (q * 3 + n * 5 + int(x0)) % 5 in (0, 2) and not (n == 2 and x0 == 15.5 and abs(q - 2) < 2): pupil(x0 + 1.25 + q * 2, .75, z + 1.75, shirts[(q + n * 3 + int(x0)) % 7])
+                c = x0 + .5 + q * 2; b(c, z + 1.5, c + 1.5, z + 2.75, .75, 1, 'kdark'); b(c + .5, z + 1.75, c + 1, z + 2.25, 0, .75, 'kdark')
+                b(c, z + 2.75, c + .25, z + 3, .75, 2.25, 'kdark'); b(c + 1.25, z + 2.75, c + 1.5, z + 3, .75, 2.25, 'kdark'); b(c, z + 2.75, c + 1.5, z + 3, 2.25, 2.5, 'kdark'); b(c + .5, z + 2.75, c + 1, z + 3, 1, 2, 'kdark')
+                if (q * 3 + n * 5 + int(x0)) % 5 in (0, 2) and not (n == 2 and x0 == 15.5 and abs(q - 2) < 2): pupil(x0 + 1.25 + q * 2, 1, z + 1.75, shirts[(q + n * 3 + int(x0)) % 7])
     done('lhc1', 'Inside a first-floor lecture room', [20.75, 0, 17.8, 3.14], [20, 14, 92, .5, .62])
 
     # The Auditorium: maroon seats, wood on the walls, a wooden stage between red and blue curtains, cream bands of ceiling with spotlights.
