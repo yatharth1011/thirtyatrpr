@@ -263,14 +263,15 @@ function startMap(){
     WORLD.size(innerWidth, innerHeight); moveTime(); $('world').classList.add('in'); goTo(true); showNames(); if(openId) lookAt(openPlace(), 0); setTimeout(firstAsk, 900);
     fetch('/home/around.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(l){ if(l) WORLD.land(l); }).catch(function(){});
   }).catch(function(e){ map3 = null; if(e) console.warn(e); });
-  // Drag to turn the campus, tap a building for its name.
+  // Drag to turn the campus, two fingers to move over it or pinch, tap a building for its name.
   var cv = $('world'), from = null, moved = 0, two = null, pts = {};
-  cv.addEventListener('pointerdown', function(e){ pts[e.pointerId] = e; from = { x: e.clientX, y: e.clientY }; moved = 0; two = null; cv.setPointerCapture(e.pointerId); });
+  var pair = function(){ var k = Object.keys(pts), a = pts[k[0]], b = pts[k[1]]; return k.length === 2 ? { g: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 } : null; };
+  cv.addEventListener('pointerdown', function(e){ pts[e.pointerId] = e; from = { x: e.clientX, y: e.clientY }; moved = 0; two = pair(); cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', function(e){
     if(!map3) return;
     if(!pts[e.pointerId]){ var h = map3.pick(e.clientX, e.clientY); cv.style.cursor = h && h.name ? 'pointer' : 'grab'; return; }
-    pts[e.pointerId] = e; var ids = Object.keys(pts);
-    if(ids.length === 2){ var a = pts[ids[0]], b = pts[ids[1]], g = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if(two) map3.zoom(two / g); two = g; moved = 99; return; }
+    pts[e.pointerId] = e; var p = pair();
+    if(p){ if(two){ map3.zoom(two.g / p.g); map3.pan(p.x - two.x, p.y - two.y); } two = p; moved = 99; return; }   // two fingers slide the campus and pinch it
     var dx = e.clientX - from.x, dy = e.clientY - from.y; moved += Math.abs(dx) + Math.abs(dy); from = { x: e.clientX, y: e.clientY };
     if(moved > 6){ cv.style.cursor = 'grabbing'; map3.turn(-dx * .006, dy * .004); }
   });

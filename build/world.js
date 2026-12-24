@@ -456,6 +456,12 @@ return {
     last = performance.now(); kick();
   },
   turn: function(dy, dp){ fly = null; if(run) run.follow = false; cam.yaw += dy; cam.pitch = Math.max(.1, Math.min(1.25, cam.pitch + dp)); touch(); },
+  // Slide over the ground so the spot under the fingers stays under them. dx and dy are in screen pixels.
+  pan: function(dx, dy){
+    if(!ready || !B) return; fly = null; if(run) run.follow = false;
+    var u = 2 * cam.d / (H * B.fy), a = -dx * u, b = -dy * u / Math.max(.35, Math.sin(cam.pitch)), c = Math.cos(cam.yaw), s = Math.sin(cam.yaw), lim = function(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); };
+    cam.x = lim(cam.x + c * a + s * b, room ? -5 : 0, room ? 50 : D.nx); cam.z = lim(cam.z - s * a + c * b, room ? -5 : 0, room ? 42 : D.ny); touch();
+  },
   zoom: function(k){ fly = null; cam.d = room ? Math.max(24, Math.min(300, cam.d * k)) : Math.max(50, Math.min(900, cam.d * k)); touch(); },
   // Step into a place, or back out with null. The camera that looks at the campus is kept for the way out.
   rooms: function(){ return D && D.rooms; },
