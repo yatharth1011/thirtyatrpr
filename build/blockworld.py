@@ -341,7 +341,9 @@ def painted(pid, x0, x1, lines):   # x0..x1: the stretch of map where that wing'
     fine(x - 7.4, y - 1, x + .2, Y0 + max(top[c1], y_ + 1) * C, 0, 4.12, 'misc2'); sign(x - 3.6, y - 1, 2.8, 'n', 1.22, .86, lines, '#4a2023', 'silver', to=32)
 painted('chenab', 180, 260, ['चिनाब', 'छात्रावास', 'CHENAB', 'HOSTEL']); painted('beas', 400, 480, ['ब्यास', 'छात्रावास', 'BEAS', 'HOSTEL']); painted('satluj', 700, 780, ['सतलुज', 'छात्रावास', 'SUTLEJ', 'HOSTEL'])
 # Chintpurni's is at the top right of its east face, the one you see behind Nescafe: silver on brown like Chenab's (Yatharth).
-fine(717.5, 919.7, 718.6, 933.5, 1.98, 3.04, 'lines'); sign(718.6, 926.6, 2.5, 'e', 1.9, .82, ['चिंतपूर्णी', 'छात्रावास', 'CHINTPURNI', 'HOSTEL'], '#4a2023', 'silver', to=32)
+fine(717.5, 919.7, 718.6, 933.5, 1.98, 3.04, 'lines'); sign(718.6, 926.6, 2.5, 'e', 2.1, .6, ['चिंतपूर्णी छात्रावास', 'CHINTPURNI HOSTEL'], '#4a2023', 'silver', to=32)
+# Brahmaputra's is low on the end of the north wing, beside the tin entrance (circled by Yatharth on a photo from the south-east).
+fine(353.8, 1100, 367.4, 1102.7, .72, 1.5, 'lines'); sign(360.6, 1102.7, 1.11, 's', 2.1, .6, ['ब्रह्मपुत्र छात्रावास', 'BRAHMAPUTRA HOSTEL'], '#4a2023', 'silver', to=32)
 # Teal name boards by the road, each on a grey foot.
 def totem(x, y, face, lines):
     a, b = (3, .5) if face == 'n' else (.5, 3); fine(x - a, y - b, x + a, y + b, 0, .25, 'slab'); fine(x - a, y - b, x + a, y + b, .25, 1, 'teal')
