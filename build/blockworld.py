@@ -70,7 +70,7 @@ LOOKS = {k: [k] + v for k, v in dict(
   gate=['Main Gate', '#d3bf96', '#dcc79c', 10, '#a48d62', '#fff'], steel=['', '#aeb6bf', '#c9d0d8', 1, '#fff', '#fff'], bronze=['', '#8c7a66', '#b7a58c', 1, '#fff', '#fff'], slat=['Chai Sutta Bar', '#6e4526', '#6e4526', 1, '#fff', '#fff'], mandir=['Shiv Mandir', '#e9e6e4', '#e9e6e4', 1, '#fff', '#fff'], tinroof=['Shiv Mandir', '#8d9298', '#a9aeb4', 1, '#fff', '#fff'], pink=['', '#e4568f', '#ee6ba0', 1, '#fff', '#fff'], lilac=['', '#8f72c4', '#8f72c4', 1, '#fff', '#fff'],
   deck=['Admin Block', '#f2f1ec', '#d6d3ca', 1, '#fff', '#fff'], glass=['Admin Block', '#7fa9c0', '#7fa9c0', 1, '#fff', '#fff'], walk=['', '#7fa9a0', '#7fa9a0', 1, '#fff', '#fff'], brick=['', '#c06a50', '#c06a50', 1, '#fff', '#fff'], lines=['', '#fbf8ea', '#fbf8ea', 1, '#fff', '#fff'], turf=['', '#6fa84a', '#6fa84a', 1, '#fff', '#fff'], turf2=['', '#639a43', '#639a43', 1, '#fff', '#fff'], track=['', '#96a066', '#96a066', 1, '#fff', '#fff'], pitch=['', '#c8b083', '#c8b083', 1, '#fff', '#fff'],
   cocoa=['Nescafe / Maggi Point', '#6b4632', '#4a3024', 22, '#e8502a', '#2c3138'], canteen=['Cafeteria', '#ece6d8', '#7f93ab', 22, '#f0c12c', '#3a4a58'], cabin=['Chai Sutta Bar', '#c98848', '#c9433a', 22, '#8a5428', '#f7dfae'], bakery=['Bake-o-Mocha', '#a9adb0', '#efe8d6', 22, '#23262c', '#d9b27a'],
-  roofblue=['', '#a3aec4', '#aeb8cc', 1, '#fff', '#fff'], concrete=['', '#c9bfad', '#c9bfad', 1, '#fff', '#fff'], eave=['', '#2f7fe0', '#4a93ea', 1, '#fff', '#fff'], maroon=['', '#8c2f2c', '#8c2f2c', 1, '#fff', '#fff'], tiles=['Super Academic Block', '#efeeea', '#e4e1d9', 21, '#cfc6b6', '#cf3b31'], bulb=['', '#ffd98a', '#ffd98a', 23, '#fff', '#fff'], cream=['', '#efe3c6', '#efe3c6', 1, '#fff', '#fff'],
+  roofblue=['', '#a3aec4', '#aeb8cc', 1, '#fff', '#fff'], dstone=['', '#7d7973', '#8b8780', 1, '#fff', '#fff'], bay=['', '#f0d57c', '#f0d57c', 1, '#fff', '#fff'], concrete=['', '#c9bfad', '#c9bfad', 1, '#fff', '#fff'], eave=['', '#2f7fe0', '#4a93ea', 1, '#fff', '#fff'], maroon=['', '#8c2f2c', '#8c2f2c', 1, '#fff', '#fff'], tiles=['Super Academic Block', '#efeeea', '#e4e1d9', 21, '#cfc6b6', '#cf3b31'], bulb=['', '#ffd98a', '#ffd98a', 23, '#fff', '#fff'], cream=['', '#efe3c6', '#efe3c6', 1, '#fff', '#fff'],
   pstone=['', '#a49d96', '#a49d96', 33, '#c6beb1', '#fff'], pstoneh=['', '#a49d96', '#a49d96', 34, '#c6beb1', '#fff'],
   pzig=['', '#b9b2a6', '#b9b2a6', 25, '#b0604f', '#fff'], pband=['', '#d8d0bf', '#d8d0bf', 26, '#b0604f', '#fff'], pcross=['', '#c3beb4', '#c3beb4', 27, '#b0604f', '#fff'], pcream=['', '#eadfc8', '#eadfc8', 25, '#c06a50', '#fff'], strips=['', '#cdbca5', '#cdbca5', 28, '#b3a08a', '#fff'],
   clay=['', '#c0805a', '#c0805a', 1, '#fff', '#fff'], hard=['', '#5aaee6', '#5aaee6', 1, '#fff', '#fff'], teal=['', '#1f5f59', '#1f5f59', 1, '#fff', '#fff'], hardg=['', '#7fbd8c', '#7fbd8c', 1, '#fff', '#fff'], slab=['', '#b9b3a6', '#b9b3a6', 1, '#fff', '#fff'],
@@ -218,9 +218,27 @@ Z = .667
 for x0, x1, leg in ((1500, 1526, 1500), (1580, 1606, 1601.5)):
     hole([R(x0, 905, x1, 925)], PLAZA); deck(x0, 908, x1, 926, 3, 4, 'audp'); deck(x0, 906.5, x1, 908, 3.25, 4.25, 'audp')
     for q in range(12): deck(leg, 899 + q * .7, leg + 4.5, 926, q / 4, (q + 1) / 4, 'slate' if q < 3 else 'audp')   # the leaning end wall
-    m = (x0 + x1) / 2; deck(x0 + 4.5, 924.5, x1 - 4.5, 926, 0, 3, 'slate'); deck(m - 7, 923, m + 7, 924.5, .5, 2.5, 'door')
+    m = (x0 + x1) / 2; deck(x0 + 4.5, 924.5, x1 - 4.5, 926, 0, 3, 'dstone'); deck(m - 7, 923, m + 7, 924.5, .5, 2.5, 'door')
     for q in (0, 1): deck(x0 + (4.5 if leg == x0 else 0), 902 + q * 3, x1 - (0 if leg == x0 else 4.5), 924, q / 4, (q + 1) / 4, 'slate')
-ground(PLAZA, polys=[R(1494, 884, 1612, 899)])
+    # As the user's video of the entrance shows it: a pale floor with dark stripes, dark stone inside, a round stone column, spotlights in the
+    # ceiling, palms in red pots. The flowers, posters and strings of lights in it were for a festival.
+    a, b = x0 + (4.5 if leg == x0 else 0), x1 - (0 if leg == x0 else 4.5); out = 1 if leg == x0 else -1; w0 = a if leg == x0 else b
+    for q in range(7): fine(a, 905.25 + q * 2.625, b, 907.3125 + q * 2.625, .333, .36, 'misc2'); fine(a, 907.3125 + q * 2.625, b, 907.875 + q * 2.625, .333, .36, 'kdark')
+    fine(min(w0, w0 + .4 * out), 906, max(w0, w0 + .4 * out), 924.4, .35, 2, 'dstone')
+    cx, cy = w0 + 5 * out, 912
+    for u, v in ((1.1, .5), (.85, .85), (.5, 1.1)): fine(cx - u, cy - v, cx + u, cy + v, .35, 2, 'dstone')
+    for u in (6, 11, 17): 
+        for v in (911, 918): x = w0 + u * out; fine(x - .4, v - .4, x + .4, v + .4, 1.96, 2, 'bulb')
+    for x, y in ((w0 + 1.6 * out, 907.4), (w0 + 1.6 * out, 910), (w0 + 1.6 * out, 921), (m - 8 * out, 921.8), (m + 8.2 * out, 922)): fine(x - .45, y - .45, x + .45, y + .45, .35, .5, 'kred'); fine(x - .7, y - .7, x + .7, y + .7, .5, .68, 'hedge'); fine(x - .4, y - .4, x + .4, y + .4, .68, .82, 'hedge')
+    # a ramp with steel rails along the middle block, up to the porch
+    i0 = x1 if leg == x0 else x0
+    fine(min(i0, i0 - 6 * out), 892.5, max(i0, i0 - 6 * out), 902, 0, .333, 'slate')
+    for q in range(10): u0, u1 = sorted((i0 + q * 2 * out, i0 + (q + 1) * 2 * out)); fine(u0, 892.5, u1, 895.8, 0, .333 * (1 - (q + .5) / 10), 'slate')
+    for q in range(6): x = i0 + q * 4 * out; h = .333 * (1 - q / 5); fine(x - .12, 892.4, x + .12, 892.65, h, h + .34, 'steel')
+    for q in range(20):
+        u0, u1 = sorted((i0 + q * out, i0 + (q + 1) * out)); h = .333 * (1 - (q + .5) / 20)
+        for t in (.12, .22, .32): fine(u0, 892.45, u1, 892.6, h + t, h + t + .031, 'steel')
+surface_later = [('pband', [R(1494, 884, 1612, 900)])]; ground(PLAZA, polys=[R(1494, 884, 1612, 899)])
 # Two lines of silver letters at the west end of the stage tower. They can't be read in any footage; the name is the one Google Maps gives the hall.
 sign(1539, 914, 7.4, 'n', 2.6, .65, ['SWAMI VIVEKANANDA', 'AUDITORIUM'], '', 'silver', '#59616b')
 for q in range(10): deck(1495.5, 966 + q * 2.25, 1501, 968.25 + q * 2.25, q / 4, q / 4 + .5, 'audp')   # the outside stair on the west wall, up to its landing
@@ -511,7 +529,7 @@ def car(x, y, k):   # 4.2 m long, 1.8 m wide, 1.5 m tall
     for q in (1.2, 5.8): fine(x - .1, y + q, x + 3.6, y + q + 1.2, 0, .2, 'kdark')
 bus(904, 680); bus(850, 742); bus(904, 712)
 CARS = ('lines', 'kred', 'slab', 'lines', 'kblue', 'slab')
-for n, (x, y) in enumerate([(850, 645), (860, 645), (882, 645), (856, 775), (872, 775), (918, 775)] + [(x, 1872) for x in (1545, 1560, 1590, 1635, 1650, 1710, 1770)] + [(x, 1888) for x in (1560, 1605, 1680, 1740)] + [(x, y) for y in (905, 1030) for x in (1978, 1993, 2008, 2050)] + [(x, 862) for x in (1700, 1715, 1745, 1790, 1835, 1880)] + [(x, 850) for x in (1008, 1022, 1046)]): car(x, y, CARS[n % 6])
+for n, (x, y) in enumerate([(850, 645), (860, 645), (882, 645), (856, 775), (872, 775), (918, 775)] + [(x, 1872) for x in (1545, 1560, 1590, 1635, 1650, 1710, 1770)] + [(x, 1888) for x in (1560, 1605, 1680, 1740)] + [(1985, 901), (2036, 901), (2004, 919), (2038, 937), (1992, 1042), (2030, 1042), (2010, 1059), (2046, 1076)] + [(x, 862) for x in (1700, 1715, 1745, 1790, 1835, 1880)] + [(x, 850) for x in (1008, 1022, 1046)]): car(x, y, CARS[n % 6])
 for y in (674, 705, 734, 765): deck(848, y, 896, y + 3, 0, .75, 'kgreen')
 # The food places, from photos, the 2026 imagery and Yatharth.
 P_ = lambda i: (pl[i][4], pl[i][5])
@@ -574,6 +592,28 @@ fine(1913.2, 824.2, 1929.3, 842.6, .92, 1.02, 'kred')
 for q in range(8): fine(1913.4 + q, 824.4, 1929.1 - q, 842.4, 1.02 + q * .05, 1.07 + q * .05, 'red')
 for q in range(7): fine(1914.6 + q, 842.4, 1927.9 - q, 842.5, 1.02 + q * .05, 1.07 + q * .05, 'slat'); fine(1914.6 + q, 824.3, 1927.9 - q, 824.4, 1.02 + q * .05, 1.07 + q * .05, 'slat')
 # How far it spreads: Google's 2026 satellite view. Striped paving runs from the hut to a wide court and up to the main path.
+for k, q in surface_later: surface(k, polys=q)
+# East of SAB (the user's photo from its C wing, and the satellite view for the plan): a wide concrete road, then a car park of yellow bays
+# with pointed ends between green strips, a lane straight through it to the east road, and striped kerbs. S turns a spot on the satellite crop into the map.
+def S_(x0, y0, x1, y1): return R(1560 + x0 / 2, 820 + y0 / 2, 1560 + x1 / 2, 820 + y1 / 2)
+def bay_(x0, y0, x1, y1):
+    if x1 - x0 > y1 - y0: m, t = (y0 + y1) / 2, (y1 - y0) * .6; q = [(x0, m), (x0 + t, y0), (x1 - t, y0), (x1, m), (x1 - t, y1), (x0 + t, y1)]
+    else: m, t = (x0 + x1) / 2, (x1 - x0) * .6; q = [(m, y0), (x1, y0 + t), (x1, y1 - t), (m, y1), (x0, y1 - t), (x0, y0 + t)]
+    return [(1560 + x / 2, 820 + y / 2) for x, y in q]
+ground(ROAD, polys=[S_(790, 130, 1040, 545), S_(716, 384, 792, 456)])
+ground(LAWN, polys=[S_(*q) for q in ((834, 148, 1032, 182), (866, 190, 1006, 248), (834, 262, 916, 290), (834, 366, 916, 424), (916, 262, 1022, 412), (866, 436, 1008, 494), (834, 503, 1032, 545), (724, 408, 784, 432))])
+surface('pcream', polys=[S_(828, 192, 864, 246), S_(828, 437, 864, 494)])
+surface('bay', polys=[bay_(*q) for q in ((830, 154, 912, 180), (920, 154, 1008, 180), (872, 190, 1000, 213), (872, 225, 1000, 248), (842, 264, 900, 286), (918, 274, 944, 342), (953, 274, 978, 342), (988, 274, 1014, 342), (918, 346, 944, 412), (953, 346, 978, 412), (988, 346, 1014, 412),
+    (838, 400, 904, 423), (874, 436, 998, 458), (874, 470, 998, 493), (842, 504, 924, 528), (928, 504, 1010, 528))])
+surface('bay', polys=[bay_(*q) for q in ((455, 820, 512, 843), (546, 820, 598, 843), (722, 820, 778, 843), (790, 820, 846, 843), (852, 820, 918, 843), (924, 820, 974, 843), (15, 862, 112, 889), (120, 862, 194, 889), (202, 862, 276, 889), (284, 862, 360, 889), (438, 860, 518, 884), (542, 860, 598, 884), (850, 860, 888, 884), (896, 860, 1000, 884))])
+surface('pcream', polys=[bay_(*q) for q in ((15, 822, 98, 846), (102, 822, 170, 846), (174, 822, 240, 846), (250, 822, 324, 846), (328, 822, 404, 846))])
+def kerb(x0, y0, x1, y1):
+    n = int(max(abs(x1 - x0), abs(y1 - y0)) // 3)
+    for q in range(n): x, y = x0 + (x1 - x0) * q / n, y0 + (y1 - y0) * q / n; fine(x, y, x + (3 if x1 != x0 else .6), y + (3 if y1 != y0 else .6), 0, .07, 'lines' if q % 2 else 'kdark')
+kerb(1977, 1032, 2076, 1032); kerb(1995, 1037.4, 2076, 1037.4); kerb(2077, 894, 2077, 1030); kerb(2077, 1040, 2077, 1092); kerb(2094, 894, 2094, 1200); kerb(1973.4, 1000, 1973.4, 1030); kerb(1973.4, 1068, 1973.4, 1092); kerb(1922, 1024, 1952, 1024); kerb(1922, 1035.4, 1952, 1035.4)
+for q in range(8):   # the yellow folding gate across the end of the drive
+    y = 1024.6 + q * 1.35; fine(1953, y, 1953.2, y + .15, 0, .36, 'kyellow')
+    for t in range(4): fine(1953, y + t * .34, 1953.2, y + t * .34 + .34, .06 + t * .07, .1 + t * .07, 'kyellow'); fine(1953, y + t * .34, 1953.2, y + t * .34 + .34, .31 - t * .07, .35 - t * .07, 'kyellow')
 surface('strips', polys=[R(1931, 826, 2038, 850), R(1951, 778, 1998, 803), R(1969, 778, 1998, 850), R(1908, 842, 1935, 852)])
 def marble(x, y):   # a round white marble table on the lawn, with three stone stools
     fine(x - .35, y - .35, x + .35, y + .35, 0, .22, 'slab')

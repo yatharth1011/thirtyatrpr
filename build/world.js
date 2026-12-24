@@ -149,7 +149,9 @@ function lampMap(){
 }
 // Signs: real lettering on small flat boards, painted once into one picture.
 var GV = '#version 300 es\nprecision highp float;layout(location=0) in vec3 p;layout(location=1) in vec2 t;layout(location=2) in vec3 n;uniform mat4 uVP;uniform vec2 uOff;out vec3 w;out vec2 v;out vec3 N;void main(){w=p;v=t;N=n;gl_Position=uVP*vec4(p,1);gl_Position.xy+=uOff*gl_Position.w;}';
-var GF = '#version 300 es\nprecision highp float;in vec3 w;in vec2 v;in vec3 N;out vec4 o;' + SKYF + HAZE + 'uniform sampler2D uT;uniform vec3 uSun,uSunC,uAmb,uEye;uniform float uNight;uniform vec2 uDrift;void main(){vec4 c=texture(uT,v);if(c.a<.5)discard;vec3 L=uAmb*.95+uSunC*max(dot(N,uSun),0.);vec3 V=w-uEye;o=vec4(mix(c.rgb/c.a*mix(L,vec3(.9),uNight*.5),base(normalize(vec3(V.x,0.,V.z))),haze(V,w,uDrift)),1);}';
+var GF = '#version 300 es\nprecision highp float;in vec3 w;in vec2 v;in vec3 N;out vec4 o;' + SKYF + HAZE + 'uniform sampler2D uT;uniform vec3 uSun,uSunC,uAmb,uEye;uniform float uNight;uniform vec2 uDrift;void main(){vec4 c=texture(uT,v);if(c.a<.5)discard;vec3 M=normalize(N),L=uAmb*.95+uSunC*max(dot(M,uSun),0.);vec3 V=w-uEye,k=c.rgb/c.a,K=k*mix(L,vec3(.9),uNight*.5);float hi=max(k.r,max(k.g,k.b)),lo=min(k.r,min(k.g,k.b));' +
+  // polished steel: each letter mirrors the sky above and the ground below, and a glint slides along the name as the camera moves
+  'if(dot(N,N)>2.&&lo>.42&&hi-lo<.17){vec3 e=normalize(V),b=normalize(M+vec3(0.,(lo-.8)*1.1,0.)),R=reflect(e,b);vec3 en=mix(vec3(.3,.31,.27)*L,base(normalize(vec3(R.x,abs(R.y)+.04,R.z))),smoothstep(-.12,.1,R.y));en=mix(vec3(dot(en,vec3(.33))),en,.3)*1.12;float g=pow(.5+.5*sin(dot(w,vec3(.8,-.7,.8))+dot(e,vec3(11.,5.,11.))),26.),f=pow(1.-abs(dot(e,M)),3.);K=mix(K,en*(.55+.6*lo),.5+.35*f)+(uSunC*.55+uAmb*.35+uNight*.25)*g+uSunC*pow(max(dot(R,uSun),0.),40.)*1.6;}o=vec4(mix(K,base(normalize(vec3(V.x,0.,V.z))),haze(V,w,uDrift)),1);}';
 // Burger House's printed front, painted by hand after a photo: the wall, the door beside its yellow poster, and the lit name board.
 function poster(g, what, h){
   var T = function(s, x, y, z, c, f){ g.fillStyle = c || '#fff'; g.font = (f || '700 ') + z + 'px Rockwell,"Roboto Slab",Georgia,serif'; g.fillText(s, x, y); };
@@ -191,12 +193,14 @@ function signs(){
         var r0 = h * .3, cx = x + r0 + 14, cy = t + h / 2; g.lineCap = 'round'; g.strokeStyle = '#4aa657'; g.lineWidth = h * .13; g.beginPath(); g.arc(cx, cy, r0, .5, 5.6); g.stroke(); g.strokeStyle = s[8]; g.beginPath(); g.arc(cx, cy, r0 * .42, -.4, 4.4); g.stroke(); g.beginPath(); g.moveTo(cx + r0, cy - r0 * .5); g.lineTo(cx + r0, cy + r0 * .8); g.stroke();
         g.fillStyle = s[8]; g.font = '700 ' + h * .66 + 'px Arial,sans-serif'; g.fillText(l.slice(1), x + 256 + r0 + 12, cy + h * .02, 480 - r0 * 2 - 40); return;
       }
-      var f = function(z){ g.font = '700 ' + z + 'px "Noto Sans Devanagari","Kohinoor Devanagari","Noto Sans Gurmukhi",Arial,sans-serif'; }, z = big * (s[9] ? 1.05 : .8); f(z); z = Math.min(z, z * 470 / g.measureText(l).width); f(z);
+      var f = function(z){ g.font = '700 ' + z + 'px "Noto Sans Devanagari","Kohinoor Devanagari","Noto Sans Gurmukhi",Arial,sans-serif'; }, z = big * (s[9] ? 1.05 : .8); f(z); z = Math.min.apply(null, (s[8] === 'silver' ? s[6] : [l]).map(function(m){ return Math.min(z, z * 470 / g.measureText(m).width); })); f(z);   // silver names: one size for every line
+     
       var my = t + h * (k + .5 + .175) / (n + .35); if(s[9]){ g.strokeStyle = s[9]; g.lineWidth = z * .16; g.strokeText(l, x + 256, my); } if(s[8] === 'silver'){ g.fillStyle = '#0008'; g.fillText(l, x + 256 + z * .05, my + z * .06); var m = g.createLinearGradient(0, my - z * .45, 0, my + z * .4); m.addColorStop(0, '#ffffff'); m.addColorStop(.5, '#cfd6dd'); m.addColorStop(.55, '#a9b3bd'); m.addColorStop(1, '#e8edf1'); g.fillStyle = m; } else g.fillStyle = s[8]; g.fillText(l, x + 256, my);
     });
     // left and up along the board, as its reader sees them
     var a = { n: [1, 0, 0, 0, 1, 0, 0, 0, -1], s: [-1, 0, 0, 0, 1, 0, 0, 0, 1], w: [0, 0, -1, 0, 1, 0, -1, 0, 0], e: [0, 0, 1, 0, 1, 0, 1, 0, 0], u: [1, 0, 0, 0, 0, 1, 0, 1, 0] }[s[3]] || [-s[3][1], 0, s[3][0], 0, 1, 0, s[3][0], 0, s[3][1]], o = P.length / 8;
-    [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(function(q){ for(var k = 0; k < 3; k++) P.push([s[0], s[1], s[2]][k] + a[k] * q[0] * s[4] / 2 + a[3 + k] * q[1] * s[5] / 2 + a[6 + k] * .11); P.push((x + (q[0] > 0 ? 1 : 511)) / c.width, (t + (q[1] > 0 ? 1 : h - 1)) / c.height, a[6], a[7], a[8]); });
+    var shine = s[8] === 'silver' ? 2 : 1;   // a long normal marks metal letters for the shader
+    [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(function(q){ for(var k = 0; k < 3; k++) P.push([s[0], s[1], s[2]][k] + a[k] * q[0] * s[4] / 2 + a[3 + k] * q[1] * s[5] / 2 + a[6 + k] * .11); P.push((x + (q[0] > 0 ? 1 : 511)) / c.width, (t + (q[1] > 0 ? 1 : h - 1)) / c.height, a[6] * shine, a[7] * shine, a[8] * shine); });
     I.push(o, o + 1, o + 2, o, o + 2, o + 3);
   });
   var va = gl.createVertexArray(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(I), gl.STATIC_DRAW);
