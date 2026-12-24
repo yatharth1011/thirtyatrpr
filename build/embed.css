@@ -1,0 +1,30 @@
+/* Spectate and BR Tools inside the block home page: their own markup and rules, in its colours and shapes. */
+:host{ display:block; container-type:inline-size; color-scheme:light; color:var(--ink); font:500 14px/1.45 Figtree, system-ui, sans-serif;
+  --bg:#fff8e8; --bg2:#f3e4c3; --card:#fff8e8; --card2:#f6e9cc; --line:#e6d5ab; --ink:#1c1b3a; --ink-soft:#4b4a6e; --ink-faint:#66658a; --gold:#1f62b8; --gold-soft:#1f62b81f;
+  --ok:#1f8436; --amber:#8a5200; --amber-soft:#ffd21f55; --teal:#0b6f6c; --teal-soft:#12a5a02b; --rose:#cf2b1b; --rose-soft:#cf2b1b1c; --violet:#6d38b0; --violet-soft:#8a54d626; }
+:host(.loading)::before{ content:'Opening BR Tools\2026'; } :host(.loading) > *{ display:none; }
+button, input, select, textarea{ font-family:inherit; } :focus{ outline:none; } :focus-visible{ outline:3px solid #1c1b3a; outline-offset:-3px; }
+.topbar-inner{ max-width:none; margin:0 0 16px; justify-content:space-between; } .wrap{ max-width:none; padding:0; }
+.tabs{ background:none; border-radius:0; padding:0; gap:6px; flex-wrap:wrap; }
+.tab, .seg button, .chip, .btn, .icon-btn{ border:0; border-radius:0; box-shadow:none !important; clip-path:var(--notch); }
+.tab{ font:400 20px/1 var(--pix); padding:9px 14px 11px; background:var(--bg2); color:var(--ink); } .tab:hover{ background:#ffe88a; } .tab.active{ background:#1c1b3a; color:#fff; }
+.btn{ font:400 18px/1 var(--pix); padding:9px 13px 12px; background:var(--gold); color:#fff; } .btn-sm{ font-size:17px; padding:7px 11px 10px; } .btn-primary{ background:var(--ok); } .btn-danger{ background:var(--rose); color:#fff; } .btn:hover{ filter:brightness(1.12); }
+.icon-btn{ width:34px; height:34px; background:var(--bg2); color:var(--ink); font-size:17px; } .icon-btn:hover{ background:#ffd21f; } .icon-btn.danger:hover{ background:var(--rose); color:#fff; }
+.panel{ background:none; border:0; border-radius:0; box-shadow:none; padding:0; margin-bottom:26px; } .gate{ margin:10px 0; }
+.panel-head, .view-title b{ font:400 25px/1.15 var(--pix); } .panel-head::before{ content:none; } .panel-head::first-letter{ text-transform:uppercase; } .view-title{ border:0; padding:0; } .view-title.standalone{ background:none; padding:0; } .view-icon{ display:none; } .view-title span{ font-size:13px; }
+.layout{ grid-template-columns:minmax(250px, 340px) minmax(0, 1fr); gap:32px; } .layout > .side{ position:static; max-height:none; overflow:visible; }
+.seg{ border-radius:0; gap:4px; overflow:visible; } .seg button{ font-size:13px; padding:9px 12px; } .seg button + button{ border:0; }
+.chip{ background:var(--bg2); color:var(--ink); padding:7px 11px; } .chip:hover{ background:#ffe88a; } .chip.part{ background:#dcebc4; } .chip.ghost{ background:none; }
+.seg button.on, .chip.on{ background:var(--ok); color:#fff; } .chip.on .n, .chip.on .sub{ color:#e4f4e2; }
+.input, .seat-search, .pq-search, .pq-expr{ background:var(--bg2); border:0; border-radius:0; box-shadow:none; font-size:16px; min-height:42px; } .input:focus{ box-shadow:inset 0 0 0 3px #1c1b3a; }
+.pq-expr .pq-inline{ font-size:16px; min-height:0; } .pq-tok{ border-radius:0; } .pk-adv.on{ background:var(--ok); color:#fff; }
+.room-card, .course-card, .change-row, .editor, .together, .day-note, #copyHint, .mp-pop, .seat-rows{ border:0 !important; border-radius:0; } .room-card, .course-card{ background:var(--card2); } .room-card:hover, .course-card:not(.expanded):hover{ background:#f3e0b4; } .mp-pop{ box-shadow:none; }
+.course-pattern span{ background:var(--bg2); border-radius:0; } .pill, .tag-batch, .row-badge, .same-badge, .pct, .me-badge{ border-radius:0; letter-spacing:0; text-transform:none; }
+.tl, .tl.mini, .lb-track, .heat-cell{ border-radius:0; } .tl{ height:11px; border:0; } .tl-now{ width:3px; } .heat-cell{ border-color:#0000; } .mp-cell, .mp-nav, .mp-today-btn{ box-shadow:none; border-radius:0; } .mp-cell{ background:var(--bg2); } .mp-nav, .mp-today-btn{ background:var(--bg2); } .mp-sel{ background:var(--gold); color:#fff; } .mp-pop{ max-width:360px; }
+.heat-scroll-wrap{ margin:0; padding:0; } .slot-time{ color:var(--ink); font-size:13px; } .slot{ grid-template-columns:78px 1fr; border-top:2px solid var(--line); } .pk-sec{ border-top:2px solid var(--line); } .pk-nav-label, .pk-family-name, .ed-field label, .course-day-head{ text-transform:none; letter-spacing:0; font-size:13px; }
+.google-btn{ background:#1c1b3a; color:#fff; border-radius:0; clip-path:var(--notch); font-size:15px; padding:14px; } .google-btn svg{ background:#fff; padding:2px; width:22px; height:22px; }
+.toast{ position:sticky; bottom:0; left:auto; transform:none; border-radius:0; background:#1c1b3a; color:#fff; width:max-content; margin:0 auto; } @keyframes toastIn{ from{ opacity:0; } to{ opacity:1; } }
+.row-actions{ opacity:1; } .panel-sub{ font-size:13px; max-width:68ch; }
+@container (max-width:880px){ .layout{ grid-template-columns:minmax(0, 1fr); gap:18px; } #whoPanel.collapsed{ padding:0; } }
+@container (max-width:600px){ .slot{ grid-template-columns:66px 1fr; } .room-grid, .course-list{ grid-template-columns:minmax(0, 1fr); } .room-book, .course-sess{ grid-template-columns:118px 1fr; } }
+@media (prefers-reduced-motion:reduce){ *, *::before, *::after{ animation:none !important; transition:none !important; } }

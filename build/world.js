@@ -375,6 +375,9 @@ return {
     coins = []; for(var i = 8; i < p.length - 3; i += 6) coins.push({ x: p[i][0], z: p[i][1], i: i });
     last = performance.now(); kick(); return ms;
   },
+  inside: function(){ me.on = false; touch(); },   // through the door
+  // The walk between two spots, in blocks (3.07 m each).
+  way: function(a, b){ var p = route(a, b), n = 0; if(!p) return null; for(var i = 1; i < p.length; i++) n += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return n; },
   me: me, cam: cam, project: project, pick: pick, running: function(){ return !!run; },
   // Where to stand so the camera sees you: the first open ground in front of a building.
   front: function(x, z, yaw){ var free = 0; for(var s = 0; s < 60; s++){ var X = Math.floor(x + Math.sin(yaw) * s), Z = Math.floor(z + Math.cos(yaw) * s); if(X < 1 || Z < 1 || X >= D.nx - 1 || Z >= D.ny - 1) break; free = H0[Z * D.nx + X] ? 0 : free + 1; if(free === 5) return [X, Z]; } return [x, z]; },

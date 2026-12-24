@@ -5,18 +5,25 @@ var SKY = (function(){
 var R = Math.PI / 180, LAT = 30.97, LON = 76.47, KEY = 'thirtyatrpr_sky', data = null, asked = 0;
 var URL_ = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&timezone=Asia%2FKolkata&past_days=1&forecast_days=7', F = 'temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,visibility';
 
-/* ---- sun and moon: the usual short formulas, good to a fraction of a degree. x is east, y up, z south ---- */
-function place(ra, dec, d){
-  var H = R * (280.16 + 360.9856235 * d + LON) - ra, f = R * LAT;
+/* ---- sun and moon: Meeus's formulas with their main terms, the moon seen from Ropar rather than the Earth's
+   centre, and both lifted by the air near the horizon. Good to about a twentieth of a degree. x is east, y up, z south ---- */
+function place(ra, dec, d, far){   // far: distance in Earth radii, when it is near enough to matter
+  var H = R * (280.46062 + 360.98564737 * d + LON) - ra, f = R * LAT;
   var az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(f) - Math.tan(dec) * Math.cos(f)) + Math.PI, alt = Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(H));
+  if(far) alt -= Math.asin(Math.cos(alt) / far);
+  var h = alt / R; if(h > -2) alt += R * Math.max(0, 1.02 / Math.tan(R * (h + 10.3 / (h + 5.11))) / 60) * Math.min(1, (h + 2) / 1.2);
   return { alt: alt / R, az: az, dir: [Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt)] };
 }
 function bodies(iso, t){   // t: minutes after midnight in India
   var p = iso.split('-'), d = Date.UTC(+p[0], p[1] - 1, +p[2], 0, t - 330) / 864e5 - 10957.5, e = R * 23.4397;
-  var M = R * (357.5291 + .98560028 * d), L = M + R * (1.9148 * Math.sin(M) + .02 * Math.sin(2 * M) + 102.9372) + Math.PI;
+  var S = function(x){ return Math.sin(R * x); }, C = function(x){ return Math.cos(R * x); };
+  var M = 357.52911 + .98560028 * d, L = R * (280.46646 + .98564736 * d + 1.9146 * S(M) + .02 * S(2 * M) - .0057);
   var sun = place(Math.atan2(Math.sin(L) * Math.cos(e), Math.cos(L)), Math.asin(Math.sin(e) * Math.sin(L)), d);
-  var l = R * (218.316 + 13.176396 * d + 6.289 * Math.sin(R * (134.963 + 13.064993 * d))), b = R * 5.128 * Math.sin(R * (93.272 + 13.22935 * d));
-  var moon = place(Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l)), Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l)), d);
+  var D = 297.85019 + 12.19074912 * d, N = 134.9634 + 13.06499295 * d, A = 93.27209 + 13.22935024 * d;   // elongation, anomaly, distance from the node
+  var l = R * (218.31645 + 13.17639648 * d + 6.2888 * S(N) + 1.274 * S(2 * D - N) + .6583 * S(2 * D) + .2136 * S(2 * N) - .1851 * S(M) - .1143 * S(2 * A) + .0588 * S(2 * D - 2 * N) + .0571 * S(2 * D - M - N) + .0533 * S(2 * D + N) + .0458 * S(2 * D - M) - .0409 * S(M - N) - .0347 * S(D) - .0304 * S(M + N));
+  var b = R * (5.1281 * S(A) + .2806 * S(N + A) + .2777 * S(N - A) + .1732 * S(2 * D - A) + .0554 * S(2 * D - N + A) + .0463 * S(2 * D - N - A) + .0326 * S(2 * D + A));
+  var far = (385001 - 20905 * C(N) - 3699 * C(2 * D - N) - 2956 * C(2 * D) - 570 * C(2 * N)) / 6378;
+  var moon = place(Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l)), Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l)), d, far);
   moon.lit = (1 - (sun.dir[0] * moon.dir[0] + sun.dir[1] * moon.dir[1] + sun.dir[2] * moon.dir[2])) / 2;
   return { sun: sun, moon: moon };
 }

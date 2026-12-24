@@ -65,7 +65,7 @@ LOOKS = {k: [k] + v for k, v in dict(
   deck=['Admin Block', '#f2f1ec', '#d6d3ca', 1, '#fff', '#fff'], glass=['Admin Block', '#7fa9c0', '#7fa9c0', 1, '#fff', '#fff'], walk=['', '#7fa9a0', '#7fa9a0', 1, '#fff', '#fff'], brick=['', '#c06a50', '#c06a50', 1, '#fff', '#fff'], lines=['', '#fbf8ea', '#fbf8ea', 1, '#fff', '#fff'], turf=['', '#6fa84a', '#6fa84a', 1, '#fff', '#fff'], turf2=['', '#639a43', '#639a43', 1, '#fff', '#fff'], track=['', '#96a066', '#96a066', 1, '#fff', '#fff'], pitch=['', '#c8b083', '#c8b083', 1, '#fff', '#fff'],
   clay=['', '#c0805a', '#c0805a', 1, '#fff', '#fff'], hard=['', '#8580c4', '#8580c4', 1, '#fff', '#fff'], hardg=['', '#7f9b6b', '#7f9b6b', 1, '#fff', '#fff'], slab=['', '#b9b3a6', '#b9b3a6', 1, '#fff', '#fff'],
   kred=['', '#d8322c', '#d8322c', 1, '#fff', '#fff'], kyellow=['', '#f2bd1d', '#f2bd1d', 1, '#fff', '#fff'], kdark=['', '#3a3d44', '#3a3d44', 1, '#fff', '#fff'], kgreen=['', '#2f8f57', '#2f8f57', 1, '#fff', '#fff'], kblue=['', '#3b7fc4', '#3b7fc4', 1, '#fff', '#fff'], wood=['', '#a8754a', '#a8754a', 1, '#fff', '#fff'], shed=['', '#a39c90', '#7d7a74', 0, '#6a7076', '#6a7076'],
-  lattice=['', '#a98f86', '#b59c92', 1, '#fff', '#fff'], slats=['', '#c6beb1', '#d3cbbe', 1, '#fff', '#fff'],
+  lattice=['', '#a98f86', '#b59c92', 1, '#fff', '#fff'], slats=['', '#c6beb1', '#d3cbbe', 1, '#fff', '#fff'], eeslats=['', '#5b3a2a', '#472c1f', 1, '#fff', '#fff'],
   crop0=['', '#4f8f3c', '#4f8f3c', 11, '#fff', '#fff'], crop1=['', '#67a548', '#67a548', 11, '#fff', '#fff'], crop2=['', '#8fb85a', '#8fb85a', 11, '#fff', '#fff'], earth=['', '#c4a377', '#c4a377', 11, '#fff', '#fff'], river=['', '#dfcda6', '#dfcda6', 1, '#fff', '#fff'], wild=['', '#5b8240', '#5b8240', 1, '#fff', '#fff'],
   pond=['', '#3f7f9c', '#3f7f9c', 1, '#fff', '#fff']).items()}
 names, decks = [], []   # names[i] is what mat 16+i is made of; decks are blocks that hang in the air
@@ -132,9 +132,19 @@ for k, (pid, n, a, b) in DEPT.items():
     build(pid, 8, [T(q) for q in d['roofs']]); hole([T(d['court'])], PLAZA)
     build(pid, 8, [T(q) for q in d['roofs']]); build(pid, 7, [T(q) for q in d['late']])
     for q in d['bridge']:
-        for y, x in zip(*np.nonzero((cover(polys=[T(q)]) > .3) & (hgt == 0))): decks.append([int(x) * 4, int(y) * 4, int(x) * 4 + 4, int(y) * 4 + 4, 12, 19, kind('deck')])
+        # one straight strip, carried on at both ends until it meets the buildings it joins
+        ys, xs = np.nonzero(cover(polys=[T(q)]) > .5); up = np.ptp(ys) > np.ptp(xs); g = hgt if up else hgt.T; along, across = (ys, xs) if up else (xs, ys)
+        lanes = range(int(across.min()), int(across.max()) + 1); mid = int(along.min() + along.max()) // 2; ends = []
+        for step in (-1, 1):
+            e = mid
+            while abs(e - mid) < 14 and not all(g[e + step, w] for w in lanes): e += step
+            assert abs(e - mid) < 14, (pid, 'bridge meets no building'); ends.append(e)
+        for e in range(ends[0], ends[1] + 1):
+            for w in lanes:
+                x, y = (w, e) if up else (e, w)
+                if hgt[y, x] == 0: decks.append([x * 4, y * 4, x * 4 + 4, y * 4 + 4, 12, 19, kind('deck')])
 # The open roofs over their courtyards, from the same tracings as Map 1: Mechanical's diagonal lattice, Chemistry's slots,
-# and the curved slats of Electrical and CS. Drawn a quarter block at a time, so the sky shows through.
+# and the curved slats of Electrical (dark brown) and CS. Drawn a quarter block at a time, so the sky shows through.
 for k in DEPT:
     for poly, how in blocks.D[k]['perg']:
         im = Image.new('L', (NX * 4, NY * 4)); g = [((x - X0) / C * 4, (y - Y0) / C * 4) for x, y in blocks.T(k, poly)]
@@ -144,7 +154,7 @@ for k in DEPT:
             for a in range(int(min(x for x, _ in g)) - 1, int(max(x for x, _ in g)) + 3):
                 on = m[b, a] and hgt[b // 4, a // 4] < 8 and (m[b, a] == 2 or {'diag': (a + b) % 7 < 2 or (a - b) % 7 < 2, 'v': a % 5 < 2, 'h': b % 5 < 2, 'slot': a % 5 < 1 or b % 8 < 2, 'slotv': b % 5 < 1 or a % 8 < 2}[how])
                 if on and run is None: run = a
-                if not on and run is not None: decks.append([run, b, a, b + 1, 30, 32, kind('lattice' if how == 'diag' else 'slats')]); run = None
+                if not on and run is not None: decks.append([run, b, a, b + 1, 30, 32, kind('lattice' if how == 'diag' else 'eeslats' if k == 'ee' else 'slats')]); run = None
 # Admin: two wings, an open upper bridge between them, and the green walk passing underneath.
 ground(16 + kind('walk'), polys=[R(1540, 688, 1558, 832)]); ground(16 + kind('brick'), polys=[R(1510, 722, 1538, 738), R(1560, 722, 1588, 738)])
 for y in (747, 768): deck(1503, y, 1594, y + 5, 4, 4.5, 'deck'); deck(1503, y, 1594, y + 5, 7.25, 7.75, 'deck'); deck(1503, y + 1.5, 1594, y + 3, 5.25, 5.5, 'deck')

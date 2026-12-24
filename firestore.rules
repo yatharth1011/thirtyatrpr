@@ -201,6 +201,40 @@ service cloud.firestore {
       allow read, write: if isCreator() && docId == 'state';
     }
 
+    // Resources app (build/native.js): links to notes and material that everyone can open.
+    //   /resources/{autoId}      { title, url, course, note, createdBy, createdByName, createdAt }: public read. Added by a
+    //                            Branch Rep, or by someone on the list below; removed by whoever added it, or the creator.
+    //   /resourceTeam/{entry}    { name, t }: who else may add. Only the creator changes or lists it; you can see your own.
+    // Links are limited to Google Drive and Docs, so nobody can put any other site in front of the whole batch.
+    match /resourceTeam/{entry} {
+      allow get: if isCreator() || (isIitrpr() && myEntry() == entry);
+      allow list, delete: if isCreator();
+      allow create, update: if isCreator()
+        && entry.matches('^2026[A-Z]+[0-9]{4}$')
+        && request.resource.data.keys().hasOnly(['name', 't'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+    }
+    function canShare() {
+      return isCreator() || isBr()
+        || (isIitrpr() && exists(/databases/$(database)/documents/resourceTeam/$(myEntry())));
+    }
+    function validResource(d) {
+      return d.keys().hasOnly(['title', 'url', 'course', 'note', 'createdBy', 'createdByName', 'createdAt'])
+        && d.title is string && d.title.size() >= 2 && d.title.size() <= 100
+        && d.url is string && d.url.size() <= 500 && d.url.matches('^https://(drive|docs)[.]google[.]com/[^ "<>]+$')
+        && d.course is string && d.course.size() <= 12
+        && d.note is string && d.note.size() <= 300
+        && d.createdBy == myEntry()
+        && d.createdByName is string && d.createdByName.size() <= 80
+        && d.createdAt == request.time;
+    }
+    match /resources/{docId} {
+      allow read: if true;
+      allow create: if canShare() && validResource(request.resource.data);
+      allow update: if false;
+      allow delete: if isCreator() || (canShare() && resource.data.createdBy == myEntry());
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

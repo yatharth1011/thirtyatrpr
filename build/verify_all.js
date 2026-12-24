@@ -1792,5 +1792,43 @@ allPass &= (function(){
   } catch (e) { console.log('FAIL', name, '-', e.message); return false; }
 })();
 
+// The home page draft runs the dashboard's own code (build/share.py): its built page must give the same days and squads.
+allPass &= (function(){
+  const name = 'Home draft: same timetable, meals, study blocks and squads as the dashboard, with live changes too';
+  try {
+    const page = fs.readFileSync(path.join(BASE, '../public/home-draft-1.html'), 'utf8');
+    const shared = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((t) => t.includes('var SHARED = '));
+    const A = makeSandbox(), B = makeSandbox();
+    const seed = (sb) => { sb.localStorage.setItem('thirtyatrpr_mess_items', 'on'); };
+    seed(A); seed(B);
+    vm.runInContext(combinedSrc, A);
+    const dbg = A.__debug, roster = dbg.DATA.roster, entries = Object.keys(roster);
+    dbg.bootApp(roster[entries[0]]);
+    vm.runInContext([rolesJs, dataJs, shared].join('\n;\n') + '\n;window.__S = SHARED({ paint: function(){} }); window.__D = THIRTY_DATA;', B);
+    const S = B.__S;
+    S.state.TODAY = dbg.state.TODAY; Object.assign(S.settings, JSON.parse(JSON.stringify(dbg.state.settings || {})));
+    const on = { type: 'date', date: '2026-11-09' }, all = { type: 'all' };
+    const doc = { id: 'x', hide: { subject: 'MA101', scope: all, temporal: on }, show: { subject: 'MA101', title: 'MA101', startMin: 1140, endMin: 1190, venue: 'LHC-1', scope: all, temporal: on }, createdBy: '2026AIB1099' };
+    let n = 0;
+    for (const live of [[], [doc]]) {
+      for (const sb of [A, B]) (sb.__D || dbg.DATA).liveOverlay = live;
+      S.fresh();
+      for (let i = 0; i < entries.length; i += 29) {
+        const e = entries[i];
+        dbg.state.student = roster[e]; S.state.student = B.__D.roster[e]; dbg.state.loginEntry = S.state.loginEntry = e;
+        const a = dbg.buildDays(roster[e]), b = S.buildDays(B.__D.roster[e]);
+        assert(a.length > 100 && a.length === b.length, e + ' days: ' + a.length + ' and ' + b.length);
+        for (let k = 0; k < a.length; k++) assert(JSON.stringify(a[k]) === JSON.stringify(b[k]), e + ' ' + a[k].d + '\n' + JSON.stringify(a[k]) + '\n' + JSON.stringify(b[k]));
+        n += a.length;
+      }
+    }
+    const four = [entries[3], entries[200], entries[400], entries[600]];
+    for (const iso of ['2026-08-12', '2026-10-06', '2026-11-09']) assert(JSON.stringify(dbg.groupTimeline(four, iso)) === JSON.stringify(S.groupTimeline(four, iso)), 'squad on ' + iso);
+    assert(n > 5000, 'compared ' + n + ' days');
+    console.log('PASS', name);
+    return true;
+  } catch (e) { console.log('FAIL', name, '-', e.message.slice(0, 1500)); return false; }
+})();
+
 console.log(allPass ? '\nALL SCENARIOS PASSED' : '\nSOME SCENARIOS FAILED');
 process.exit(allPass ? 0 : 1);

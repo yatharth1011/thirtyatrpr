@@ -285,8 +285,13 @@ print('wrote', BASE + '/public/kaizen/index.html', 'size:', len(kz_out))
 _team = json.load(open(BASE + '/build/team.json', 'r', encoding='utf-8'))
 _data_people = [[n, b] for b, n in re.findall(r'<span class="contributor-row-branch">(.*?)</span>.*?<span class="contributor-name-link">(.*?)</span>', site_footer_html)]
 home_out = open(BASE + '/build/home_template.html', 'r', encoding='utf-8').read()
+import share
+_read = lambda f: open(BASE + '/build/' + f, 'r', encoding='utf-8').read()
+_dash = _read('index_template_dashboard.html')
 for _ph, _val in [('/*__HOME_CSS__*/', open(BASE + '/build/home.css', 'r', encoding='utf-8').read()),
-                  ('/*__THIRTY_DATA__*/', data_js), ('/*__ENGINE_JS__*/', engine_js), ('/*__HOME_JS__*/', open(BASE + '/build/home.js', 'r', encoding='utf-8').read()),
+                  ('/*__THIRTY_DATA__*/', data_js), ('/*__ENGINE_JS__*/', engine_js), ('/*__HOME_JS__*/', _read('native.js') + _read('home.js')),
+                  ('/*__SHARED_JS__*/', share.home_shared(_read('app3.js'))), ('/*__EMBED_JS__*/', share.home_embed(_read, sub_theme_css)), ('/*__KAIZEN_BRIDGE_JS__*/', _read('kaizen_bridge.js')),
+                  ('/*__ROLES__*/', share.dashboard_bit(_dash, 'var ROLES = {', '\n};')), ('/*__FAST_OVERLAY__*/', share.dashboard_bit(_dash, 'window.__overlayFast = (function(){', '\n})();')),
                   ('/*__WORLD_JS__*/', open(BASE + '/build/icons.js', 'r', encoding='utf-8').read() + open(BASE + '/build/sky.js', 'r', encoding='utf-8').read() + open(BASE + '/build/world.js', 'r', encoding='utf-8').read()),
                   ('/*__TEAM_JSON__*/null', json.dumps({'people': _team['people'], 'data': _data_people}, ensure_ascii=False).replace('</', '<\\/')),
                   ('/*__LIVE_OVERLAY_JS__*/', live_overlay_js)]:

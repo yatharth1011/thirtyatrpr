@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Jersey+15&display=swap" media="print" onload="this.media='all'">
 <link rel="preload" href="/home/campus.json" as="fetch" crossorigin>
+<script>
+/*__FAST_OVERLAY__*/
+</script>
 <link rel="icon" type="image/png" sizes="64x64" href="/icons/v4/favicon-64.png">
 <link rel="apple-touch-icon" href="/icons/v4/apple-touch-180.png">
 <meta name="description" content="A draft of the new THIRTY@RPR home page: the campus as a block world, your next class on it, and every feature as its own app.">
@@ -25,16 +28,19 @@
 <div id="pin" class="pin" aria-hidden="true" hidden></div>
 <div id="sign" class="sign" role="status" hidden></div>
 
+<noscript><p class="trouble">This page needs JavaScript.</p></noscript>
+<a class="trouble late" href="/">Page not loading? Open the classic dashboard</a>
+
 <header class="top">
   <a class="mark" href="#" id="mark">THIRTY<i>@</i>RPR</a><span class="draft">draft</span>
   <button class="btn names" id="namesBtn" aria-pressed="false">Names</button>
-  <a class="btn old" href="/">Dashboard</a>
+  <a class="btn gear" href="#settings" aria-label="Settings" title="Settings"><span id="gear"></span></a>
 </header>
 
 <main id="home">
   <section class="box now" id="now" aria-label="Your day"><div class="in">
     <div class="now-head">
-      <div><div class="clock" id="clock"></div><button class="wx" id="wx" title="Tap to try another sky" hidden></button></div>
+      <div><div class="hello" id="hello"></div><div class="clock" id="clock"></div><button class="wx" id="wx" title="Tap to try another sky" hidden></button></div>
       <div class="daynav">
         <button class="icon-btn" data-day="-1" aria-label="Previous day">&#8249;</button>
         <span id="dayName"></span>
@@ -50,7 +56,7 @@
 </main>
 
 <main id="app" hidden><section class="box" id="panel"><div class="in">
-  <div class="bar"><span class="mini" id="appIcon"></span><h1 id="appTitle" tabindex="-1"></h1><a class="btn close" href="#">Close</a></div>
+  <div class="bar"><button class="icon-btn" id="backBtn" aria-label="Back" title="Back" hidden>&#8249;</button><span class="mini" id="appIcon"></span><h1 id="appTitle" tabindex="-1"></h1><button class="icon-btn size" id="sizeBtn"><i></i></button><a class="btn close" href="#">Close</a></div>
   <div id="appBody"></div>
 </div></section></main>
 
@@ -60,7 +66,15 @@
 <script>
 /*__ENGINE_JS__*/
 </script>
-<script>var TEAM = /*__TEAM_JSON__*/null;</script>
+<script>var TEAM = /*__TEAM_JSON__*/null;
+/*__ROLES__*/
+</script>
+<script>
+/*__SHARED_JS__*/
+</script>
+<script>
+/*__EMBED_JS__*/
+</script>
 <script>
 /*__WORLD_JS__*/
 </script>
@@ -69,6 +83,9 @@
 </script>
 <script type="module">
 /*__LIVE_OVERLAY_JS__*/
+</script>
+<script type="module">
+/*__KAIZEN_BRIDGE_JS__*/
 </script>
 </body>
 </html>
