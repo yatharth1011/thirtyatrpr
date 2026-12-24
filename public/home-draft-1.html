@@ -76,6 +76,7 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 .sign{ font-size:23px; line-height:1; } .sign:not(:empty){ color:#fff; }
 .sign{ --n:4px; margin:-34px 0 0; } .sign::before{ content:''; position:absolute; z-index:-1; inset:-9px -12px; background:var(--ink); clip-path:var(--notch); }
 
+#stars{ position:fixed; inset:0; overflow:hidden; pointer-events:none; } #stars span{ position:absolute; left:0; top:0; white-space:nowrap; font:400 16px/1 var(--pix); color:#cfdcff; opacity:.75; text-shadow:0 1px 3px #050818; }
 #names{ position:fixed; inset:0; overflow:hidden; pointer-events:none; } #names span{ position:absolute; left:0; top:0; white-space:nowrap; font:700 12px/1 Figtree, system-ui, sans-serif; color:var(--ink); background:#fff8e8; padding:4px 6px; box-shadow:0 2px 0 #1c1b3a55; }
 
 .wx span{ display:block; font-weight:600; font-size:13px; } .wx{ border:0; background:none; padding:3px 0 0; font:700 14px/1.2 Figtree, system-ui, sans-serif; color:var(--ink); cursor:pointer; text-align:left; }
@@ -99,7 +100,8 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 #home > *{ pointer-events:auto; }
 .now{ align-self:flex-start; width:380px; max-width:100%; } .now .in{ padding:16px 18px 18px; }
 .now-head{ position:relative; flex-wrap:wrap; background:#ffd21f; margin:-16px -18px 0; padding:14px 18px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; } .clock{ font:400 38px/1 var(--pix); }
-.daynav{ display:flex; align-items:center; gap:6px; } .now .icon-btn{ background:#fff2a8; } .now .icon-btn:hover{ background:#fff; } .daynav span{ min-width:86px; text-align:center; font:400 20px/1 var(--pix); }
+.daynav{ display:flex; align-items:center; gap:6px; } .now .icon-btn{ background:#fff2a8; } .now .icon-btn:hover{ background:#fff; } .daynav #dayName{ min-width:86px; text-align:center; font:400 20px/1 var(--pix); border:0; background:none; color:var(--ink); padding:9px 4px; cursor:pointer; white-space:nowrap; } .daynav #dayName::after{ content:''; display:inline-block; margin:0 0 3px 6px; border:4px solid #0000; border-top-color:var(--ink); border-bottom:0; } .daynav #dayName:hover{ background:#fff2a8; }
+#calPop{ border:0; padding:0; margin:auto; width:min(440px, 100vw - 24px); max-height:calc(100dvh - 24px); overflow:auto; background:none; color:var(--ink); } #calPop::backdrop{ background:#14143099; } #calPop .in{ padding:22px 24px; } #calPop .acts{ display:flex; gap:12px; margin-top:16px; }
 .now-text{ min-height:70px; padding:14px 0 6px; } .now-text h2{ font:400 29px/1.12 var(--pix); margin:0 0 5px; text-wrap:balance; } .now-text p{ margin:0; color:var(--ink-soft); } .now-text .btn, #backNow{ margin-top:12px; } .now-text .note{ margin-top:8px !important; }
 .day{ position:relative; height:34px; margin-top:8px; } .track{ position:absolute; inset:9px 0; background:#cfe3a4; --n:3px; clip-path:var(--notch); } .track i{ position:absolute; top:0; bottom:0; background:linear-gradient(#fff5 4px, #0000 0), linear-gradient(#0000 calc(100% - 4px), #0003 0), var(--c); box-shadow:inset 1px 0 var(--card), inset -1px 0 var(--card); }
 .thumb{ position:absolute; top:-1px; width:36px; height:36px; margin-left:-18px; padding:4px; background:var(--ink); --n:4px; clip-path:var(--notch); pointer-events:none; }
@@ -202,6 +204,7 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
   #app, #app.wide, #app.roomy{ left:0; right:0; bottom:0; top:24vh; width:auto; } #app.wide{ top:0; } #app.roomy{ top:60px; } .bar{ gap:9px; } .bar h1{ font-size:30px; } #panel{ height:100%; padding-bottom:0; } #appBody{ padding:16px 16px max(22px, env(safe-area-inset-bottom)); }
 }
 @media (max-height:700px) and (min-width:761px){ #home{ gap:8px; } .now .in{ padding:10px 16px 12px; } .now-head{ margin:-10px -16px 0; padding:9px 16px 8px; } .now-text{ min-height:0; padding:8px 0 2px; } }
+@media (max-width:600px){ .top .names{ font-size:15px; padding:9px 8px 12px; white-space:nowrap; } .top .names ~ .names{ margin-left:0; } }
 @media (max-width:760px) and (max-height:700px){ .pin{ --pin:.72; transform-origin:0 0; } .draft{ display:none; } #backNow{ margin-top:6px; padding:7px 12px 11px; font-size:18px; } .tile .blk{ width:42px; height:46px; } .tile .face{ width:42px; height:42px; padding:6px; } .tiles{ gap:6px 0; padding:9px 4px 7px; } .tile b{ margin-top:3px; font-size:11.5px; } }
 @media (prefers-reduced-motion:reduce){ *, *::before, *::after{ animation:none !important; transition:none !important; } }
 #squadName, #alias, #resQ, #sqAdd, #teamAdd{ text-transform:none; }
@@ -234,6 +237,7 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 <div id="sky" aria-hidden="true"></div>
 <canvas id="world" aria-hidden="true"></canvas>
 <div id="names" aria-hidden="true" hidden></div>
+<div id="stars" aria-hidden="true" hidden></div>
 <div id="pin" class="pin" aria-hidden="true" hidden></div>
 <div id="sign" class="sign" role="status" hidden></div>
 
@@ -243,6 +247,7 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 <header class="top">
   <a class="mark" href="#" id="mark">THIRTY<i>@</i>RPR</a><span class="draft">draft</span>
   <button class="btn names" id="namesBtn" aria-pressed="false">Names</button>
+  <button class="btn names" id="skyBtn" hidden>Back to campus</button>
   <button class="btn names" id="roomBtn" hidden>Look inside</button>
   <a class="btn gear" href="#settings" aria-label="Settings" title="Settings"><span id="gear"></span></a>
 </header>
@@ -255,7 +260,7 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
       <div><div class="clock" id="clock"></div><button class="wx" id="wx" title="Tap to try another sky" hidden></button></div>
       <div class="daynav">
         <button class="icon-btn" data-day="-1" aria-label="Previous day">&#8249;</button>
-        <span id="dayName"></span>
+        <button id="dayName" title="Pick a date" aria-haspopup="dialog"></button>
         <button class="icon-btn" data-day="1" aria-label="Next day">&#8250;</button>
       </div>
     </div>
@@ -268,6 +273,8 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 </main>
 
 <dialog class="box" id="hostels" aria-label="Which hostel do you live in?"></dialog>
+
+<dialog class="box" id="calPop" aria-label="Pick a date"></dialog>
 
 <main id="app" hidden><section class="box" id="panel"><div class="in">
   <div class="bar"><button class="icon-btn" id="backBtn" aria-label="Back" title="Back" hidden>&#8249;</button><span class="mini" id="appIcon"></span><h1 id="appTitle" tabindex="-1"></h1><button class="icon-btn size" id="sizeBtn"><i></i></button><a class="btn close" href="#">Close</a></div>
@@ -6139,6 +6146,37 @@ return function(id){
   return '<svg class="px" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">' + s + '</svg>';
 };
 })();
+/* The brighter stars seen from Ropar and the shapes people draw between them, for the night sky on /home-draft-1.
+   Each constellation: name, stars as [right ascension in hours, declination in degrees, magnitude, tint (1 warm, -1 blue)] for the
+   year 2000, then the lines as runs of star numbers. SKY turns the whole sphere with the hour and the date. */
+var STARS = [
+  ['Orion', [[5.919,7.41,.5,1],[5.419,6.35,1.64,-1],[5.679,-1.94,1.77,-1],[5.604,-1.2,1.69,-1],[5.533,-.3,2.23,-1],[5.242,-8.2,.13,-1],[5.796,-9.67,2.06,-1],[5.585,9.93,3.4]], [[0,2,3,4,1,7,0],[4,5,6,2]]],
+  ['Big Dipper \u00b7 Saptarshi', [[11.062,61.75,1.79],[11.031,56.38,2.37],[11.897,53.69,2.44],[12.257,57.03,3.31],[12.9,55.96,1.77],[13.399,54.93,2.23],[13.792,49.31,1.86,-1]], [[0,1,2,3,0],[3,4,5,6]]],
+  ['Little Dipper \u00b7 Pole Star', [[2.53,89.26,1.98],[17.537,86.59,4.35],[16.766,82.04,4.21],[15.734,77.79,4.3],[16.292,75.76,4.95],[15.345,71.83,3],[14.845,74.16,2.08,1]], [[0,1,2,3,4,5,6,3]]],
+  ['Cassiopeia', [[.153,59.15,2.27],[.675,56.54,2.23,1],[.945,60.72,2.47],[1.43,60.24,2.68],[1.907,63.67,3.37]], [[0,1,2,3,4]]],
+  ['Taurus \u00b7 Rohini', [[4.599,16.51,.85,1],[4.478,15.87,3.4],[4.33,15.63,3.65],[4.382,17.54,3.76],[4.477,19.18,3.53],[5.438,28.61,1.65,-1],[5.627,21.14,3],[4.011,12.49,3.47]], [[7,2,1,0,6],[2,3,4,5]]],
+  ['Pleiades \u00b7 Krittika', [[3.791,24.11,2.87,-1],[3.819,24.05,3.63,-1],[3.748,24.11,3.7,-1],[3.763,24.37,3.87,-1],[3.772,23.95,4.18,-1],[3.753,24.47,4.3,-1]], []],
+  ['Gemini', [[7.577,31.89,1.58],[7.755,28.03,1.14,1],[7.335,21.98,3.53],[7.069,20.57,3.79],[6.629,16.4,1.93],[6.732,25.13,2.98],[6.383,22.51,2.88],[6.248,22.51,3.28]], [[4,3,2,1,0,5,6,7]]],
+  ['Canis Major \u00b7 Sirius', [[6.752,-16.72,-1.46,-1],[6.378,-17.96,1.98],[7.05,-23.83,3],[7.14,-26.39,1.84],[7.402,-29.3,2.45],[6.977,-28.97,1.5,-1]], [[1,0,2,3,4],[3,5]]],
+  ['Canis Minor \u00b7 Procyon', [[7.655,5.22,.34],[7.453,8.29,2.9]], [[0,1]]],
+  ['Auriga \u00b7 Capella', [[5.278,46,.08],[5.992,44.95,1.9],[5.995,37.21,2.62],[5.438,28.61,9],[4.95,33.17,2.69],[5.033,43.82,3]], [[0,1,2,3,4,5,0]]],
+  ['Perseus', [[3.08,53.51,2.93],[3.405,49.86,1.79],[3.715,47.79,3],[3.964,40.01,2.89],[3.902,31.88,2.85],[3.136,40.96,2.12]], [[0,1,2,3,4],[1,5]]],
+  ['Andromeda', [[.14,29.09,2.06],[.655,30.86,3.27],[1.162,35.62,2.05,1],[2.065,42.33,2.1,1]], [[0,1,2,3]]],
+  ['Pegasus', [[.14,29.09,9],[23.063,28.08,2.42,1],[23.079,15.21,2.49],[.22,15.18,2.83],[22.691,10.83,3.4],[22.17,6.2,3.5],[21.736,9.88,2.39,1],[22.717,30.22,2.94]], [[0,1,2,3,0],[2,4,5,6],[1,7]]],
+  ['Aries', [[2.833,27.26,3.6],[2.12,23.46,2,1],[1.911,20.81,2.64],[1.892,19.29,3.9]], [[0,1,2,3]]],
+  ['Leo', [[10.14,11.97,1.35,-1],[10.122,16.76,3.5],[10.333,19.84,2,1],[10.278,23.42,3.4],[9.879,26.01,3.9],[9.764,23.77,2.98],[11.235,20.52,2.56],[11.818,14.57,2.14],[11.237,15.43,3.3]], [[5,4,3,2,1,0,8,7,6,2],[6,8]]],
+  ['Virgo \u00b7 Chitra', [[13.42,-11.16,.98,-1],[12.694,-1.45,2.74],[12.927,3.4,3.4],[13.036,10.96,2.83],[12.332,-.67,3.9],[11.845,1.76,3.6],[13.578,-.6,3.37]], [[3,2,1,4,5],[1,0,6,2]]],
+  ['Bo\u00f6tes \u00b7 Swati', [[14.261,19.18,-.05,1],[14.75,27.07,2.35],[15.258,33.31,3.47],[15.032,40.39,3.5],[14.535,38.31,3.03],[14.53,30.37,3.6],[13.911,18.4,2.68]], [[6,0,1,2,3,4,5,0]]],
+  ['Corona Borealis', [[15.549,31.36,4.1],[15.464,29.11,3.7],[15.578,26.71,2.23],[15.712,26.3,3.8],[15.827,26.07,4.6],[15.96,26.88,4.1]], [[0,1,2,3,4,5]]],
+  ['Corvus', [[12.263,-17.54,2.6],[12.498,-16.52,2.9],[12.573,-23.4,2.65],[12.169,-22.62,3]], [[0,1,2,3,0]]],
+  ['Hercules', [[17.251,36.81,3.1],[16.715,38.92,3.5],[16.688,31.6,2.8],[17.005,30.93,3.9]], [[0,1,2,3,0]]],
+  ['Scorpius \u00b7 Vrishchik', [[16.49,-26.43,1,1],[16.091,-19.81,2.6],[16.006,-22.62,2.3],[15.981,-26.11,2.9],[16.353,-25.59,2.9],[16.598,-28.22,2.8],[16.836,-34.29,2.3],[16.865,-38.05,3],[16.91,-42.36,3.6],[17.203,-43.24,3.3],[17.622,-43,1.87],[17.793,-40.13,3],[17.708,-39.03,2.4],[17.56,-37.1,1.62,-1],[17.513,-37.3,2.7]], [[1,2,4,0,5,6,7,8,9,10,11,12,13,14],[3,4]]],
+  ['Sagittarius \u00b7 the Teapot', [[18.403,-34.38,1.85],[18.35,-29.83,2.7],[18.466,-25.42,2.8],[18.761,-26.99,3.17],[18.921,-26.3,2.05],[19.116,-27.67,3.3],[19.044,-29.88,2.6],[18.097,-30.42,2.98]], [[0,1,2,3,4,5,6,0,7,1],[3,6]]],
+  ['Lyra \u00b7 Vega', [[18.616,38.78,.03,-1],[18.746,37.61,4.3],[18.835,33.36,3.5],[18.982,32.69,3.2],[18.908,36.9,4.3]], [[0,1,2,3,4,1]]],
+  ['Cygnus', [[20.69,45.28,1.25],[20.371,40.26,2.2],[19.938,35.08,3.9],[19.512,27.96,3.1,1],[20.77,33.97,2.5],[19.75,45.13,2.9]], [[0,1,2,3],[4,1,5]]],
+  ['Aquila \u00b7 Shravana', [[19.846,8.87,.77],[19.771,10.61,2.7,1],[19.922,6.41,3.7],[19.425,3.11,3.4],[19.09,13.86,3],[20.188,-.82,3.2],[19.104,-4.88,3.4]], [[4,1,0,2,5],[0,3,6]]],
+  ['', [[6.399,-52.7,-.74],[22.961,-29.62,1.16],[.727,-17.99,2.04],[9.46,-8.66,1.98,1],[17.582,12.56,2.1],[17.943,51.49,2.2,1],[17.507,52.3,2.8],[14.073,64.38,3.65],[5.661,-34.07,2.6],[12.934,38.32,2.9],[5.545,-17.82,2.6],[5.471,-20.76,2.8]], []]
+];
 /* The sky over the campus on /home-draft-1: where the sun and moon really are at Ropar, and the weather there.
    Weather comes from Open-Meteo (free, no key, CC BY 4.0). Nothing about the visitor is sent, only the campus's own position. */
 var SKY = (function(){
@@ -6155,8 +6193,25 @@ function place(ra, dec, d, far){   // far: distance in Earth radii, when it is n
   var h = alt / R; if(h > -2) alt += R * Math.max(0, 1.02 / Math.tan(R * (h + 10.3 / (h + 5.11))) / 60) * Math.min(1, (h + 2) / 1.2);
   return { alt: alt / R, az: az, dir: [Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt)] };
 }
+function days(iso, t){ var p = iso.split('-'); return Date.UTC(+p[0], p[1] - 1, +p[2], 0, t - 330) / 864e5 - 10957.5; }   // since noon on 1 January 2000, in Greenwich
+// The star sphere: where its three axes point over Ropar (towards 0 h, 6 h and the pole), as the columns of a turn.
+function sphere(d){
+  var s = R * (280.46062 + 360.98564737 * d + LON), f = R * LAT, S = Math.sin(s), C = Math.cos(s), sf = Math.sin(f), cf = Math.cos(f);
+  return [-S, C * cf, C * sf, C, S * cf, S * sf, 0, sf, -cf];
+}
+// The star list as this year's directions: the Earth's axis has swung about a third of a degree since the list's year.
+function stars(){
+  var T = (Date.now() / 864e5 - 10957.5) / 365.25, pts = [], lines = [], names = [];
+  STARS.forEach(function(c){
+    var v = c[1].map(function(s){ var a = R * s[0] * 15, d = R * s[1], q = a + R * T * (46.1 + 20.04 * Math.sin(a) * Math.tan(d)) / 3600; d += R * T * 20.04 * Math.cos(a) / 3600; return [Math.cos(d) * Math.cos(q), Math.cos(d) * Math.sin(q), Math.sin(d), s[2], s[3] || 0]; }), m = [0, 0, 0];
+    v.forEach(function(s){ if(s[3] < 9) pts.push.apply(pts, s); for(var i = 0; i < 3; i++) m[i] += s[i] / v.length; });
+    c[2].forEach(function(r){ for(var i = 1; i < r.length; i++) lines.push.apply(lines, v[r[i - 1]].concat(v[r[i]])); });
+    if(c[0]) names.push({ name: c[0], dir: m });
+  });
+  return { pts: pts, lines: lines, names: names };
+}
 function bodies(iso, t){   // t: minutes after midnight in India
-  var p = iso.split('-'), d = Date.UTC(+p[0], p[1] - 1, +p[2], 0, t - 330) / 864e5 - 10957.5, e = R * 23.4397;
+  var d = days(iso, t), e = R * 23.4397;
   var S = function(x){ return Math.sin(R * x); }, C = function(x){ return Math.cos(R * x); };
   var M = 357.52911 + .98560028 * d, L = R * (280.46646 + .98564736 * d + 1.9146 * S(M) + .02 * S(2 * M) - .0057);
   var sun = place(Math.atan2(Math.sin(L) * Math.cos(e), Math.cos(L)), Math.asin(Math.sin(e) * Math.sin(L)), d);
@@ -6189,7 +6244,7 @@ function light(iso, t, w){
   // Shadows fall from the sun, then from the moon; with neither up, a soft light from above.
   var s = a > -3 ? o.sun.dir : o.moon.alt > 6 ? o.moon.dir : [-.45, .75, .5], h = Math.hypot(s[0], s[2]) || 1, up = Math.max(.12, s[1]), n = Math.hypot(h, up);
   return { dir: [s[0] / n, up / n, s[2] / n], sun: c[0], amb: c[1], top: c[2], low: c[3], halo: c[4], sunAt: o.sun.dir, moonAt: o.moon.dir, alt: a, sky: [css(c[2]), css(c[3])],
-    night: Math.max(0, Math.min(1, (3 - a) / 7)), up: a > -.83, az: o.sun.az, moonAlt: o.moon.alt, moonAz: o.moon.az, moonLit: o.moon.lit };
+    night: Math.max(0, Math.min(1, (3 - a) / 7)), up: a > -.83, az: o.sun.az, moonAlt: o.moon.alt, moonAz: o.moon.az, moonLit: o.moon.lit, eq: sphere(days(iso, t)) };
 }
 
 /* ---- weather ---- */
@@ -6217,7 +6272,7 @@ function load(done){
     if(!j.hourly || !j.hourly.time) return; data = { got: Date.now(), current: j.current, hourly: j.hourly }; try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){} done();
   }).catch(function(){});   // no weather: the page keeps its plain clear sky
 }
-return { light: light, at: at, load: load, bodies: bodies, next: function(){ tried = (tried + 1) % TRY.length; }, live: function(){ tried = 0; } };
+return { light: light, stars: stars, place: place, days: days, at: at, load: load, bodies: bodies, next: function(){ tried = (tried + 1) % TRY.length; }, live: function(){ tried = 0; } };
 })();
 /* The block world on /home-draft-1: the campus as cubes, drawn with plain WebGL2. The data is public/home/campus.json,
    made by build/blockworld.py from the team's campus map. At rest it draws the weather at about 25 frames a second,
@@ -6225,7 +6280,7 @@ return { light: light, at: at, load: load, bodies: bodies, next: function(){ tri
 var WORLD = (function(){
 'use strict';
 var gl, cv, cam = { x: 399, z: 140, d: 330, yaw: .42, pitch: .74 }, off = { x: 0, y: 0 }, W = 1, H = 1, dpr = 1, D = null, ready = false;
-var prog, U = {}, vao, count = 0, cube, texH, texS, H0, HT, M0, kinds = [], EX = {}, light = null, glow = -1, dirty = false, raf = 0, last = 0;
+var prog, U = {}, vao, count = 0, cube, texH, texS, H0, HT, M0, H2, M2, kinds = [], EX = {}, light = null, glow = -1, dirty = false, raf = 0, last = 0;
 var room = null, inner = {}, outside = null, fly = null, run = null, resting = false, me = { x: 0, z: 0, a: 0, step: 0, on: false }, coins = [], onframe = function(){}, calm = false;
 var tick = 0, wx = { cloud: 0, rain: 0, fog: 0, wind: [0, 0], gust: 0, storm: false }, blow = [0, 0], blown = [0, 0], drift = [0, 0], flash = 0, nextFlash = 0, pace = 40, slow = 0, timer = 0, skyP, rainP, landP, signP, board = {}, bare, rings = [], around = null, lens, fast = true;
 var SKYF = 'uniform vec3 uS1,uS2,uHalo,uSd;uniform float uCl;' +
@@ -6235,9 +6290,9 @@ var SKYF = 'uniform vec3 uS1,uS2,uHalo,uSd;uniform float uCl;' +
 'float cl(vec2 p){return ns(p*.16)*.6+ns(p*.4+7.)*.28+ns(p+3.)*.12;}';
 var QV = '#version 300 es\nout vec2 v;void main(){v=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(v,0,1);}';
 // The sky: gradient and glow, pixel stars, sun and moon (its lit side faces the sun), and flat block clouds blown by the wind.
-var QS = '#version 300 es\nprecision highp float;in vec2 v;out vec4 o;' + SKYF + 'uniform vec3 uF,uR,uU,uMd,uSunC,uAmb;uniform vec2 uFx,uOff,uDrift;uniform float uDrop,uNight,uTime,uFog,uRain,uBow;' +
+var QS = '#version 300 es\nprecision highp float;in vec2 v;out vec4 o;' + SKYF + 'uniform vec3 uF,uR,uU,uMd,uSunC,uAmb;uniform vec2 uFx,uOff,uDrift;uniform float uDrop,uNight,uTime,uFog,uRain,uBow;uniform mat3 uEq;' +
 'void main(){vec2 q=(v-uOff)/uFx;vec3 r=uF+uR*q.x+uU*q.y;float h=length(r.xz),s=r.y/h+uDrop;vec3 d=normalize(vec3(r.xz/h,max(s,0.)).xzy);vec3 c=base(d);float clear=(1.-uFog)*(1.-uCl*.55);' +
-'if(s>0.){vec2 g=floor(vec2(atan(d.x,d.z),asin(d.y))*260.);float st=hs(g+11.);if(st>.986)c+=vec3(.9,.92,1.)*uNight*clear*(.6+.4*sin(uTime*(1.+st*2.)+st*900.))*smoothstep(.0,.07,d.y);' +
+'if(s>0.){vec3 eq=d*uEq,a=abs(eq);vec2 g=a.x>a.y&&a.x>a.z?eq.yz/eq.x+vec2(3.*sign(eq.x),0.):a.y>a.z?eq.xz/eq.y+vec2(9.*sign(eq.y),0.):eq.xy/eq.z+vec2(15.*sign(eq.z),0.);float st=hs(floor(g*330.)+11.);if(st>.9925)c+=vec3(.8,.85,1.)*uNight*clear*(.07+.2*fract(st*4700.))*smoothstep(.0,.12,d.y);' +
 'vec3 e1=normalize(cross(vec3(0,1,0),uMd)),e2=cross(uMd,e1);vec2 mp=(floor(vec2(dot(d,e1),dot(d,e2))/.0065)+.5)*.0065/.046;if(dot(d,uMd)>.9&&dot(mp,mp)<1.&&uMd.y>-.03){vec3 N=e1*mp.x+e2*mp.y-uMd*sqrt(1.-dot(mp,mp));float li=smoothstep(-.05,.12,dot(N,uSd));c=mix(c,vec3(1.,.97,.86)*(.86+.14*hs(floor(mp*3.))),li*(.25+.75*uNight)*clear);}' +
 'e1=normalize(cross(vec3(0,1,0),uSd));e2=cross(uSd,e1);mp=(floor(vec2(dot(d,e1),dot(d,e2))/.0065)+.5)*.0065/.04;float k=dot(mp,mp);if(dot(d,uSd)>.8&&uSd.y>-.06){c+=vec3(1.,.7,.35)*.2*exp(-k*.12)*clear;if(k<1.)c=mix(c,mix(vec3(1.,.9,.6),vec3(1.,.98,.86),smoothstep(0.,.25,uSd.y)),clear*(1.-uRain*.6));}' +
 'float bw=(acos(clamp(dot(d,-uSd),-1.,1.))-.7)/.055;if(uBow>0.&&bw>0.&&bw<1.)c=mix(c,clamp(abs(mod((1.-bw)*4.8+vec3(0,4,2),6.)-3.)-1.,0.,1.),uBow*.45);' +
@@ -6267,19 +6322,25 @@ var VS = '#version 300 es\nprecision highp float;layout(location=0) in vec3 p;la
 'const vec3 N[6]=vec3[6](vec3(0,1,0),vec3(1,0,0),vec3(-1,0,0),vec3(0,0,1),vec3(0,0,-1),vec3(0,-1,0));' +
 'void main(){vec4 q=uM*vec4(p*.03125,1);w=q.xyz;n=normalize(mat3(uM)*N[k.x]);m=uMat<0?int(k.y):uMat;if(m>=8&&m<15){float a=length(uWind),L=min(.4,.008*a+.001*a*a);vec2 dr=uWind/max(a,.01),g=q.xz-uBlow;float ph=q.x*.1+q.z*.07;q.xz+=(dr*(.5+.32*sin(dot(g,dr)*.09)+.22*sin(uTime*1.7+ph))+vec2(dr.y,-dr.x)*.3*sin(uTime*2.3+ph*1.3))*L*q.y;}gl_Position=uVP*q;gl_Position.xy+=uOff*gl_Position.w;}';
 var FS = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;in vec3 w;flat in vec3 n;flat in int m;out vec4 o;' +
-'uniform sampler2D uH,uS;uniform vec3 uSun,uSunC,uAmb;uniform sampler2D uL;uniform vec2 uTent;uniform int uGlow,uMat;uniform float uNight,uTime;uniform vec3 uEye;uniform vec2 uDrift;uniform float uRoom;' + SKYF + HAZE +
+'uniform sampler2D uH,uS;uniform vec3 uSun,uSunC,uAmb;uniform sampler2D uL;uniform vec2 uTent;uniform int uGlow,uMat;uniform float uNight,uTime;uniform vec3 uEye;uniform vec2 uDrift;uniform float uRoom;uniform sampler2D uLm;uniform vec2 uHall;' + SKYF + HAZE +
 'float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}' +
 'float ht(ivec2 c){ivec2 s=textureSize(uH,0);if(c.x<0||c.y<0||c.x>=s.x||c.y>=s.y)return 0.;return texelFetch(uH,c,0).r*255.;}' +
-'const vec3 SL=vec3(.29,.3,.32);void main(){vec3 q=w-n*.02;ivec2 c=ivec2(floor(q.xz));bool dyn=uMat>=0;vec3 px=floor(q*8.);float far=clamp(1.3-length(fwidth(w*8.))*.62,0.,1.);' +
-'float r=(h1(px)-.5)*far,rb=h1(floor(q)+7.);vec3 col;float em=0.;float ao=1.;' +
-'if(m>=16){int k=m-16;vec4 K=texelFetch(uL,ivec2(k,0),0);vec3 A=texelFetch(uL,ivec2(k,2),0).rgb,B2=texelFetch(uL,ivec2(k,3),0).rgb,RF=texelFetch(uL,ivec2(k,1),0).rgb;int st=int(K.a*255.+.5);col=K.rgb;float top=uRoom>.5?0.:ht(c);bool air=top<.5;' +
+// SAB's front: square blocks that each lean out by their own amount, four rows to a floor. Beside the corner entrance they are red, grey, beige
+// and white, and every one carries its letter of the genetic code: A on red, C on grey, U on beige, G on white.
+'vec3 tl(float u,float y,float sd,vec3 W,vec3 E,vec3 R,float cl,float far){float g=floor(y/1.65),v=(y-g*1.65)/.4;if(v>=4.)return W*(.9-.12*far);float i=floor(u/.36),r=floor(v),a=h1(vec3(i,g*4.+r,sd)),b=h1(vec3(i,g,sd+5.)),t=h1(vec3(i,g*4.+r,sd+8.)),c=mod(i,15.);vec2 f=vec2(fract(u/.36),fract(v));' +
+' vec3 col=W;int L=3;if(cl>.5){float k=b<.6?h1(vec3(i,g,sd+6.)):a;bool red=c==9.||(c==10.&&a<.45)||(g==1.&&(c==2.||c==5.||c==12.||(c==8.&&a<.5)))||a>.94;if(red){col=R;L=0;}else if(k<.3){col=vec3(.66,.68,.69);L=1;}else if(k<.52){col=E;L=2;}else if(k<.68)col=vec3(.82,.83,.84);}' +
+' float d=.06+.2*t;vec3 base=col;col*=.9+.14*t+.05*f.y;if(f.y<d)col=W*.55;else if(f.x<.05+.1*a)col*=.74;if(cl>.5&&far>.35){ivec2 p=ivec2(floor((f-vec2(.38,d+.18))/.1));if(p.x>=0&&p.x<3&&p.y>=0&&p.y<5){int B=L==0?11245:L==1?29263:L==2?23407:29551;if((B>>(p.y*3+p.x)&1)==1)col=mix(col,L==0?vec3(1):base*(L==3?.72:1.32),far);}}' +
+' return mix(base*.93,col,.2+.8*far);}' +
+'const vec3 SL=vec3(.29,.3,.32);void main(){vec3 q=w-n*.02;ivec2 c=ivec2(floor(q.xz*2.));bool dyn=uMat>=0;vec3 px=floor(q*8.);float grain=clamp(1.3-length(fwidth(w*16.))*.62,0.,1.);float far=clamp(1.3-length(fwidth(w*8.))*.62,0.,1.);' +
+'float r=mix((h1(px)-.5)*far*.8,h1(floor(q*16.)+31.)-.5,grain*.65),rb=h1(floor(q)+7.);vec3 col;float em=0.,gs=0.,pj=0.;vec3 nn=n;float ao=1.;' +
+'if(m>=16){int k=m-16;vec4 K=texelFetch(uL,ivec2(k,0),0);vec3 A=texelFetch(uL,ivec2(k,2),0).rgb,B2=texelFetch(uL,ivec2(k,3),0).rgb,RF=texelFetch(uL,ivec2(k,1),0).rgb;int st=int(K.a*255.+.5);col=K.rgb;float ys=texelFetch(uL,ivec2(k,1),0).a*4.,top=uRoom>.5?0.:ht(c)*ys;bool air=top<.5;if(uRoom>.5)ys=1.;' +
 ' if(dyn){}else if(st==23){col=K.rgb;em=max(uRoom,uNight);}else if(n.y>.5){col=RF;if(st>=25&&st<=28){vec2 g=w.xz;float sm=clamp(1.4-length(fwidth(g))*3.2,0.,1.),t=0.,av=.4;' +
 '   if(st==25){t=step(.5,fract(g.y*1.9+abs(fract(g.x*1.25)-.5)*1.4));av=.5;}else if(st==26){float b=max(step(fract(g.x*.25),.12),step(fract(g.y*.25),.12));t=b;av=.23;col*=1.-.1*sm*max(step(fract(g.x),.06),step(fract(g.y),.06));}' +
 '   else if(st==27){vec2 e=abs(fract(g*.8)-.5);t=step(e.x+e.y,.14);av=.05;col*=1.-.09*sm*max(step(fract(g.x*1.6),.08),step(fract(g.y*1.6),.08));}else{t=step(.5,fract(g.y*1.));av=.5;}' +
 '   col=mix(col,A,mix(av,t,sm)*(st==25?.85:1.));}if(st==8){vec2 d=w.xz-uTent;float rr=length(d),an=atan(d.y,d.x)*2.546+.5;float rib=abs(fract(an)-.5)*rr*.785/2.;float ring=abs(fract(rr/3.6)-.5);col=mix(col,A,step(rib,.16)*step(1.6,rr)*.85);col=mix(col,A,step(ring,.045)*step(3.,rr)*.7);if(rr<1.7)col=B2;}' +
 '  else if(st==4&&!air){vec2 g=fract(q.xz*vec2(.5,1.));if(g.x<.08||g.y<.14)col=vec3(.62,.67,.72);}else if(st==12){col*=.84+.2*step(.5,fract(q.x*2.));}else if(st==11){col*=.92+.1*step(.5,fract(q.z*.5));}else if(st!=1&&rb>.965)col=mix(col,vec3(.8,.84,.88),.7);' +
-'  if(!air&&st!=1){vec2 f=fract(q.xz);if((f.x<.25&&ht(c-ivec2(1,0))<top)||(f.x>.75&&ht(c+ivec2(1,0))<top)||(f.y<.25&&ht(c-ivec2(0,1))<top)||(f.y>.75&&ht(c+ivec2(0,1))<top))col=mix(K.rgb,vec3(1),.35);}col*=1.+r*.09;}' +
-' else if(n.y>-.5){float u=abs(n.x)>.5?q.z:q.x,y=q.y,iu=floor(u),fu=u-iu,s=floor(y/2.),fs=y/2.-s,sd=n.x*3.+n.z*5.;vec3 gl=vec3(.24,.34,.44);bool win=false;float pane=iu;' +
+'  if(!air&&st!=1){vec2 f=fract(q.xz*2.);float tp=top/ys-.1;if((f.x<.25&&ht(c-ivec2(1,0))<tp)||(f.x>.75&&ht(c+ivec2(1,0))<tp)||(f.y<.25&&ht(c-ivec2(0,1))<tp)||(f.y>.75&&ht(c+ivec2(0,1))<tp))col=mix(K.rgb,vec3(1),.35);}col*=1.+r*.09;}' +
+' else if(n.y>-.5){float u=abs(n.x)>.5?q.z:q.x,y=q.y*ys,iu=floor(u),fu=u-iu,s=floor(y/2.),fs=y/2.-s,sd=n.x*3.+n.z*5.;vec3 gl=vec3(.24,.34,.44);bool win=false;float pane=iu;' +
 '  if(st==0){win=fu>.28&&fu<.74&&fs>.38&&fs<.8;gl=A;}' +
 '  else if(st==2){float b=floor(iu/3.),k3=iu-b*3.;if(k3<2.){pane=b;if(fs<.4)col=h1(vec3(b,s,sd))<.55?A:B2;else if(fs<.9){win=true;gl=vec3(.3,.36,.42);if(u-b*3.>.95&&u-b*3.<1.08)win=false;}if(fs<.06)col*=.8;}else win=fu>.3&&fu<.7&&fs>.45&&fs<.78;}' +
 '  else if(st==3){float su=floor(u*3.),t=h1(vec3(su,s,sd));col=t<.42?K.rgb:t<.72?vec3(.7,.73,.76):t<.86?vec3(.46,.5,.56):B2;float wu=fract(u*.5);if(h1(vec3(floor(iu/2.),s,sd+9.))<.36&&fs>.18&&fs<.88&&wu>.1&&wu<.9){if(fs>.28&&fs<.78&&wu>.2&&wu<.8){win=true;gl=vec3(.24,.31,.39);pane=floor(iu/2.);}else col=A;}else if(fs<.07)col=vec3(.55,.58,.62);if(y<.45){col=SL;win=false;}}' +
@@ -6288,45 +6349,72 @@ var FS = '#version 300 es\nprecision highp float;precision highp int;precision h
 '  else if(st==6){float b=mod(u,4.);if(y<.35||b<.45){}else if(y>top-1.5&&y<top-.12&&fract(u*2.)<.56)col=vec3(.97,.96,.93);else if(y>top-.55)col=A;else if(fs<.1)col=K.rgb*.93;else{float f=(b-.45)/1.183;if(fract(f)<.09||fract(f)>.96||fs<.17||abs(fs-.52)<.03||fs>.95)col=vec3(.94,.75,.17);else{win=true;gl=B2*.72;pane=floor(u);}}}' +
 '  else if(st==7){if(y<2.)col=A;else if(mod(iu,5.)<1.)col=mix(A,K.rgb,.15);else if(mod(iu,5.)==3.&&fs<.3)col=B2;win=y>.3&&fu>.25&&fu<.75&&fs>.36&&fs<.8;gl=vec3(.33,.4,.47);}' +
 '  else if(st==12)col*=.84+.2*step(.5,fract(u*2.));' +
-'  else if(st==21){vec2 g=vec2(u+y,u-y)*.62,i=floor(g),f=fract(g);float t=h1(vec3(i,sd));col=t<.42?K.rgb:t<.66?A:t<.8?vec3(.62,.62,.61):mix(K.rgb,B2,step(.42,fract((u+t)*3.4)));if(t<.8&&h1(vec3(i,sd+4.))<.35)col=mix(col,B2,step(.8,fract((u+t)*2.3)));float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y));col*=1.-.25*step(e,.045)*far;}' +
+'  else if(st==21){col=y<.42?SL:y>7.05?K.rgb*(fract(y*3.)<.1?.8:1.):tl(u,y-.45,sd,K.rgb,A,B2,1.,far);}' +
+'  else if(st==29){col=K.rgb*(.98+.04*step(.5,fract(u*.5)));if(y<.42)col=SL;else if(mod(iu,6.)<4.&&fu>.3&&fu<.62&&fs>.5&&fs<.72){win=true;gl=A;}}' +
 '  else if(st==22){col*=(fract(u*4.)<.1?.84:1.)*(.95+.08*h1(vec3(floor(u*4.),1.,sd)));float g=fract(u/1.25)*1.25,v=y-.3;if(g>.14&&g<1.11&&v>0.&&v<.82){if(g<.25||g>1.||v<.11||v>.71)col=A;else{win=true;gl=B2;pane=floor(u/1.25);}}}' +
 '  else if(st==24){float b=floor(u/2.),f2=u-b*2.;vec3 fr=s<1.?vec3(.16,.17,.19):s<2.?vec3(.24,.45,.7):vec3(.83,.66,.36);if(f2>.35&&f2<1.65&&fs>.3&&fs<.86){if(fs>.8)col=vec3(.62,.62,.61);else if(f2<.47||f2>1.53||fs<.36||abs(f2-1.)<.05)col=fr;else{win=true;gl=vec3(.25,.31,.38);pane=b;if(s<1.&&fract(u*5.)<.3){win=false;col=fr;}}}else if(fs<.05)col*=.88;}' +
 '  else if(st>=13&&st<=15){float jo=max(step(fract(y*1.5),.09),step(fract(u*.5+.5*mod(floor(y*1.5),2.)),.04));col*=(1.-.2*jo*far)*(.96+.07*h1(vec3(floor(u*.5),floor(y*1.5),sd)));if(y<.7)col=SL*(.92+.14*h1(vec3(floor(u*2.),floor(y*3.),sd)));' +
 '   bool lo=y>.78&&y<1.7&&mod(u,4.)>.6,hi=st==15&&y>2.9&&y<3.8&&mod(u,4.)>.6&&h1(vec3(floor(u*.25),5.,sd))>.2;if(st>13&&(lo||hi)){float g=mod(u,4.)-.6,v=lo?y-.78:y-2.9;if(fract(g/1.134)<.07||v<.08||v>.84)col=A;else{win=true;gl=B2;pane=floor(u);}}}' +
 '  else if(st==16){float a=floor(u/1.5),fa=u/1.5-a;if(mod(a,8.)<1.)col=fs<.16?K.rgb:B2;else{col=fs<.13?K.rgb:mod(a+s,2.)<1.?A:K.rgb*.97;win=fa>.34&&fa<.72&&fs>.4&&fs<.8;gl=vec3(.27,.32,.38);pane=a;}}' +
 '  else if(st==17){float g=floor(u/5.),q5=u-g*5.;if(mod(g,4.)>2.5&&q5<3.){if(fs>.22&&fs<.86){col=fract(q5*1.34)<.16||abs(fs-.54)<.05?vec3(.93,.9,.85):vec3(.47,.19,.15);}}else if(q5<3.4){if(fs>.42&&fs<.86){col=vec3(.5,.47,.43);win=fract(q5*.9)>.35&&fract(q5*.9)<.8&&fs<.8;gl=vec3(.27,.31,.36);pane=floor(u);}else if(fs<.42&&fs>.38)col*=.86;}else if(q5<4.3){if(fs<.42&&fs>.06)col=h1(vec3(g,s,sd))<.6?A:B2;else if(fs<.86)col=vec3(.43,.4,.37);}if(fs<.05)col*=.88;}' +
-'  else if(st==18){vec3 br=K.rgb;float ry=y*2.4,rw=floor(ry),bu=u/1.4+.5*mod(rw,2.),v=fract(ry);br*=(v<.16?1.-.3*far:v>.86?1.+.05*far:1.)*(fract(bu)<.07?1.-.24*far:1.)*(.96+.06*h1(vec3(floor(bu),rw,sd)));' +
-'   if(y<.4)col=SL;else if(mod(u,23.)<1.5&&y>2.6&&y<7.2){win=fract(y*1.3)>.09&&abs(mod(u,23.)-.75)>.05;gl=vec3(.25,.43,.62);pane=0.;}' +
-'   else if(y<2.){win=mod(iu,4.)<2.&&fu>.24&&fu<.8&&y>.8&&y<1.6;gl=A*.8;if(mod(iu,4.)>2.5&&y<1.7)col*=.9;if(y>1.85)col*=.82;}' +
-'   else if(y<4.){col=br;win=h1(vec3(iu,floor(y),sd))<.3&&fu>.2&&fu<.8&&fract(y)>.3&&fract(y)<.76;gl=A;}' +
-'   else if(y<7.){float f=(y-4.)/1.5;f-=floor(f);win=f>.3&&f<.86&&mod(u,7.)>.7;gl=A;pane=floor(u);if(win&&(fract(u*.75)<.07||abs(f-.62)<.025)){win=false;col=vec3(.75,.79,.81);}if(f<.05)col*=.72;}' +
-'   else{col=y<7.12?K.rgb:vec3(.33,.19,.18);if(y>7.12&&y<7.5&&(y>7.42||fract(u*3.)<.3))col=vec3(.86,.85,.82);if(fract(u/6.)<.07)col=K.rgb*.8;}}' +
+'  else if(st==18){float t=y-.45,g=floor(t/1.65),b=mod(u,26.);bool op=b>6.&&y>4.;col=y<.42?SL:y>7.05||op?K.rgb*(!op&&fract(y*3.)<.1?.8:1.):tl(u,t,sd,K.rgb,A,B2,0.,far);' +
+'   if(op&&y<7.05){float f=(y-4.)/1.5;f-=floor(f);win=f>.34&&f<.86&&mod(u,5.)>.6;gl=A;pane=floor(u);if(win&&abs(f-.4)<.03){win=false;col=vec3(.75,.79,.81);}if(f<.05)col*=.72;}' +
+'   else if(y>.45&&y<7.05){float i=floor(u/.72),v=t-g*1.65;win=h1(vec3(i,g,sd+2.))<.16&&fract(u/.72)<.5&&v>.42&&v<1.6;gl=A;pane=i;}' +
+'   if(y>7.72)col=fract(u*3.)<.3||y>7.92?vec3(.86,.85,.82):vec3(.33,.19,.18);}' +
 '  else if(st==19){float b=mod(u,4.);if(y<.3)col*=.9;else if(b>.7&&b<3.6&&y>.7&&y<1.75){if(fract((b-.7)*1.03)<.1||y<.8||y>1.65)col=A;else{win=true;gl=B2;pane=iu;}}}' +
 '  else if(st==20){if(fract(u*1.4)<.16||fract(y*1.1)<.14)col=A;}' +
+'  else if(st==30){vec2 e=w.xz-uHall;nn=normalize(vec3(e.x,0.,e.y));float a=atan(e.x,e.y)*6.2,rw=floor(y*1.7);col*=(1.-.2*far*max(step(fract(y*1.7),.07),step(fract(a*.7+.5*mod(rw,2.)),.03)))*(.97+.05*h1(vec3(floor(a*.7+.5*mod(rw,2.)),rw,3.)));}' +
 '  else if(st==9){win=fu>.3&&fu<.72&&y>.7&&y<top-.9;gl=A;}' +
 '  else if(st==10){float cr=floor(q.y*2.4);if(fract(q.y*2.4)<.16||fract(u*1.2+cr*.5)<.07)col=A;else col*=.93+.14*h1(vec3(floor(u*1.2+cr*.5),cr,sd));}' +
-'  if(st==8)col=mix(col,A,.15);if(!air&&st!=1&&st!=12&&q.y>top-.14&&q.y<top){col=mix(K.rgb,vec3(1),.5);win=false;}col*=1.+r*.1;' +
-'  if(win){float on=step(h1(vec3(pane,s,sd+3.)),k==uGlow?1.:.6)*uNight;col=mix(gl*(1.+.35*step(.62,fract(fs+fu*.4))),vec3(1.,.84,.45),on);col=mix(col,gl*.35,uNight*(1.-on)*.7);em=on;}}' +
+'  if(st==8)col=mix(col,A,.15);if(!air&&st!=1&&st!=12&&y>top-.14*ys&&y<top){col=mix(K.rgb,vec3(1),.5);win=false;}col*=1.+r*.1;' +
+'  if(win){pj=h1(vec3(pane,s,sd));float on=step(h1(vec3(pane,s,sd+3.)),k==uGlow?1.:.6)*uNight;gs=1.-on;col=mix(gl*(uRoom>.5?1.+.35*step(.62,fract(fs+fu*.4)):.85),(pj>.7?vec3(.93,.94,.9):vec3(1.,.8,.45))*(.78+.3*fs+.12*fract(pj*9.)),on);col=mix(col,gl*.35,uNight*(1.-on)*.7);em=on;}}' +
 ' else col*=.7;if(!dyn&&em<.5&&k==uGlow)col=mix(col,vec3(1.,.93,.5),.16);}' +
 'else if(m==0||m==1){vec3 a=m==0?vec3(.45,.68,.27):vec3(.46,.76,.29);col=a*(1.+r*.24+(rb-.5)*.07);if(n.y>.5&&far>.3){float fl=h1(px+91.);if(fl>.9965)col=mix(col,fl>.9985?vec3(1.,.42,.62):vec3(1.,.93,.45),far);}' +
 ' if(n.y<.5&&q.y<-.28-.25*step(.5,h1(vec3(px.x+px.z,1.,2.))))col=vec3(.62,.41,.25)*(1.+r*.3);if(q.y<-2.2)col=vec3(.5,.49,.56)*(1.+r*.25);}' +
 'else if(m==2)col=vec3(.9,.77,.52)*(1.+r*.14);else if(m==3)col=vec3(.79,.75,.68)*(1.+r*.1);else if(m==4)col=vec3(.9,.82,.7)*(1.+r*.12);' +
 'else if(m==5){float ch=mod(float(c.x+c.y),2.);col=mix(vec3(.88,.78,.67),vec3(.94,.86,.76),ch)*(1.+r*.08);}else if(m==6)col=vec3(.78,.5,.38)*(1.+r*.08);' +
 'else if(m==7)col=mix(vec3(.7,.6,.38),vec3(.55,.66,.33),step(.55,h1(vec3(floor(w.xz/5.),4.))*.6+rb*.4))*(1.+r*.24);' +
-'else if(m<14){col=m==8?vec3(.17,.5,.22):m==9?vec3(.24,.57,.25):m==10?vec3(.13,.43,.25):m==11?vec3(.36,.6,.24):m==12?vec3(.33,.6,.24):vec3(.5,.66,.27);vec3 lc=floor(q*3.);float cl1=h1(lc+3.),cl2=h1(floor(q*1.35)+11.);col*=(.8+.4*cl2)*(1.+r*.5);col=mix(col,col*vec3(1.35,1.22,.8),step(.74,cl1)*.55);col*=1.-.42*step(cl1,.2)*(.35+.65*far);col*=mix(.7,1.12,clamp((w.y-.8)/3.6,0.,1.));' +
+'else if(m<14){col=m==8?vec3(.17,.5,.22):m==9?vec3(.24,.57,.25):m==10?vec3(.13,.43,.25):m==11?vec3(.36,.6,.24):m==12?vec3(.33,.6,.24):vec3(.5,.66,.27);vec3 lc=floor(q*6.);float cl1=h1(lc+3.),cl2=h1(floor(q*1.35)+11.);col*=(.8+.4*cl2)*(1.+r*.5);col=mix(col,col*vec3(1.35,1.22,.8),step(.74,cl1)*.55);col*=1.-.42*step(cl1,.2)*(.35+.65*far);col*=mix(.7,1.12,clamp((w.y-.8)/3.6,0.,1.));' +
 ' if(n.y>.5)col*=1.1;}' +
 'else if(m==14)col=vec3(.5,.32,.2)*(1.+r*.3);else col=vec3(.62,.41,.25)*(1.+r*.3);' +
-'float lit=1.;if(uRoom>.5){if(n.y<.5&&w.y<1.)ao=.86+.14*max(w.y,0.);}else if(!dyn){ivec2 sc=ivec2(floor(w.xz+n.xz*.5-(n.y>.5?vec2(0):vec2(0))));ivec2 ts=textureSize(uS,0);if(n.y>.5)sc=c;' +
-' if(sc.x>=0&&sc.y>=0&&sc.x<ts.x&&sc.y<ts.y)lit=texelFetch(uS,sc,0).r*31.875>max(w.y,0.)+.2?0.:1.;' +
-' if(n.y>.5&&w.y>-.1){vec2 f=fract(q.xz);float y=w.y+.5;float a=0.;' +
+'float lit=1.;if(uRoom>.5){if(n.y<.5&&w.y<1.)ao=.86+.14*max(w.y,0.);}else if(!dyn){ivec2 sc=ivec2(floor((w.xz+n.xz*.25)*2.));ivec2 ts=textureSize(uS,0);if(n.y>.5)sc=c;' +
+' if(sc.x>=1&&sc.y>=1&&sc.x<ts.x-1&&sc.y<ts.y-1){vec2 sp=(w.xz+n.xz*.25)*2.-.5,sf=fract(sp);ivec2 s0=ivec2(floor(sp));float a=0.,b=0.,y0=max(w.y,0.);for(int i=0;i<4;i++){ivec2 e=ivec2(i&1,i>>1);float g=(e.x==1?sf.x:1.-sf.x)*(e.y==1?sf.y:1.-sf.y);if(texelFetch(uH,s0+e,0).r*255.>y0+.1)continue;a+=g*step(texelFetch(uS,s0+e,0).r*31.875,y0+.2);b+=g;}lit=b>.01?a/b:step(texelFetch(uS,sc,0).r*31.875,y0+.2);}' +
+' if(n.y>.5&&w.y>-.1){vec2 f=fract(q.xz*2.);float y=w.y+.5;float a=0.;' +
 '  a=max(a,step(y,ht(c-ivec2(1,0)))*(1.-f.x));a=max(a,step(y,ht(c+ivec2(1,0)))*f.x);a=max(a,step(y,ht(c-ivec2(0,1)))*(1.-f.y));a=max(a,step(y,ht(c+ivec2(0,1)))*f.y);ao=1.-a*.34;}' +
 ' else if(n.y<.5&&w.y>0.)ao=.78+.22*clamp(w.y/2.,0.,1.);}' +
 'if(uRoom<.5&&uCl>.12&&uCl<.93)lit*=1.-.6*smoothstep(.62-uCl*.3,.72-uCl*.3,cl(floor(w.xz/2.)*.16+uDrift*.5));' +
 'float wet=0.;if(uRain>0.&&!dyn){col*=1.-.24*uRain;if(n.y>.5&&w.y<.3){wet=smoothstep(.6,.68,ns(floor(w.xz*2.)*.11))*uRain*((m>1&&m<7)?.55:.16);float near=clamp(1.5-length(fwidth(w.xz))*9.,0.,1.);if(near>0.){vec2 u=w.xz*1.6,i=floor(u);float t=fract(uTime*1.3+h1(vec3(i,1.)));vec2 e=fract(u)-.5-.25*(vec2(h1(vec3(i,2.)),h1(vec3(i,3.)))-.5);float d=length(e),on=step(h1(vec3(i,floor(uTime*1.3+h1(vec3(i,1.))))),.25+.6*uRain);' +
 'col+=on*near*((1.-smoothstep(0.,.05,abs(d-t*.42)))*(1.-t)*(.1+wet*.6)+(1.-smoothstep(.03,.07,d))*step(t,.12)*.4);}}}' +
-'float d=max(dot(n,uSun),0.);float side=n.y>.5?1.:n.y<-.5?.5:abs(n.x)>.5?.8:.9;vec3 L=uAmb*side*ao+uSunC*d*lit;' +
-'vec3 V=w-uEye;vec3 hz=base(normalize(vec3(V.x,0.,V.z)));vec3 c3=mix(mix(col*L,col,em),uS1*.5+uS2*.5,wet);o=vec4(uRoom>.5?c3:mix(c3,hz,haze(V,w,uDrift)),1);}';
+'float d=max(dot(nn,uSun),0.);float side=n.y>.5?1.:n.y<-.5?.5:mix(.9,.8,nn.x*nn.x);vec3 L=uAmb*side*ao+uSunC*d*lit;' +
+// After dark the road lamps light the ground, walls and trees near them, and lit windows spill a little onto the grass outside.
+'if(uRoom<.5&&uNight>0.){vec2 g=texture(uLm,(w.xz+n.xz*.4)*2./vec2(textureSize(uH,0))).rg;L+=uNight*(vec3(.95,.8,.6)*g.r*.3*clamp(1.25-w.y*.3,0.,1.)*side+vec3(1.,.76,.48)*g.g*.4*(n.y>.5?step(w.y,.4):.3*exp(-w.y*.6)));}' +
+'vec3 V=w-uEye;vec3 hz=base(normalize(vec3(V.x,0.,V.z)));vec3 c3=mix(mix(col*L,col,em),uS1*.5+uS2*.5,wet);' +
+// Glass mirrors the sky across from it, clouds and all; each pane sits a hair off its neighbour, and a low sun flares in it.
+'if(gs>0.&&uRoom<.5&&!dyn){vec3 D=normalize(V),e3=reflect(D,n);e3.y=abs(e3.y)*.75+.03;e3=normalize(e3+(vec3(pj,fract(pj*7.),fract(pj*13.))-.5)*.05);vec3 e=base(e3);vec2 p=floor(e3.xz/(e3.y+.075)*9.+uDrift);float t=.74-uCl*.52;e=mix(e,uS2*1.02+uSunC*.3,.8*smoothstep(t,t+.06,cl(p)));float fr=.26+.55*pow(1.-abs(dot(D,n)),2.5);c3=mix(c3,e*.92,fr*gs*(.55+.45*lit))+vec3(1.,.84,.58)*(pow(max(dot(e3,uSd),0.),240.)*1.8+pow(max(dot(e3,uSd),0.),24.)*.16)*gs*lit*(1.-uCl*.8)*(1.-uFog)*step(0.,uSd.y);}o=vec4(uRoom>.5?c3:mix(c3,hz,haze(V,w,uDrift)),1);}';
 
+// The named stars, brightest largest, and the thin lines between them. They sit on the turning sphere (uEq) and hide behind clouds and the moon.
+var TV = '#version 300 es\nprecision highp float;layout(location=0) in vec4 p;layout(location=1) in float k;uniform mat3 uEq;uniform vec3 uF,uR,uU,uMd;uniform vec2 uFx,uOff,uDrift;uniform float uPx,uNight,uFog,uTime,uLine;out vec4 c;' + SKYF +
+'void main(){vec3 d=uEq*p.xyz;float f=dot(d,uF);gl_Position=vec4(vec2(dot(d,uR),dot(d,uU))*uFx+uOff*f,0.,f);float t=.74-uCl*.52,n=cl(floor(d.xz/(max(d.y,0.)+.075)*9.+uDrift)),a=uNight*uNight*(1.-uFog)*(1.-.85*smoothstep(t,t+.06,n))*smoothstep(0.,.1,d.y)*step(dot(d,uMd),.9988);' +
+'float s=clamp(8.2-1.35*p.w,2.6,9.);gl_PointSize=s*2.4*uPx;c=uLine>0.?vec4(.55,.7,1.,a*uLine):vec4(k>.5?vec3(1.,.8,.62):k<-.5?vec3(.76,.86,1.):vec3(1.,.98,.94),a*clamp(1.15-.16*p.w,.4,1.)*(1.+.05*sin(uTime*.7+p.x*90.)));}';
+var TF = '#version 300 es\nprecision highp float;in vec4 c;out vec4 o;uniform float uLine;void main(){float a=c.a;if(uLine<=0.){vec2 q=abs(gl_PointCoord*2.-1.);a*=max(max(q.x,q.y)<.42?1.:0.,min(q.x,q.y)<.13?.45*(1.-max(q.x,q.y)):0.);}o=vec4(c.rgb,1.)*a;}';
+var starP, night = {}, starList = null;
+function points(data, size){ var v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, Math.min(4, size), gl.FLOAT, false, size * 4, 0); if(size > 4){ gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, size * 4, 16); } gl.bindVertexArray(null); return { v: v, n: data.length / size }; }
+function drawStars(){
+  if(!night.pts || light.night < .05 || wx.fog > .9) return; var u = starP.u; gl.useProgram(starP.p); shared(starP.p, u); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  gl.uniformMatrix3fv(u.uEq, false, light.eq); gl.uniform3fv(u.uF, B.f); gl.uniform3fv(u.uR, B.r); gl.uniform3fv(u.uU, B.u); gl.uniform2f(u.uFx, B.fx, B.fy); gl.uniform3fv(u.uMd, light.moonAt); gl.uniform1f(u.uPx, dpr);
+  gl.uniform1f(u.uLine, .2 + .4 * Math.max(0, Math.min(1, (.12 - cam.pitch) * 6))); gl.bindVertexArray(night.lines.v); gl.drawArrays(gl.LINES, 0, night.lines.n);
+  gl.uniform1f(u.uLine, 0); gl.bindVertexArray(night.pts.v); gl.drawArrays(gl.POINTS, 0, night.pts.n); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
+}
+// Where light falls after dark, worked out once: red is the lit roads, one even soft band rather than a pool under each lamp, green is the spill outside lit walls.
+function lampMap(){
+  var nx = D.nx, ny = D.ny, a = new Float32Array(nx * ny), b = new Float32Array(nx * ny), t = new Float32Array(nx * ny), out = new Uint8Array(nx * ny * 2), L = D.lamps || [], R = 16, i, j, k, K = [1, 2, 3, 2, 1];
+  for(k = 0; k < L.length; k += 2) for(j = Math.max(0, Math.floor(L[k + 1] - R)); j < Math.min(ny, L[k + 1] + R); j++) for(i = Math.max(0, Math.floor(L[k] - R)); i < Math.min(nx, L[k] + R); i++){ var q = 1 - (Math.pow(i + .5 - L[k], 2) + Math.pow(j + .5 - L[k + 1], 2)) / R / R; if(q > 0) a[j * nx + i] += q * q; }
+  for(i = 0; i < nx * ny; i++) b[i] = H0[i] > 1 ? 1 : 0;
+  [1, nx, 1, nx].forEach(function(s){ for(i = 2 * nx; i < nx * (ny - 2); i++){ var v = 0; for(k = -2; k <= 2; k++) v += b[i + k * s] * K[k + 2]; t[i] = v / 9; } b.set(t); });
+  for(i = 0; i < nx * ny; i++){ out[i * 2] = 255 * (1 - Math.exp(-a[i] * .45)); out[i * 2 + 1] = Math.min(255, b[i] * 400); }
+  gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, nx, ny, 0, gl.RG, gl.UNSIGNED_BYTE, out);
+  [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function(f){ gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR); }); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function(f){ gl.texParameteri(gl.TEXTURE_2D, f, gl.CLAMP_TO_EDGE); });
+}
 // Signs: real lettering on small flat boards, painted once into one picture.
 var GV = '#version 300 es\nprecision highp float;layout(location=0) in vec3 p;layout(location=1) in vec2 t;layout(location=2) in vec3 n;uniform mat4 uVP;uniform vec2 uOff;out vec3 w;out vec2 v;out vec3 N;void main(){w=p;v=t;N=n;gl_Position=uVP*vec4(p,1);gl_Position.xy+=uOff*gl_Position.w;}';
 var GF = '#version 300 es\nprecision highp float;in vec3 w;in vec2 v;in vec3 N;out vec4 o;' + SKYF + HAZE + 'uniform sampler2D uT;uniform vec3 uSun,uSunC,uAmb,uEye;uniform float uNight;uniform vec2 uDrift;void main(){vec4 c=texture(uT,v);if(c.a<.5)discard;vec3 L=uAmb*.95+uSunC*max(dot(N,uSun),0.);vec3 V=w-uEye;o=vec4(mix(c.rgb/c.a*mix(L,vec3(.9),uNight*.5),base(normalize(vec3(V.x,0.,V.z))),haze(V,w,uDrift)),1);}';
@@ -6337,6 +6425,10 @@ function signs(){
   S.forEach(function(s, i){
     var x = at[i][0], t = at[i][1], h = at[i][2], n = s[6].length, big = h / (n + .35); if(s[7]){ g.fillStyle = s[7]; g.fillRect(x, t, 512, h); }
     s[6].forEach(function(l, k){
+      if(l[0] === '@'){   // annam.ai: a round leaf curling into an a, then the name in lower case
+        var r0 = h * .3, cx = x + r0 + 14, cy = t + h / 2; g.lineCap = 'round'; g.strokeStyle = '#4aa657'; g.lineWidth = h * .13; g.beginPath(); g.arc(cx, cy, r0, .5, 5.6); g.stroke(); g.strokeStyle = s[8]; g.beginPath(); g.arc(cx, cy, r0 * .42, -.4, 4.4); g.stroke(); g.beginPath(); g.moveTo(cx + r0, cy - r0 * .5); g.lineTo(cx + r0, cy + r0 * .8); g.stroke();
+        g.fillStyle = s[8]; g.font = '700 ' + h * .66 + 'px Arial,sans-serif'; g.fillText(l.slice(1), x + 256 + r0 + 12, cy + h * .02, 480 - r0 * 2 - 40); return;
+      }
       var f = function(z){ g.font = '700 ' + z + 'px "Noto Sans Devanagari","Kohinoor Devanagari","Noto Sans Gurmukhi",Arial,sans-serif'; }, z = big * (s[9] ? 1.05 : .8); f(z); z = Math.min(z, z * 470 / g.measureText(l).width); f(z);
       var my = t + h * (k + .5 + .175) / (n + .35); if(s[9]){ g.strokeStyle = s[9]; g.lineWidth = z * .16; g.strokeText(l, x + 256, my); } if(s[8] === 'silver'){ g.fillStyle = '#0008'; g.fillText(l, x + 256 + z * .05, my + z * .06); var m = g.createLinearGradient(0, my - z * .45, 0, my + z * .4); m.addColorStop(0, '#ffffff'); m.addColorStop(.5, '#cfd6dd'); m.addColorStop(.55, '#a9b3bd'); m.addColorStop(1, '#e8edf1'); g.fillStyle = m; } else g.fillStyle = s[8]; g.fillText(l, x + 256, my);
     });
@@ -6382,7 +6474,7 @@ function treeSizes(T){
 
 /* ---- the mesh: equal neighbours merge into one big face ---- */
 function mesh(){
-  var nx = D.nx, ny = D.ny, cap = 1 << 17, vb = new ArrayBuffer(cap * 8), pi = new Int16Array(vb), by = new Uint8Array(vb), nv = 0;
+  var nx = D.nx * 2, ny = D.ny * 2, cap = 1 << 17, vb = new ArrayBuffer(cap * 8), pi = new Int16Array(vb), by = new Uint8Array(vb), nv = 0;
   function face(n, m, a){   // four corners in blocks
     if((nv + 4) > cap){ cap *= 2; var b = new ArrayBuffer(cap * 8); new Uint8Array(b).set(by); vb = b; pi = new Int16Array(vb); by = new Uint8Array(vb); }
     for(var i = 0; i < 4; i++, nv++){ pi[nv * 4] = Math.round(a[i * 3] * 32); pi[nv * 4 + 1] = Math.round(a[i * 3 + 1] * 32); pi[nv * 4 + 2] = Math.round(a[i * 3 + 2] * 32); by[nv * 8 + 6] = n; by[nv * 8 + 7] = m; }
@@ -6391,15 +6483,16 @@ function mesh(){
     face(0, m, [x0,y1,z0, x0,y1,z1, x1,y1,z1, x1,y1,z0]); face(1, m, [x1,y0,z0, x1,y1,z0, x1,y1,z1, x1,y0,z1]); face(2, m, [x0,y0,z1, x0,y1,z1, x0,y1,z0, x0,y0,z0]);
     face(3, m, [x1,y0,z1, x1,y1,z1, x0,y1,z1, x0,y0,z1]); face(4, m, [x0,y0,z0, x0,y1,z0, x1,y1,z0, x1,y0,z0]);
   }
+  var flat = function(n, m, a){ for(var q = 0; q < 12; q += 3){ a[q] /= 2; a[q + 2] /= 2; } face(n, m, a); };   // two cells to a block
   var done = new Uint8Array(nx * ny), i, j, k, a, b;
   for(j = 0; j < ny; j++) for(i = 0; i < nx; i++){
     k = j * nx + i; if(done[k]) continue;
-    var m = M0[k], h = H0[k]; a = 1; while(i + a < nx && !done[k + a] && M0[k + a] === m && H0[k + a] === h) a++;
-    for(b = 1; j + b < ny; b++){ var ok = true; for(var q = 0; q < a; q++){ var kk = k + b * nx + q; if(done[kk] || M0[kk] !== m || H0[kk] !== h){ ok = false; break; } } if(!ok) break; }
+    var m = M2[k], h = H2[k]; a = 1; while(i + a < nx && !done[k + a] && M2[k + a] === m && H2[k + a] === h) a++;
+    for(b = 1; j + b < ny; b++){ var ok = true; for(var q = 0; q < a; q++){ var kk = k + b * nx + q; if(done[kk] || M2[kk] !== m || H2[kk] !== h){ ok = false; break; } } if(!ok) break; }
     for(var r = 0; r < b; r++) done.fill(1, k + r * nx, k + r * nx + a);
-    face(0, m, [i,h,j, i,h,j + b, i + a,h,j + b, i + a,h,j]);
+    flat(0, m, [i,h,j, i,h,j + b, i + a,h,j + b, i + a,h,j]);
   }
-  var at = function(x, z){ return x < 0 || z < 0 || x >= nx || z >= ny ? -4 : H0[z * nx + x]; }, mt = function(x, z, h){ return h > 0 ? M0[z * nx + x] : 0; };
+  var at = function(x, z){ return x < 0 || z < 0 || x >= nx || z >= ny ? -4 : H2[z * nx + x]; }, mt = function(x, z, h){ return h > 0 ? M2[z * nx + x] : 0; };
   [[1, 1, 0], [2, -1, 0], [3, 0, 1], [4, 0, -1]].forEach(function(f){
     var alongZ = f[1] !== 0, A = alongZ ? nx : ny, B = alongZ ? ny : nx;
     for(var u = 0; u < A; u++) for(var v = 0; v < B; ){
@@ -6407,12 +6500,13 @@ function mesh(){
       if(h <= l){ v++; continue; }
       var m = mt(x, z, h), e = v + 1;
       while(e < B){ var x2 = alongZ ? u : e, z2 = alongZ ? e : u; if(at(x2, z2) !== h || at(x2 + f[1], z2 + f[2]) !== l || mt(x2, z2, h) !== m) break; e++; }
-      if(f[0] === 1) face(1, m, [u + 1,l,v, u + 1,h,v, u + 1,h,e, u + 1,l,e]); else if(f[0] === 2) face(2, m, [u,l,e, u,h,e, u,h,v, u,l,v]);
-      else if(f[0] === 3) face(3, m, [e,l,u + 1, e,h,u + 1, v,h,u + 1, v,l,u + 1]); else face(4, m, [v,l,u, v,h,u, e,h,u, e,l,u]);
+      if(f[0] === 1) flat(1, m, [u + 1,l,v, u + 1,h,v, u + 1,h,e, u + 1,l,e]); else if(f[0] === 2) flat(2, m, [u,l,e, u,h,e, u,h,v, u,l,v]);
+      else if(f[0] === 3) flat(3, m, [e,l,u + 1, e,h,u + 1, v,h,u + 1, v,l,u + 1]); else flat(4, m, [v,l,u, v,h,u, e,h,u, e,l,u]);
       v = e;
     }
   });
-  HT = H0.slice();
+  HT = new Uint8Array(nx * ny); for(k = 0; k < nx * ny; k++) HT[k] = H2[k] * 8;
+  var tall = function(x0, z0, x1, z1, h){ h = Math.min(255, Math.round(h * 8)); for(var j = Math.max(0, Math.round(z0 * 2)); j < Math.min(ny, Math.round(z1 * 2)); j++) for(var i = Math.max(0, Math.round(x0 * 2)); i < Math.min(nx, Math.round(x1 * 2)); i++) if(h > HT[j * nx + i]) HT[j * nx + i] = h; };
   var cut = treeSizes(D.trees);
   for(k = 0; k < D.trees.length; k += 3){
     var tx = D.trees[k] + .5, tz = D.trees[k + 1] + .5, s = D.trees[k + 2], t = (D.trees[k] * 7 + D.trees[k + 1] * 13) % 29, lm = t === 0 ? 12 : t === 1 ? 13 : 8 + t % 4;
@@ -6420,10 +6514,10 @@ function mesh(){
     box(tx - stem, 0, tz - stem, tx + stem, base + .4, tz + stem, 14);
     box(tx - z4[0], base + .25, tz - z4[1], tx + z4[0], z4[4], tz + z4[1], lm); box(tx - z4[1], base + .32, tz - z4[0], tx + z4[1], z4[5], tz + z4[0], lm);
     box(tx - z4[2], base, tz - z4[2], tx + z4[2], z4[6], tz + z4[2], lm); box(tx - z4[3], z4[6], tz - z4[3], tx + z4[3], z4[7], tz + z4[3], lm);
-    var R = s ? 1 : 0; for(j = -R; j <= R; j++) for(i = -R; i <= R; i++){ var c = (D.trees[k + 1] + j) * nx + D.trees[k] + i; HT[c] = Math.max(HT[c], Math.round(i || j ? mid : top)); }
+    tall(tx - z4[0], tz - z4[1], tx + z4[0], tz + z4[1], mid); tall(tx - z4[1], tz - z4[0], tx + z4[1], tz + z4[0], mid); tall(tx - z4[3], tz - z4[3], tx + z4[3], tz + z4[3], top);
   }
   // Things that hang in the air: bridges, the SAB canopy, the frames on the gate.
-  for(k = 0; k < D.decks.length; k += 7){ var d = D.decks.slice(k, k + 7).map(function(v, q){ return q < 6 ? v / 4 : v; }); box(d[0], d[4], d[1], d[2], d[5], d[3], 16 + d[6]); if(!/lattice|slats/.test(D.kinds[d[6]][0])) for(j = Math.floor(d[1]); j < d[3]; j++) for(i = Math.floor(d[0]); i < d[2]; i++) HT[j * nx + i] = Math.max(HT[j * nx + i], Math.floor(d[5])); }
+  for(k = 0; k < D.decks.length; k += 7){ var d = D.decks.slice(k, k + 7).map(function(v, q){ return q < 6 ? v / 4 : v; }); box(d[0], d[4], d[1], d[2], d[5], d[3], 16 + d[6]); if(d[5] > .3 && !/lattice|slats/.test(D.kinds[d[6]][0])) tall(d[0], d[1], d[2], d[3], d[5]); }
   // The person: round-numbered little boxes are drawn one by one from this unit cube.
   var cubeAt = nv / 4; box(-.5, 0, -.5, .5, 1, .5, 0);
   inner = {}; Object.keys(D.rooms || {}).forEach(function(id){ var R = D.rooms[id].r, a = nv / 4; for(var q = 0; q < R.length; q += 7) box(R[q] / 4, R[q + 4] / 4, R[q + 1] / 4, R[q + 2] / 4, R[q + 5] / 4, R[q + 3] / 4, 16 + R[q + 6]); inner[id] = [(nv / 4 - a) * 6, a * 24]; });
@@ -6437,19 +6531,20 @@ function mesh(){
 }
 function tex(unit, data){
   var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, D.nx, D.ny, 0, gl.RED, gl.UNSIGNED_BYTE, data);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, D.nx * 2, D.ny * 2, 0, gl.RED, gl.UNSIGNED_BYTE, data);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   return t;
 }
 // For each column, how high the shade reaches: walk toward the sun and see what stands in the way.
-var shadeKey = '';
+var shadeKey = '', peak = 1;
 function shade(s){
   var key = s.map(function(v){ return v.toFixed(2); }).join(); if(key === shadeKey) return; shadeKey = key;
-  var nx = D.nx, ny = D.ny, out = new Uint8Array(nx * ny), hl = Math.hypot(s[0], s[2]) || 1e-6, dx = s[0] / hl, dz = s[2] / hl, tan = s[1] / hl, n = Math.min(30, Math.ceil(17 / tan));
-  var st = []; for(var k = 1; k <= n; k++) st.push([Math.round(dx * k), Math.round(dz * k), k * tan]);
+  // Heights and results are in eighths of a block, steps in half blocks. The tallest thing sets how far a shadow can reach.
+  var nx = D.nx * 2, ny = D.ny * 2, out = new Uint8Array(nx * ny), hl = Math.hypot(s[0], s[2]) || 1e-6, dx = s[0] / hl, dz = s[2] / hl, drop = s[1] / hl * 4, n = Math.min(56, Math.ceil(peak / drop)), sx = [], sz = [], sd = [], k;
+  for(k = 1; k <= n; k++){ sx.push(Math.round(dx * k)); sz.push(Math.round(dz * k)); sd.push(k * drop); }
   for(var j = 0; j < ny; j++) for(var i = 0; i < nx; i++){
-    var mx = 0; for(k = 0; k < n; k++){ var x = i + st[k][0], z = j + st[k][1]; if(x < 0 || z < 0 || x >= nx || z >= ny) break; var v = HT[z * nx + x]; if(v && v - st[k][2] > mx) mx = v - st[k][2]; }
-    out[j * nx + i] = Math.min(255, mx * 8);
+    var h = HT[j * nx + i]; if(!h) continue;   // each tall cell throws its shade away from the sun
+    for(k = 0; k < n; k++){ var v = h - sd[k]; if(v <= 0) break; var x = i - sx[k], z = j - sz[k]; if(x < 0 || z < 0 || x >= nx || z >= ny) break; var c = z * nx + x; if(v > out[c]) out[c] = v; }
   }
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texS); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, nx, ny, gl.RED, gl.UNSIGNED_BYTE, out);
 }
@@ -6459,11 +6554,12 @@ function mul(a, b){ var o = new Float32Array(16); for(var c = 0; c < 4; c++) for
 var F = 1 / Math.tan(.26), VP, eye, B;
 function matrices(){
   var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
-  var f = [-sy * cp, -sp, -cy * cp], r = [cy, 0, -sy], u = [-sy * sp, cp, -cy * sp];
-  eye = [cam.x - f[0] * cam.d, 1.5 - f[1] * cam.d, cam.z - f[2] * cam.d]; B = { f: f, r: r, u: u };
+  var f = [-sy * cp, -sp, -cy * cp], r = [cy, 0, -sy], u = [-sy * sp, cp, -cy * sp], low = Math.max(.1, cam.pitch), back = Math.cos(low) * cam.d;
+  eye = [cam.x + sy * back, 1.5 + Math.sin(low) * cam.d, cam.z + cy * back]; B = { f: f, r: r, u: u };   // below that the camera stays where it is and tilts up at the sky
   var dot = function(a){ return a[0] * eye[0] + a[1] * eye[1] + a[2] * eye[2]; }, n = Math.max(2, cam.d * .2), z = cam.d * 4 + 2500, asp = Math.min(W / H, 1.5);
   // On a wide screen the height sets the scale; on a tall one the width does, so a phone doesn't see only a sliver.
-  var fy = F * Math.min(1, W / H / .8), fx = fy * H / W;
+  // Looking up at the sky takes in twice as much of it, so a whole constellation fits.
+  var up = Math.max(0, Math.min(1, (.02 - cam.pitch) * 3)), fy = F * Math.min(1, W / H / .8) * (1 - .5 * up * up * (3 - 2 * up)), fx = fy * H / W;
   B.fx = fx; B.fy = fy;
   var V = new Float32Array([r[0],u[0],-f[0],0, r[1],u[1],-f[1],0, r[2],u[2],-f[2],0, -dot(r),-dot(u),dot(f),1]);
   lens = function(n, z){ return mul(new Float32Array([fx,0,0,0, 0,fy,0,0, 0,0,-(z + n) / (z - n),-1, 0,0,-2 * z * n / (z - n),0]), V); }; VP = lens(n, z);
@@ -6496,8 +6592,10 @@ function boxAt(m, sx, sy, sz, ox, oy, oz, base, piv, ang){   // a scaled cube at
 function place(x, y, z, a, s){ var c = Math.cos(a) * s, n = Math.sin(a) * s; return new Float32Array([c,0,-n,0, 0,s,0,0, n,0,c,0, x,y,z,1]); }
 function person(at){
   if(at){ var P0 = place(at[0], at[1], at[2], at[3] + Math.sin(tick * .5) * .12, 1); return body(P0, 0); }
-  var hop = run ? Math.abs(Math.sin(me.step)) * .7 : 0, sw = run ? Math.sin(me.step) * .9 : 0, P = place(me.x, H0[(me.z | 0) * D.nx + (me.x | 0)] + hop, me.z, me.a, 2);
-  body(P, sw);
+  // Life size close up (1.8 m), and never taller than the smallest hut. From far off a small red arrow over the head shows where to look.
+  var s = Math.max(.19, Math.min(.34, cam.d * .0045)), y = H0[(me.z | 0) * D.nx + (me.x | 0)], hop = run ? Math.abs(Math.sin(me.step)) * .7 * s : 0, sw = run ? Math.sin(me.step) * .9 : 0;
+  body(place(me.x, y + hop, me.z, me.a, s), sw);
+  if(cam.d > 45){ var q = place(me.x, y + hop + 3.2 * s, me.z, cam.yaw, Math.min(.9, cam.d * .0055)), up = .35 + .2 * Math.sin(tick * 3); for(var i = 0; i < 4; i++) boxAt(EX.bag, .22 + i * .26, .24, .22 + i * .26, 0, up + i * .24, 0, q); }
 }
 function body(P, sw){
   boxAt(EX.jeans, .42, .95, .5, -.27, 0, 0, P, .95, sw); boxAt(EX.jeans, .42, .95, .5, .27, 0, 0, P, .95, -sw);
@@ -6512,7 +6610,7 @@ function shared(p, u){   // what both the ground and the sky need to know
 }
 function drawSky(){
   var u = skyP.u; gl.useProgram(skyP.p); gl.bindVertexArray(bare); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); shared(skyP.p, u);
-  gl.uniform3fv(u.uF, B.f); gl.uniform3fv(u.uR, B.r); gl.uniform3fv(u.uU, B.u); gl.uniform2f(u.uFx, B.fx, B.fy); gl.uniform1f(u.uDrop, eye[1] / 12000); gl.uniform3fv(u.uMd, light.moonAt); gl.uniform1f(u.uBow, wx.bow || 0);
+  gl.uniform3fv(u.uF, B.f); gl.uniform3fv(u.uR, B.r); gl.uniform3fv(u.uU, B.u); gl.uniform2f(u.uFx, B.fx, B.fy); gl.uniform1f(u.uDrop, eye[1] / 12000); gl.uniform3fv(u.uMd, light.moonAt); gl.uniform1f(u.uBow, wx.bow || 0); gl.uniformMatrix3fv(u.uEq, false, light.eq);
   gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
 }
 function drawLand(from, to, vp){
@@ -6568,11 +6666,11 @@ function draw(quiet){
   dirty = false; if(!ready || !light) return;
   if(room){ drawRoom(); if(!quiet) onframe(); return; }
   matrices(); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  drawSky(); drawLand(1, 3, lens(Math.max(6, eye[1] * .4), 32000)); gl.clear(gl.DEPTH_BUFFER_BIT); drawLand(0, 1, VP); gl.useProgram(prog); gl.bindVertexArray(vao); shared(prog, U); gl.uniform3fv(U.uEye, eye); gl.uniform1f(U.uD, cam.d); gl.uniform2f(U.uWind, blow[0], blow[1]); gl.uniform2f(U.uBlow, blown[0], blown[1]);
+  drawSky(); drawStars(); drawLand(1, 3, lens(Math.max(6, eye[1] * .4), 32000)); gl.clear(gl.DEPTH_BUFFER_BIT); drawLand(0, 1, VP); gl.useProgram(prog); gl.bindVertexArray(vao); shared(prog, U); gl.uniform3fv(U.uEye, eye); gl.uniform1f(U.uD, cam.d); gl.uniform2f(U.uWind, blow[0], blow[1]); gl.uniform2f(U.uBlow, blown[0], blown[1]);
   gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform1i(U.uGlow, glow); gl.uniform3fv(U.uSun, light.dir);
   gl.uniformMatrix4fv(U.uM, false, new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1])); gl.uniform1i(U.uMat, -1);
   gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
-  coins.forEach(function(c){ if(c.got) return; var P = place(c.x, .7, c.z, last / 260 + c.x, 1); boxAt(EX.coin, .8, 1, .22, 0, 0, 0, P); boxAt(EX.coin2, .3, .55, .26, 0, .22, 0, P); });
+  var cs = Math.max(.24, Math.min(.42, cam.d * .004)); coins.forEach(function(c){ if(c.got) return; var P = place(c.x, .16, c.z, last / 260 + c.x, cs); boxAt(EX.coin, .8, 1, .22, 0, 0, 0, P); boxAt(EX.coin2, .3, .55, .26, 0, .22, 0, P); });
   if(me.on) person();
   drawSigns();
   drawRain(); if(!quiet) onframe();
@@ -6643,19 +6741,20 @@ return {
   init: function(canvas, data, opt){
     cv = canvas; D = data; calm = opt.calm; onframe = opt.onframe;
     gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'low-power' }); if(!gl) return false;
-    M0 = unrle(D.mat, D.nx * D.ny); H0 = unrle(D.hgt, D.nx * D.ny);
+    M0 = unrle(D.mat, D.nx * D.ny); H0 = unrle(D.hgt, D.nx * D.ny);   // 3 m cells: walking, names, picking
+    M2 = unrle(D.mat2, D.nx * D.ny * 4); H2 = unrle(D.hgt2, D.nx * D.ny * 4);   // 1.5 m cells: what is drawn
     var extra = { skin: '#e2a06f', hair: '#3a2418', shirt: '#ffcf1a', jeans: '#2b4fd0', bag: '#e8362f', coin: '#ffc81f', coin2: '#fff2a8' }, rgb = function(h){ if(h.length < 7) h = '#ffffff'; var v = parseInt(h.slice(1), 16); return [(v >> 16) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; };
     kinds = new Uint8Array(256 * 4 * 4);
     var put = function(i, row, c, a){ kinds.set(c.map(function(v){ return Math.round(v * 255); }).concat(a), (row * 256 + i) * 4); };
-    D.kinds.forEach(function(k, i){ put(i, 0, rgb(k[2]), k[4]); put(i, 1, rgb(k[3]), 255); put(i, 2, rgb(k[5]), 255); put(i, 3, rgb(k[6]), 255); });
+    D.kinds.forEach(function(k, i){ put(i, 0, rgb(k[2]), k[4]); put(i, 1, rgb(k[3]), Math.round((k[7] || 1) * 255 / 4)); put(i, 2, rgb(k[5]), 255); put(i, 3, rgb(k[6]), 255); });
     Object.keys(extra).forEach(function(k, i){ EX[k] = 16 + 128 + i; put(128 + i, 0, rgb(extra[k]), 1); });
     var setup = function(){
       var link = function(v, f){ var p = gl.createProgram(), u = {}; gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
         for(var i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--){ var n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p: p, u: u }; };
-      var main = link(VS, FS); prog = main.p; U = main.u; skyP = link(QV, QS); rainP = link(RV, RF); landP = link(LV, LF); signP = link(GV, GF); bare = gl.createVertexArray();
-      gl.useProgram(prog); gl.uniform1i(gl.getUniformLocation(prog, 'uL'), 2); gl.uniform2fv(gl.getUniformLocation(prog, 'uTent'), D.tent);
-      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, kinds); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.uniform1i(U.uH, 0); gl.uniform1i(U.uS, 1);
-      mesh(); signs(); texH = tex(0, H0); texS = tex(1, new Uint8Array(D.nx * D.ny)); shadeKey = '';
+      var main = link(VS, FS); prog = main.p; U = main.u; skyP = link(QV, QS); rainP = link(RV, RF); landP = link(LV, LF); signP = link(GV, GF); starP = link(TV, TF); bare = gl.createVertexArray();
+      gl.useProgram(prog); gl.uniform1i(gl.getUniformLocation(prog, 'uL'), 2); gl.uniform2fv(gl.getUniformLocation(prog, 'uTent'), D.tent); gl.uniform2fv(gl.getUniformLocation(prog, 'uHall'), D.hall || [0, 0]);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, kinds); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.uniform1i(U.uH, 0); gl.uniform1i(U.uS, 1); gl.uniform1i(U.uLm, 4); lampMap(); if(starList){ night.pts = points(starList.pts, 5); night.lines = points(starList.lines, 5); }
+      mesh(); signs(); texH = tex(0, H2); texS = tex(1, new Uint8Array(D.nx * D.ny * 4)); peak = HT.reduce(function(a, b){ return Math.max(a, b); }, 1); shadeKey = '';
       gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
     };
     setup(); ready = true; setLand(around); matrices();
@@ -6667,23 +6766,26 @@ return {
   size: function(w, h){ W = w; H = h; dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); touch(); },
   light: function(l, w){ light = l; wx = w; if(ready) shade(l.dir); touch(); },
   land: setLand,
+  stars: function(s){ starList = s; if(ready){ night.pts = points(s.pts, 5); night.lines = points(s.lines, 5); touch(); } },
+  // Where a direction on the star sphere shows on screen, if it is up and in view.
+  star: function(d){ var e = light.eq, v = [0, 1, 2].map(function(i){ return e[i] * d[0] + e[3 + i] * d[1] + e[6 + i] * d[2]; }), dot = function(a){ return a[0] * v[0] + a[1] * v[1] + a[2] * v[2]; }, f = dot(B.f); return f < .2 || v[1] < .08 || dot(light.moonAt) > .993 * Math.hypot(v[0], v[1], v[2]) ? null : { x: (dot(B.r) * B.fx / f + off.x + 1) / 2 * W, y: (1 - dot(B.u) * B.fy / f - off.y) / 2 * H, up: v[1], az: Math.atan2(v[0], -v[2]) }; },
   rest: function(on){ resting = on; },   // an app covers most of the scene: draw it less often
   glow: function(id){ var g = id ? D.kinds.findIndex(function(k){ return k[0] === id; }) : -1; if(g !== glow){ glow = g; touch(); } },
   // to: {x,z,d,yaw,pitch,follow}, o: where the middle of the free part of the screen is (-1..1)
   look: function(to, o, ms){
-    var b = { x: to.x == null ? cam.x : to.x, z: to.z == null ? cam.z : to.z, d: to.d || cam.d, yaw: to.yaw == null ? cam.yaw : to.yaw, pitch: to.pitch || cam.pitch, ox: o.x, oy: o.y, follow: to.follow };
+    var b = { x: to.x == null ? cam.x : to.x, z: to.z == null ? cam.z : to.z, d: to.d || cam.d, yaw: to.yaw == null ? cam.yaw : to.yaw, pitch: to.pitch == null ? cam.pitch : to.pitch, ox: o.x, oy: o.y, follow: to.follow };
     if(calm || !ms){ fly = null; cam.x = b.x; cam.z = b.z; cam.d = b.d; cam.yaw = b.yaw; cam.pitch = b.pitch; off.x = b.ox; off.y = b.oy; return touch(); }
     fly = { a: { x: cam.x, z: cam.z, d: cam.d, yaw: cam.yaw, pitch: cam.pitch, ox: off.x, oy: off.y }, b: b, t0: performance.now(), ms: ms, up: to.follow ? 0 : Math.min(60, Math.hypot(b.x - cam.x, b.z - cam.z) * .25) };
     last = performance.now(); kick();
   },
-  turn: function(dy, dp){ fly = null; if(run) run.follow = false; cam.yaw += dy; cam.pitch = Math.max(.1, Math.min(1.25, cam.pitch + dp)); touch(); },
+  turn: function(dy, dp){ fly = null; if(run) run.follow = false; cam.yaw += dy; cam.pitch = Math.max(room ? .1 : -1.2, Math.min(1.25, cam.pitch + dp)); touch(); },
   // Slide over the ground so the spot under the fingers stays under them. dx and dy are in screen pixels.
   pan: function(dx, dy){
     if(!ready || !B) return; fly = null; if(run) run.follow = false;
     var u = 2 * cam.d / (H * B.fy), a = -dx * u, b = -dy * u / Math.max(.35, Math.sin(cam.pitch)), c = Math.cos(cam.yaw), s = Math.sin(cam.yaw), lim = function(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); };
     cam.x = lim(cam.x + c * a + s * b, room ? -5 : 0, room ? 50 : D.nx); cam.z = lim(cam.z - s * a + c * b, room ? -5 : 0, room ? 42 : D.ny); touch();
   },
-  zoom: function(k){ fly = null; cam.d = room ? Math.max(24, Math.min(300, cam.d * k)) : Math.max(50, Math.min(900, cam.d * k)); touch(); },
+  zoom: function(k){ fly = null; cam.d = room ? Math.max(24, Math.min(300, cam.d * k)) : Math.max(22, Math.min(900, cam.d * k)); touch(); },
   // Step into a place, or back out with null. The camera that looks at the campus is kept for the way out.
   rooms: function(){ return D && D.rooms; },
   room: function(id, k, o, pitch){
@@ -6918,9 +7020,9 @@ function lookAt(id, ms, extra){
   if(wide && tall){ to.x = 410; to.z = down ? 178 : 208; }   // the buildings, not the fields beyond them, in the middle
   to.d = (wide ? (tall ? 330 : 310) : tall ? 215 : 185) / Math.max(.75, room); to.yaw = wide ? .3 : facingDoor(p); to.pitch = wide ? (tall ? .5 : .18) : TILT;
   var n = wide ? nazaara() : null; if(n != null){ to.yaw = -n; if(!tall) to.pitch = Math.max(.1, .17 - Math.max(0, (lit.alt > -6 ? lit.alt : lit.moonAlt) - 2) * .012); to.d *= 1.1; }
-  while(to.yaw - map3.cam.yaw > Math.PI) to.yaw -= 2 * Math.PI; while(map3.cam.yaw - to.yaw > Math.PI) to.yaw += 2 * Math.PI;
   if(wide && !tall) f = { x: f.x, y: f.y - .12 };   // room for the sky; a phone's strip is too short for it, so the campus gets the middle
   for(var k in extra) to[k] = extra[k];
+  while(to.yaw - map3.cam.yaw > Math.PI) to.yaw -= 2 * Math.PI; while(map3.cam.yaw - to.yaw > Math.PI) to.yaw += 2 * Math.PI;
   map3.look(to, f, ms);
 }
 /* ---- where the student probably is: in class, at a meal, on the way, or at their hostel ---- */
@@ -7033,7 +7135,19 @@ function leaveRoom(){ roomGo = 0; if(!indoors) return; indoors = null; $('pin').
 function arrived(id){   // give the visitor a moment to see the door before stepping in
   roomUi(); if(stayOut || !roomHere()) return; setTimeout(function(){ if(roomHere() === id && !indoors && !stayOut && !$('hostels').open) enterRoom(id); }, 1500);
 }
-function roomUi(){ var b = $('roomBtn'), id = indoors || roomHere(); b.hidden = !id; b.textContent = indoors ? 'Go outside' : 'Look inside'; $('namesBtn').hidden = !map3 || !!indoors; if(map3) $('world').setAttribute('data-room', indoors || ''); }
+// The sun, moon and stars hang where they really are. Nothing on the page points them out: dragging the view up finds them, and only then
+// does a way back show.
+var skyward = false;
+function skyUi(){ $('skyBtn').hidden = !map3 || !!indoors || !!openId || !skyward; }
+function lookDown(){ skyward = false; lookAt(places[spot] ? spot : null, 1200); skyUi(); }
+var starSet = null, starEls = null;
+function starNames(){ return (starSet = starSet || SKY.stars()).names; }
+function drawStarNames(){
+  var box = $('stars'), on = map3.cam.pitch < .12 && !openId && lit && lit.night > .8 && air.cloud < .8 && air.fog < .5; if(box.hidden === on) box.hidden = !on; if(!on) return;
+  if(!starEls) starEls = starNames().map(function(n){ var el = document.createElement('span'); el.textContent = n.name; box.appendChild(el); return { el: el, dir: n.dir }; });
+  starEls.forEach(function(n){ var p = map3.star(n.dir), ok = p && p.x > 0 && p.x < innerWidth && p.y > 60 && p.y < innerHeight; n.el.style.visibility = ok ? '' : 'hidden'; if(ok) n.el.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) translate(-50%,22px)'; });
+}
+function roomUi(){ skyUi(); var b = $('roomBtn'), id = indoors || roomHere(); b.hidden = !id; b.textContent = indoors ? 'Go outside' : 'Look inside'; $('namesBtn').hidden = !map3 || !!indoors; if(map3) $('world').setAttribute('data-room', indoors || ''); }
 function showSign(name, x, y, z){ sign = { x: x, y: y, z: z }; $('sign').textContent = name; $('sign').hidden = false; clearTimeout(signOff); signOff = setTimeout(function(){ sign = null; $('sign').hidden = true; }, 3200); map3.redraw(); }
 function pinTo(el, x, y, z, min){ var p = map3.project(x, y, z); if(p && min) p.y = Math.max(min, p.y); if(p) el.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) scale(var(--pin, 1))'; }
 // Place names over the campus: the important ones first, and none on top of another.
@@ -7051,12 +7165,13 @@ function drawNames(){
 function showNames(){ $('namesBtn').hidden = !map3 || !!indoors; var on = !!map3 && !indoors && (namesOn || openId === 'map'); $('names').hidden = !on; $('namesBtn').setAttribute('aria-pressed', namesOn); if(on) map3.redraw(); }
 function onFrame(){
   if(indoors){ var m = map3.rooms()[roomOf(indoors)].me; if(!$('pin').hidden) pinTo($('pin'), m[0], m[1] + 3.4, m[2], innerHeight < 700 && innerWidth < 760 ? 122 : 156); return; }
-  drawNames();  if(spot && places[spot]) pinTo($('pin'), places[spot][1], map3.roof(places[spot][1], places[spot][2]) + 2, places[spot][2], innerHeight < 700 && innerWidth < 760 ? 122 : 156); if(sign) pinTo($('sign'), sign.x, sign.y, sign.z); }
+  drawNames(); drawStarNames(); if((map3.cam.pitch < .06) !== skyward){ skyward = !skyward; skyUi(); }
+  if(spot && places[spot]) pinTo($('pin'), places[spot][1], map3.roof(places[spot][1], places[spot][2]) + 2, places[spot][2], innerHeight < 700 && innerWidth < 760 ? 122 : 156); if(sign) pinTo($('sign'), sign.x, sign.y, sign.z); }
 function startMap(){
   fetch('/home/campus.json').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
     places = d.places; map3 = WORLD; d.kinds.forEach(function(k){ looks[k[0]] = looks[k[0]] || k; });
     if(!WORLD.init($('world'), d, { calm: calm, onframe: onFrame })){ map3 = null; return; }
-    WORLD.size(innerWidth, innerHeight); moveTime(); $('world').classList.add('in'); goTo(true); showNames(); if(openId) lookAt(openPlace(), 0); setTimeout(firstAsk, 900);
+    starNames(); WORLD.stars(starSet); WORLD.size(innerWidth, innerHeight); moveTime(); $('world').classList.add('in'); goTo(true); showNames(); if(openId) lookAt(openPlace(), 0); setTimeout(firstAsk, 900);
     fetch('/home/around.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(l){ if(l) WORLD.land(l); }).catch(function(){});
   }).catch(function(e){ map3 = null; if(e) console.warn(e); });
   // Drag to turn the campus, two fingers to move over it or pinch, tap a building for its name.
@@ -7069,11 +7184,21 @@ function startMap(){
     pts[e.pointerId] = e; var p = pair();
     if(p){ if(two){ map3.zoom(two.g / p.g); map3.pan(p.x - two.x, p.y - two.y); } two = p; moved = 99; return; }   // two fingers slide the campus and pinch it
     var dx = e.clientX - from.x, dy = e.clientY - from.y; moved += Math.abs(dx) + Math.abs(dy); from = { x: e.clientX, y: e.clientY };
-    if(moved > 6){ cv.style.cursor = 'grabbing'; map3.turn(-dx * .006, dy * .004); }
+    if(moved > 6){ cv.style.cursor = 'grabbing'; if(e.shiftKey || e.buttons === 2) map3.pan(dx, dy); else map3.turn(-dx * .006, dy * .004); }   // with Shift or the right button a mouse slides it
   });
   var up = function(e){ delete pts[e.pointerId]; if(moved <= 6 && e.type === 'pointerup' && map3){ var h = map3.pick(e.clientX, e.clientY); if(h && h.name) showSign(h.name, h.x, h.h + 1, h.z); } var l = Object.keys(pts)[0]; if(l) from = { x: pts[l].clientX, y: pts[l].clientY }; two = null; cv.style.cursor = 'grab'; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', function(e){ if(map3){ e.preventDefault(); map3.zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .002)); } }, { passive: false });
+  // Two fingers on a touchpad slide the campus and pinching zooms it; a mouse wheel zooms. A wheel moves in whole notches (120), which a
+  // touchpad reports as three times its pixels or not at all. The first event of a gesture decides for the rest of it.
+  var wheelAt = 0, pad = false;
+  cv.addEventListener('wheel', function(e){
+    if(!map3) return; e.preventDefault(); var d = e.wheelDeltaY, y = Math.max(-60, Math.min(60, e.deltaY));
+    if(e.ctrlKey || e.metaKey) return map3.zoom(Math.exp(y * .01));
+    if(e.timeStamp - wheelAt > 250) pad = e.deltaMode === 0 && (e.deltaX !== 0 || (d ? d % 120 !== 0 || Math.abs(d + 3 * e.deltaY) < .01 : Math.abs(e.deltaY) < 50)); else if(e.deltaX !== 0 && e.deltaMode === 0 && !e.shiftKey) pad = true;
+    wheelAt = e.timeStamp; if(pad) map3.pan(-e.deltaX, -e.deltaY); else map3.zoom(Math.exp(y * .002));
+  }, { passive: false });
+  var grip = 1; cv.addEventListener('gesturestart', function(e){ e.preventDefault(); grip = 1; }); cv.addEventListener('gesturechange', function(e){ e.preventDefault(); if(map3 && !Object.keys(pts).length){ map3.zoom(grip / e.scale); grip = e.scale; } });   // Safari's own pinch
+  cv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 }
 
 /* ================= the day ================= */
@@ -7091,8 +7216,8 @@ function moveTime(){
   s.value = t; s.setAttribute('aria-valuetext', T(t)); $('thumb').style.left = k * 100 + '%'; setHtml($('thumb'), ICONS(l.up ? 'sun' : 'moon'));
   $('clock').textContent = T(t); $('dayName').textContent = view.iso === E.todayISO() ? 'Today' : shortDay(view.iso);
   $('backNow').hidden = isLive();
-  nowText(); goTo();
-  var n = nazaara(), face = n == null ? '' : n.toFixed(1); if(map3 && !openId && spot === 'none' && facing !== face) lookAt(null, facing == null ? 0 : 1600); facing = face;
+  nowText(); goTo(); skyUi();
+  var n = nazaara(), face = n == null ? '' : n.toFixed(1); if(map3 && !openId && !skyward && spot === 'none' && facing !== face) lookAt(null, facing == null ? 0 : 1600); facing = face;
 }
 var facing = null;
 function setHtml(el, h){ if(el.__h !== h){ el.innerHTML = h; el.__h = h; } }
@@ -7163,7 +7288,7 @@ var APPS = [
   { id: 'timetable', c: '#2f86e0', badge: function(){ if(needsLive(view.iso)) return ''; var t = nowT(), n = timed(view.iso).filter(function(i){ return i.eMin > t; }).length; return n ? n + ' left' : ''; }, hint: 'Your classes, rooms and notes', name: 'Timetable', me: true, words: 'class classes schedule day week lecture lab tutorial today tomorrow note notes material slides drive',
     body: ttBody },
   { id: 'map', c: '#35b44a', name: 'Campus map', words: 'map campus way direction hostel building mess gate walk where guest',
-    body: function(){ return '<p>Drag the campus to look around, pinch or scroll to zoom, and tap a building for its name.</p><p>The sun, moon and weather follow Ropar right now. Tap the weather under the clock to try other skies. Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. The land around the campus comes from <a href="https://esa-worldcover.org/" target="_blank" rel="noopener">ESA WorldCover</a> 2021 (CC BY 4.0, contains modified Copernicus Sentinel data) and the hills from <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>.</p>' + walkHtml() + '<h2>The flat maps</h2><p>The team is choosing between two maps. Try both and say in the group which one you would use.</p><div class="maps"><a href="/map-draft-1"><b>Map 1</b>Walk or drive between 64 places, with the route drawn for you. Led by Yatharth Shrivastava.</a><a href="/map-draft-2"><b>Map 2</b>The campus as a 2D game world, with roads for cars and paths for walking. Built by Piyush Tiwari.</a></div>'; } },
+    body: function(){ return '<p>Drag to turn the campus. Slide it with two fingers, or with the right mouse button. Pinch or use the wheel to zoom, and tap a building for its name.</p><p>The sun, moon and weather follow Ropar right now. Tap the weather under the clock to try other skies. Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. The land around the campus comes from <a href="https://esa-worldcover.org/" target="_blank" rel="noopener">ESA WorldCover</a> 2021 (CC BY 4.0, contains modified Copernicus Sentinel data) and the hills from <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>.</p>' + walkHtml() + '<h2>The flat maps</h2><p>The team is choosing between two maps. Try both and say in the group which one you would use.</p><div class="maps"><a href="/map-draft-1"><b>Map 1</b>Walk or drive between 64 places, with the route drawn for you. Led by Yatharth Shrivastava.</a><a href="/map-draft-2"><b>Map 2</b>The campus as a 2D game world, with roads for cars and paths for walking. Built by Piyush Tiwari.</a></div>'; } },
   { id: 'attendance', c: '#ffc21a', badge: function(){ var m = marks(), l = sessions().filter(function(s){ return m[s.key] === 'a' || m[s.key] === 'm'; }), a = l.filter(function(s){ return m[s.key] === 'a'; }).length; return l.length ? Math.floor(a / l.length * 100) + '%' : ''; }, hint: 'How many more classes you can miss', name: 'Attendance', me: true, words: 'attendance bunk miss skip 75 percent present absent calculator tracker',
     body: attBody },
   { id: 'mess', c: '#ff8a1f', badge: function(){ var t = nowT(), w = E.mealWindows(view.iso).filter(function(x){ return t >= x.s && t < x.e; })[0]; return w && menuFor(view.iso) ? w.label[0].toUpperCase() + w.label.slice(1) : ''; }, name: 'Mess', words: 'mess food menu breakfast lunch dinner eat hungry timings',
@@ -7219,7 +7344,7 @@ function noticesHtml(){
 }
 // A month to pick a day from, shaded by how busy each day is, and the whole semester under it.
 function calHtml(){
-  var s = openId === 'timetable' ? who() : openId === 'squads' ? me : null, by = {}, today = E.todayISO(), m = calMonth || (calMonth = view.iso.slice(0, 7)), first = m + '-01', lead = (E.isoToDate(first).getDay() + 6) % 7, h;
+  var s = openId === 'timetable' ? who() : openId === 'squads' || !openId ? me : null, by = {}, today = E.todayISO(), m = calMonth || (calMonth = view.iso.slice(0, 7)), first = m + '-01', lead = (E.isoToDate(first).getDay() + 6) % 7, h;
   if(s) daysOf(s).forEach(function(d){ by[d.d] = d; });
   var level = function(d){ return d && !d.specialNote && !needsLive(d.d) ? S.heatLevel(S.dayBusyMinutes(d, 'academic')) : 0; };
   h = '<div class="calbox"><div class="days"><button class="icon-btn" data-calm="-1" aria-label="Previous month">&#8249;</button><b>' + E.isoToDate(first).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + '</b><button class="icon-btn" data-calm="1" aria-label="Next month">&#8250;</button></div><div class="cal pickday">' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(function(x){ return '<small>' + x + '</small>'; }).join('') + '<small></small>'.repeat(lead);
@@ -7590,6 +7715,9 @@ function route(first){
   }
 }
 function toDay(iso){ if(view.t == null) view.t = view.iso === E.todayISO() ? E.nowMinutes() : null; view.iso = iso; altOn = false; if(iso === E.todayISO()) view.t = null; calMonth = iso.slice(0, 7); renderAll(); }
+// The date between the arrows on the day card opens the same calendar.
+function openCal(){ calMonth = view.iso.slice(0, 7); fillCal(); $('calPop').showModal(); }
+function fillCal(){ $('calPop').innerHTML = '<div class="in">' + calHtml() + '<div class="acts"><button class="btn" data-pick="' + E.todayISO() + '">Today</button><button class="btn quiet" data-shut>Close</button></div></div>'; }
 function go(days){ toDay(E.addDaysISO(view.iso, days)); }
 
 function init(){
@@ -7602,6 +7730,8 @@ function init(){
     if(b.hasAttribute('data-day')) go(+b.getAttribute('data-day'));
     else if(b.id === 'roomBtn'){ if(indoors){ stayOut = true; var at = indoors; leaveRoom(); lookAt(at, 0); roomUi(); } else { stayOut = false; enterRoom(roomHere()); } }
     else if(b.id === 'namesBtn'){ namesOn = !namesOn; showNames(); }
+    else if(b.id === 'skyBtn') lookDown();
+    else if(b.id === 'dayName') openCal();
     else if(b.id === 'wx'){ SKY.next(); moveTime(); }
     else if(b.id === 'backNow'){ view = { iso: E.todayISO(), t: null }; renderAll(); }
     else if(b.hasAttribute('data-place')){ k = places[b.getAttribute('data-place')]; m = b.getAttribute('data-place'); location.hash = ''; route(); lookAt(m, 1200, { d: 130 }); showSign(k[0], k[1], map3.roof(k[1], k[2]) + 1, k[2]); }
@@ -7624,6 +7754,11 @@ function init(){
     me = D.roster[v]; stale = true; document.activeElement.blur(); renderTiles(); try { localStorage.setItem('thirtyatrpr_entry', v); } catch(err){}
     daysOf(me); renderAll(); S.kzStart(); S.kpStart(); setTimeout(firstAsk, 400);
   });
+  $('calPop').addEventListener('click', function(e){
+    var b = e.target.closest('button'), g; if(!b){ if(e.target === this) this.close(); return; } e.stopPropagation();
+    if(b.hasAttribute('data-calm')){ g = E.isoToDate(calMonth + '-15'); g.setMonth(g.getMonth() + +b.getAttribute('data-calm')); calMonth = g.getFullYear() + '-' + String(g.getMonth() + 1).padStart(2, '0'); fillCal(); this.querySelector('[data-calm="' + b.getAttribute('data-calm') + '"]').focus(); }
+    else { this.close(); if(b.hasAttribute('data-pick')) toDay(b.getAttribute('data-pick')); }
+  });
   $('hostels').addEventListener('click', function(e){ var b = e.target.closest('[data-hostel]'); if(b) pickHostel(b.getAttribute('data-hostel')); });
   $('hostels').addEventListener('cancel', function(e){ e.preventDefault(); pickHostel(''); });
   $('appBody').addEventListener('input', function(e){
@@ -7635,7 +7770,7 @@ function init(){
   $('scrub').addEventListener('change', renderTiles);
   $('appBody').addEventListener('input', function(e){ appInput(e.target); if(e.target.id === 'find') $('found').innerHTML = foundHtml(e.target.value); });
   $('appBody').addEventListener('keydown', function(e){ if(e.target.id === 'find' && e.key === 'Enter'){ var f = $('found').querySelector('.hit'); e.preventDefault(); if(f && e.target.value.trim()) f.click(); } });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && openId && !e.target.closest('.embed')) location.hash = ''; });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && openId && !$('calPop').open && !e.target.closest('.embed')) location.hash = ''; });
   var w = 0; addEventListener('resize', function(){ cancelAnimationFrame(w); w = requestAnimationFrame(function(){ if(!map3) return; map3.size(innerWidth, innerHeight); if(down) $('home').style.transform = 'translateY(' + dropBy() + 'px)'; lookAt(openId ? openPlace() : places[spot] ? spot : null, 0); }); });
   addEventListener('hashchange', function(){ route(); });
   $('mark').addEventListener('click', function(e){ if(!location.hash) e.preventDefault(); });

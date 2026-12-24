@@ -302,7 +302,7 @@ for _ph, _val in [('/*__HOME_CSS__*/', open(BASE + '/build/home.css', 'r', encod
                   ('/*__THIRTY_DATA__*/', home_data_js), ('/*__ENGINE_JS__*/', engine_js), ('/*__HOME_JS__*/', _read('native.js') + _read('home.js')),
                   ('/*__SHARED_JS__*/', share.home_shared(_read('app3.js'))), ('/*__EMBED_JS__*/', share.home_embed(_read, sub_theme_css)), ('/*__KAIZEN_BRIDGE_JS__*/', _read('kaizen_bridge.js')),
                   ('/*__ROLES__*/', share.dashboard_bit(_dash, 'var ROLES = {', '\n};')), ('/*__FAST_OVERLAY__*/', share.dashboard_bit(_dash, 'window.__overlayFast = (function(){', '\n})();')),
-                  ('/*__WORLD_JS__*/', open(BASE + '/build/icons.js', 'r', encoding='utf-8').read() + open(BASE + '/build/sky.js', 'r', encoding='utf-8').read() + open(BASE + '/build/world.js', 'r', encoding='utf-8').read()),
+                  ('/*__WORLD_JS__*/', open(BASE + '/build/icons.js', 'r', encoding='utf-8').read() + open(BASE + '/build/stars.js', 'r', encoding='utf-8').read() + open(BASE + '/build/sky.js', 'r', encoding='utf-8').read() + open(BASE + '/build/world.js', 'r', encoding='utf-8').read()),
                   ('/*__TEAM_JSON__*/null', json.dumps({'people': _team['people'], 'data': _data_people}, ensure_ascii=False).replace('</', '<\\/')),
                   ('/*__LIVE_OVERLAY_JS__*/', live_overlay_js)]:
     if _ph not in home_out:
