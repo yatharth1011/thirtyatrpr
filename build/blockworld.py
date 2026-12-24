@@ -102,7 +102,7 @@ for cls, h, p in geo.B:
     elif cls == 'home' and 2140 < cx < 2185 and 420 < cy < 470: build('director', 3, [p], .4, pid='home')
     elif cls == 'home': t = 't5' if cy < 600 else 't4' if cy < 1100 else 't6'; build(t, 6 if t != 't6' or cy > 1500 else 4, [p], .4, pid='home')
     elif cls == 'blue' and cy > 2200: build('blue', 3, [p], pid='pav', name='Sports Pavilion')
-    elif cls == 'util' and 290 < cx < 360 and 1095 < cy < 1130: build('tin', 4, [p], .3, pid='brahma')   # tin sheets between Brahmaputra's wings, half their height
+    elif cls == 'util' and 290 < cx < 360 and 1095 < cy < 1130: porch = p
     elif cls == 'old': build('shed', 2, [p])
     elif cls in ('blue', 'work'): build(cls, 3, [p], pid='work')
     elif cls == 'grey': build('crf', 6, [p])
@@ -117,6 +117,11 @@ for e in json.load(open('osm.json'))['elements']:
     else: build('util', 5, [p])
 build('chint', 8, [geo.CHINT[0]]); hole([geo.CHINT[1]])
 hole(geo.HOLES)
+# Brahmaputra's entrance runs between its two wings under a tin roof at half their height: walled at the back, open at the front.
+under = (cover(polys=[porch, R(297, 1093, 330, 1101)]) > .3) & (hgt == 0); mat[under] = PLAZA
+for j, i in zip(*np.nonzero(under)): decks.append([int(i) * 4, int(j) * 4, int(i) * 4 + 4, int(j) * 4 + 4, 15, 17, kind('tin', 'brahma')])
+deck(297, 1094, 301, 1114, 0, 3.75, 'brahma')
+for y in (1103, 1117): deck(347, y, 349, y + 2, 0, 3.75, 'steel')
 # The department blocks: grey and white panels. Dark glass in frames of the department's own colour: CS yellow, Electrical orange, Chemistry blue, Mechanical green. Their links are bridges you can walk under.
 DEPT = dict(chem=('chem', 'Chemistry Block', '#2f7fd6', '#d9e0e6'), mech=('me', 'Mechanical Block', '#35a857', '#dfe4e2'), ee=('ee', 'Electrical Block', '#f08a24', '#d8d3c4'), cs=('cse', 'CS Block', '#f5c81e', '#e2e4e8'))
 for k, (pid, n, a, b) in DEPT.items():
