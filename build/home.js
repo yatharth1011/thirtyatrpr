@@ -175,7 +175,7 @@ function hostelArt(id){
   return '<svg class="px" viewBox="0 0 26 21" shape-rendering="crispEdges" aria-hidden="true">' + s + '</svg>';
 }
 // The pictures are the campus's own hostels, seen from the side you walk in, on a clear morning. If one can't be drawn, the little drawing stands in.
-var HOSTEL_VIEW = { satluj: [680, 704, 58, 195, .42], beas: [391, 722, 58, 165, .42], chenab: [159, 728, 58, 195, .42], brahma: [292, 1106, 58, 62, .4], raavi: [932, 1124, 60, 200, .45], chint: [672, 968, 48, 140, .42] };
+var HOSTEL_VIEW = { satluj: [680, 704, 58, 195, .42], beas: [391, 722, 58, 165, .42], chenab: [159, 728, 58, 195, .42], brahma: [345, 1100, 46, 70, .36], raavi: [932, 1124, 60, 200, .45], chint: [690, 962, 44, 110, .4] };
 function hostelPics(){
   var l = SKY.light('2026-10-15', 720, { cloud: .1, rain: 0, fog: 0, storm: false }); l = Object.assign({}, l, { dir: [.5, .68, -.54] });
   try { return map3.shots(HOSTELS.map(function(id){ var v = HOSTEL_VIEW[id]; return { x: (v[0] + 1100) / 6, z: (v[1] + 160) / 6, d: v[2], yaw: v[3] * Math.PI / 180, pitch: v[4] }; }), l, 260, 170); } catch(e){ console.warn(e); return []; }
