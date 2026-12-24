@@ -114,6 +114,8 @@ function freeSpace(){   // the part of the screen nothing covers
 // The side of a building its entrance is on, turned a little so its shape shows.
 function facingDoor(p){ var x = p[3] - p[1], z = p[4] - p[2]; return Math.hypot(x, z) < 2 ? .42 : Math.abs(z) >= Math.abs(x) * .7 ? (z < 0 ? Math.PI - .42 : .42) : x > 0 ? Math.PI / 2 - .42 : -Math.PI / 2 + .42; }
 function lookAt(id, ms, extra){
+  if(indoors && !openId && !extra && indoors === spot && (id === spot || !id)) return fitRoom();   // the card moved or the window changed size
+  if(indoors) leaveRoom();
   if(!map3 || (openId && innerWidth > 760 && $('app').offsetWidth > innerWidth * .8)) return;
   var p = places[id], f = freeSpace(), wide = !p, to = p ? { x: p[1], z: p[2] } : { x: 421, z: 170 };
   var tall = innerWidth / innerHeight < .8, room = Math.min(f.h / innerHeight / (tall ? .36 : .8), 1.1);
@@ -149,7 +151,8 @@ function goTo(first){   // the student heads there by the entrances, and the cam
   var b = busySpot(), key = b.id || 'none', h = places[hostel()], out = leaving && h; leaving = false;
   $('pin').hidden = !b.id || !!openId;
   if(b.id) setHtml($('pin'), '<b style="--c:' + b.color + '">' + esc(b.tag) + '<span>' + esc(b.sub) + '</span></b>');
-  if(key === spot && !first && !out) return;
+  var other = roomOf('lhc'); hall = b.id === 'lhc' ? b.sub || '' : '';
+  if(key === spot && !first && !out){ if(indoors && roomOf('lhc') !== other) fitRoom(); return; }
   var was = spot, c = places.spiral; spot = key; map3.glow(b.id && (KIND[b.id] || b.id));
   if(!b.id){   // nothing on: out of the hostel by day, for a stroll to the Spiral
     var day = nowT() >= 360 && nowT() < 1320; if(!openId) lookAt(null, first ? 0 : 1100);
@@ -160,7 +163,7 @@ function goTo(first){   // the student heads there by the entrances, and the cam
   if(out && b.id === hostel()){ map3.stand(h[3], h[4]); if(!openId) lookAt(b.id, 900); spot = key; setTimeout(function(){ if(spot === key && !map3.running()) map3.inside(); }, 3000); return; }
   if(first || out || !was || was === 'none' || !map3.me.on) map3.stand(s[3], s[4]);
   if(first) lookAt(null, 0);
-  map3.go(d[3], d[4], function(){ map3.inside(); if(!openId) lookAt(b.id, 900); });
+  map3.go(d[3], d[4], function(){ map3.inside(); if(!openId) lookAt(b.id, 900); arrived(b.id); });
   if(!openId) lookAt(b.id, 900, map3.running() ? { x: map3.me.x, z: map3.me.z, follow: true, d: innerWidth < innerHeight ? 150 : 120 } : null);
 }
 // The hostel picker: a banner over the campus, the first time and whenever it is asked for.
@@ -171,9 +174,16 @@ function hostelArt(id){
   p('#1c1b3a', 11, 14, 4, 5); p('#ffd21f', 14, 16, 1, 1); p('#6fbf45', 0, 19, 26, 2);
   return '<svg class="px" viewBox="0 0 26 21" shape-rendering="crispEdges" aria-hidden="true">' + s + '</svg>';
 }
+// The pictures are the campus's own hostels, seen from the side you walk in, on a clear morning. If one can't be drawn, the little drawing stands in.
+var HOSTEL_VIEW = { satluj: [680, 704, 58, 195, .42], beas: [391, 722, 58, 165, .42], chenab: [159, 728, 58, 195, .42], brahma: [292, 1106, 58, 62, .4], raavi: [932, 1124, 60, 200, .45], chint: [672, 968, 48, 140, .42] };
+function hostelPics(){
+  var l = SKY.light('2026-10-15', 720, { cloud: .1, rain: 0, fog: 0, storm: false }); l = Object.assign({}, l, { dir: [.5, .68, -.54] });
+  try { return map3.shots(HOSTELS.map(function(id){ var v = HOSTEL_VIEW[id]; return { x: (v[0] + 1100) / 6, z: (v[1] + 160) / 6, d: v[2], yaw: v[3] * Math.PI / 180, pitch: v[4] }; }), l, 260, 170); } catch(e){ console.warn(e); return []; }
+}
 function askHostel(){
   var b = $('hostels'); if(!map3 || b.open) return;
-  b.innerHTML = '<div class="in"><h1>Which hostel do you live in?</h1><p>You\'ll walk out of its door each morning. This stays on this device.</p><div class="hostels">' + HOSTELS.map(function(id){ return '<button data-hostel="' + id + '" aria-pressed="' + (hostel() === id) + '">' + hostelArt(id) + '<b>' + esc(places[id][6]) + '</b></button>'; }).join('') + '</div><div class="acts"><button class="btn" data-hostel="away">I live somewhere else</button><button class="link" data-hostel="">' + (live_ ? 'Cancel' : 'Not now') + '</button></div></div>';
+  b.innerHTML = '<div class="in"><h1>Which hostel do you live in?</h1><p>You\'ll walk out of its door each morning. This stays on this device.</p><div class="hostels">' + HOSTELS.map(function(id){ return '<button data-hostel="' + id + '" aria-pressed="' + (hostel() === id) + '"><span class="pic">' + hostelArt(id) + '</span><b>' + esc(places[id][6]) + '</b></button>'; }).join('') + '</div><div class="acts"><button class="btn" data-hostel="away">I live somewhere else</button><button class="link" data-hostel="">' + (live_ ? 'Cancel' : 'Not now') + '</button></div></div>';
+  var pics = hostelPics(), at = b.querySelectorAll('.pic'); pics.forEach(function(c, i){ c.setAttribute('aria-hidden', 'true'); at[i].replaceChildren(c); });
   b.showModal();
 }
 function pickHostel(id){
@@ -207,6 +217,27 @@ function swipes(){
   addEventListener('pointerup', end); addEventListener('pointercancel', end);
   c.addEventListener('click', function(e){ if(moved){ e.stopPropagation(); e.preventDefault(); } else if(e.target.closest('#grab') || (down && !e.target.closest('button'))) setDown(!down); }, true);
 }
+/* ---- inside: once the student is through the door of a place that has been built, the page can show its room ---- */
+var indoors = null, stayOut = false, roomGo = 0, hall = '';
+function roomOf(id){ return id === 'lhc' && /SRC-?1\d\d/i.test(hall) ? 'lhc1' : id; }   // SRC-1xx are the flat first-floor rooms
+function roomHere(){ return !openId && map3 && places[spot] && !map3.running() && !map3.me.on && (map3.rooms() || {})[spot] ? spot : null; }
+// As large as the free part of the screen allows. The numbers are how wide and tall a room looks from its own camera.
+function fitRoom(){
+  var f = freeSpace(), m = Math.min(1, innerWidth / innerHeight / .8), low = f.h < 260 && innerWidth < 760;
+  if(low){ var b = $('now').getBoundingClientRect().top; f = { x: 0, y: 1 - (50 + b) / innerHeight, w: innerWidth, h: b - 50 }; }   // a phone's strip: the card already says what the pin does, so the room gets its space
+  $('pin').hidden = low; map3.room(roomOf(indoors), Math.max(1.11 * m * innerHeight / (.96 * f.w), (low ? .52 : .6) * m * innerHeight / f.h), f, low ? .45 : 0);
+}
+function enterRoom(id){
+  if(!map3 || !(map3.rooms() || {})[id]) return; var c = $('world');
+  c.classList.add('dip');
+  setTimeout(function(){ if(openId || roomGo !== id){ c.classList.remove('dip'); return; } indoors = id; fitRoom(); c.classList.add('room'); c.classList.remove('dip'); $('names').hidden = true; roomUi(); }, calm ? 0 : 260);
+  roomGo = id;
+}
+function leaveRoom(){ roomGo = 0; if(!indoors) return; indoors = null; $('pin').hidden = !!openId || !places[spot]; map3.room(null); $('world').classList.remove('room', 'dip'); roomUi(); showNames(); }
+function arrived(id){   // give the visitor a moment to see the door before stepping in
+  roomUi(); if(stayOut || !roomHere()) return; setTimeout(function(){ if(roomHere() === id && !indoors && !stayOut && !$('hostels').open) enterRoom(id); }, 1500);
+}
+function roomUi(){ var b = $('roomBtn'), id = indoors || roomHere(); b.hidden = !id; b.textContent = indoors ? 'Go outside' : 'Look inside'; $('namesBtn').hidden = !map3 || !!indoors; if(map3) $('world').setAttribute('data-room', indoors || ''); }
 function showSign(name, x, y, z){ sign = { x: x, y: y, z: z }; $('sign').textContent = name; $('sign').hidden = false; clearTimeout(signOff); signOff = setTimeout(function(){ sign = null; $('sign').hidden = true; }, 3200); map3.redraw(); }
 function pinTo(el, x, y, z, min){ var p = map3.project(x, y, z); if(p && min) p.y = Math.max(min, p.y); if(p) el.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) scale(var(--pin, 1))'; }
 // Place names over the campus: the important ones first, and none on top of another.
@@ -221,8 +252,10 @@ function drawNames(){
     n.el.style.visibility = ok ? '' : 'hidden';
   });
 }
-function showNames(){ $('namesBtn').hidden = !map3;  var on = !!map3 && (namesOn || openId === 'map'); $('names').hidden = !on; $('namesBtn').setAttribute('aria-pressed', namesOn); if(on) map3.redraw(); }
-function onFrame(){ drawNames();  if(spot && places[spot]) pinTo($('pin'), places[spot][1], map3.roof(places[spot][1], places[spot][2]) + 2, places[spot][2], innerHeight < 700 && innerWidth < 760 ? 122 : 156); if(sign) pinTo($('sign'), sign.x, sign.y, sign.z); }
+function showNames(){ $('namesBtn').hidden = !map3 || !!indoors; var on = !!map3 && !indoors && (namesOn || openId === 'map'); $('names').hidden = !on; $('namesBtn').setAttribute('aria-pressed', namesOn); if(on) map3.redraw(); }
+function onFrame(){
+  if(indoors){ var m = map3.rooms()[roomOf(indoors)].me; if(!$('pin').hidden) pinTo($('pin'), m[0], m[1] + 3.4, m[2], innerHeight < 700 && innerWidth < 760 ? 122 : 156); return; }
+  drawNames();  if(spot && places[spot]) pinTo($('pin'), places[spot][1], map3.roof(places[spot][1], places[spot][2]) + 2, places[spot][2], innerHeight < 700 && innerWidth < 760 ? 122 : 156); if(sign) pinTo($('sign'), sign.x, sign.y, sign.z); }
 function startMap(){
   fetch('/home/campus.json').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
     places = d.places; map3 = WORLD; d.kinds.forEach(function(k){ looks[k[0]] = looks[k[0]] || k; });
@@ -752,7 +785,7 @@ function route(first){
   if(id){ heading(BY_ID[id]); $('appBody').__h = null; }
   renderAll(); showNames(); if(map3) map3.rest(!!openId); if(id) $('appBody').scrollTop = 0; scrollTo(0, id ? 0 : homeY);
   if(first) return;
-  if(id) lookAt(openPlace(), 1000); else if(!map3 || !map3.running()) lookAt(places[spot] ? spot : null, 900);
+  if(id) lookAt(openPlace(), 1000); else if(!map3 || !map3.running()){ lookAt(places[spot] ? spot : null, 900); arrived(spot); }
   if(id === 'find') $('find').focus(); else if(id && !$('panel').contains(document.activeElement)) $('appTitle').focus({ preventScroll: true }); else if(from){ tile = $('tiles').querySelector('[data-id="' + from + '"]'); if(tile) tile.focus({ preventScroll: true }); }
   if(id && !from && box && box.width && !calm){   // the block you hit grows into its app
     var p = $('panel').getBoundingClientRect(), s = box.width / p.width;
@@ -770,6 +803,7 @@ function init(){
     if(f && f !== b && f.matches('input, textarea, select') && $('appBody').contains(f)) f.blur();   // Safari keeps the field focused after a button is pressed
     if(appClick(b, act)) return;
     if(b.hasAttribute('data-day')) go(+b.getAttribute('data-day'));
+    else if(b.id === 'roomBtn'){ if(indoors){ stayOut = true; var at = indoors; leaveRoom(); lookAt(at, 0); roomUi(); } else { stayOut = false; enterRoom(roomHere()); } }
     else if(b.id === 'namesBtn'){ namesOn = !namesOn; showNames(); }
     else if(b.id === 'wx'){ SKY.next(); moveTime(); }
     else if(b.id === 'backNow'){ view = { iso: E.todayISO(), t: null }; renderAll(); }

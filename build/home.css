@@ -15,7 +15,8 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 /* ---- sky and campus ---- */
 #sky{ position:fixed; inset:0; overflow:hidden; background:linear-gradient(var(--sky1), var(--sky2)); }
 #world{ position:fixed; inset:0; width:100%; height:100%; opacity:0; transition:opacity .5s; cursor:grab; touch-action:none; }
-#world.in{ opacity:1; }
+#world.in{ opacity:1; } #world.dip{ opacity:0; transition-duration:.22s; }
+#world.room{ background:radial-gradient(120% 90% at 50% 40%, #7487c4, #3e4a86 75%); }
 .pin, .sign{ position:fixed; left:0; top:0; pointer-events:none; z-index:1; }
 .pin b, .pin span, .sign{ font-family:var(--pix); font-weight:400 !important; white-space:nowrap; }
 .pin b{ position:absolute; bottom:44px; left:0; transform:translateX(-50%); background:#ffd21f; color:var(--ink); font-size:27px; line-height:1; padding:7px 14px 10px; text-align:center; clip-path:polygon(0 5px, 5px 5px, 5px 0, calc(100% - 5px) 0, calc(100% - 5px) 5px, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 5px calc(100% - 5px), 0 calc(100% - 5px)); }
@@ -168,10 +169,10 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 @media (prefers-reduced-motion:reduce){ .book{ transition:none; } }
 /* the hostel picker */
 #hostels{ border:0; padding:0; margin:auto; width:min(860px, 100vw - 24px); max-width:none; max-height:calc(100dvh - 24px); overflow:auto; background:none; color:var(--ink); } #hostels::backdrop{ background:#14143099; } #hostels .in{ padding:28px 30px 26px; } #hostels h1{ font:400 40px/1.05 var(--pix); margin:0 0 6px; } #hostels p{ margin:0 0 20px; }
-.hostels{ display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; } .hostels button{ border:0; background:#bfe3fb; padding:16px 12px 0; cursor:pointer; color:var(--ink); --n:5px; clip-path:var(--notch); display:grid; gap:0; justify-items:center; } .hostels svg{ width:min(100%, 190px); height:auto; display:block; transition:transform .12s; } .hostels b{ width:calc(100% + 24px); padding:9px 4px 13px; background:#6fbf45; font:400 23px/1.1 var(--pix); } .hostels button:hover svg{ transform:translateY(-4px); } .hostels button:hover, .hostels button:focus-visible{ background:#ffe88a; } .hostels [aria-pressed="true"] b{ background:var(--ink); color:#fff; }
+.hostels{ display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; } .hostels button{ border:0; background:#bfe3fb; padding:0; cursor:pointer; color:var(--ink); --n:5px; clip-path:var(--notch); display:grid; gap:0; justify-items:center; } .hostels .pic{ display:grid; justify-items:center; width:100%; aspect-ratio:260 / 170; overflow:hidden; } .hostels canvas{ width:100%; height:100%; display:block; transition:transform .25s; } .hostels svg{ width:min(82%, 190px); height:auto; display:block; align-self:end; } .hostels b{ width:100%; padding:9px 4px 13px; background:#6fbf45; font:400 23px/1.1 var(--pix); } .hostels button:hover canvas{ transform:scale(1.06); } .hostels button:hover, .hostels button:focus-visible{ background:#ffe88a; } .hostels [aria-pressed="true"] b{ background:var(--ink); color:#fff; }
 #hostels .acts{ display:flex; gap:22px; align-items:center; margin-top:22px; }
-@media (max-width:600px){ #hostels .in{ padding:20px 16px; } #hostels h1{ font-size:31px; } .hostels{ grid-template-columns:1fr 1fr; gap:10px; } .hostels button{ padding-top:11px; } .hostels svg{ width:min(100%, 128px); } }
-@media (prefers-reduced-motion:reduce){ .hostels svg{ transition:none; } }
+@media (max-width:600px){ #hostels .in{ padding:20px 16px; } #hostels h1{ font-size:31px; } .hostels{ grid-template-columns:1fr 1fr; gap:10px; } }
+@media (prefers-reduced-motion:reduce){ .hostels canvas{ transition:none; } }
 /* the day card slides down and leaves the campus the whole screen */
 #home{ transition:transform .32s cubic-bezier(.2,.8,.3,1); } #home.drag{ transition:none; } .now{ touch-action:none; } .now .in{ user-select:none; -webkit-user-select:none; }
 #grab{ flex:1 0 100%; height:20px; margin:-8px 0 -4px; padding:0; border:0; background:none; cursor:grab; touch-action:none; } #grab i{ display:block; width:52px; height:6px; margin:auto; background:#1c1b3a; opacity:.55; } #grab:hover i, #home.down #grab i{ opacity:1; }
