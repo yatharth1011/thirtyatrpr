@@ -103,7 +103,7 @@ def fine(x0, y0, x1, y1, lo, hi, k):   # like deck, but down to a tenth of a met
 ox, oy = xy(30.9735, 76.4590, 18); OX, OY = int(ox * 256) + 1100, int(oy * 256) + 300
 def P(q): x, y = xy(q['lat'], q['lon'], 18); return x * 256 - OX, y * 256 - OY
 pl = {p[0]: p for p in geo.PL}
-AT = dict(util=(930, 968, 902, 969), sac=(925, 925, 902, 921), sbi=(938, 945, 902, 945.5), badm=(332, 1053, 362, 1109), mandir=(2146, 934, 2146, 945), bake=(1126.5, 856, 1152, 856), chai=(1921, 833, 1921, 848), amul=(718.5, 1194, 718.5, 1184), bom=(643.5, 867, 643.5, 857), burger=(812, 943, 812, 956), maggi=(815, 906, 836, 906), kerala=(770, 1083.5, 746, 1083.5), juice=(770, 1095, 746, 1095), cafe=(770, 1106.5, 746, 1106.5), lhc=(1320, 955, 1267, 906))
+AT = dict(util=(930, 968, 905.5, 969), sac=(925, 925, 905.5, 921), sbi=(938, 945, 905.5, 969), badm=(332, 1053, 362, 1109), mandir=(2146, 934, 2146, 945), bake=(1126.5, 856, 1152, 856), chai=(1921, 833, 1921, 848), amul=(718.5, 1194, 718.5, 1184), bom=(643.5, 867, 643.5, 857), burger=(812, 943, 812, 956), maggi=(815, 906, 836, 906), kerala=(770, 1083.5, 746, 1083.5), juice=(770, 1095, 746, 1095), cafe=(770, 1106.5, 746, 1106.5), lhc=(1320, 955, 1267, 906))
 for i, q in AT.items(): pl[i] = pl[i][:4] + type(pl[i])(q) + pl[i][8:]
 def near(poly, ids):
     x = sum(p[0] for p in poly) / len(poly); y = sum(p[1] for p in poly) / len(poly)
@@ -265,17 +265,28 @@ Z = 1   # Utility: a row of slanted roof lights behind the parapet makes its saw
 for y in range(906, 1008, 15):
     for q in range(5): deck(911, y + q * 2.25, 933, y + q * 2.25 + 2.25, 2, 2.125 + q * .125, 'misc2')
 fine(910.2, 939.5, 911, 951.5, 1.3, 1.8, 'sign'); sign(910.2, 945.5, 1.55, 'w', 1.9, .46, ['SBI'], '#2f84c0', '#ffffff', to=32)
-# Its entrances are all on the west, toward Chintpurni (Yatharth): the Student Activity Centre's two big ones, and SBI's small one under its board between them.
-# Paved strips cross the lawn to them from the road, as on the satellite view; which strip leads where is a guess.
-for y, w, h in ((969, 3.8, 1.95), (945.5, 2.6, 1.24), (921, 3.8, 1.95)):
+# Its only entrances are the Student Activity Centre's two big ones, on the west, toward Chintpurni; SBI is inside and has no door of its own.
+# The building is raised, with steps up to each gate and a wheelchair ramp beside it, on opposite sides of the two gates (all Yatharth).
+# Paved strips cross the lawn to them from the road, as on the satellite view. How high it is and which gate's ramp goes which way are guesses.
+STAND = []   # where a walker stands higher: x0, y0, x1, y1 and the height, in blocks
+def stand(x0, y0, x1, y1, h): STAND.append((x0, y0, x1, y1, h))
+SACH = .1875; fine(908.4, 903, 911.4, 1008, 0, SACH, 'slab')
+for y, d in ((921, -1), (969, 1)):
+    w, n = 3.8, 4; e = (2 * w - 2) / n; z = SACH
     ground(16 + kind('slab'), polys=[R(896, y - 4.5, 912, y + 4.5)])
-    fine(909.4, y - w, 911.4, y + w, 0, h, 'lines'); fine(909.2, y - w + .8, 909.4, y + w - .8, .06, 1.02, 'kyellow')
-    n = 4 if w > 3 else 2; e = (2 * w - 2) / n
-    for q in range(n): fine(909, y - w + 1.1 + q * e, 909.2, y - w + .9 + (q + 1) * e, .09, .74, 'kdark'); fine(909, y - w + 1.1 + q * e, 909.2, y - w + .9 + (q + 1) * e, .79, .97, 'kdark')
-    fine(907.4, y - w, 909.4, y + w, 0, .06, 'misc2')
-    if w > 3:
-        fine(904.4, y - w - .6, 909.4, y + w + .6, 1.2, 1.3, 'lines')
-        for v in (y - w, y + w - .5): fine(904.9, v, 905.4, v + .5, 0, 1.2, 'steel')
+    fine(903.6, y - 4.4, 909.4, y + 4.4, 0, z, 'slab'); stand(903.6, y - 4.4, 911.4, y + 4.4, z)
+    for q in (1, 2): fine(903.6 - q * .9, y - 4.4, 904.5 - q * .9, y + 4.4, 0, z - q * z / 3, 'slab'); stand(903.6 - q * .9, y - 4.4, 904.5 - q * .9, y + 4.4, z - q * z / 3)
+    fine(909.4, y - w, 911.4, y + w, z, 2.1, 'lines'); fine(909.2, y - w + .8, 909.4, y + w - .8, z, z + 1.02, 'kyellow')
+    for q in range(n):
+        for lo, hi in ((.06, .74), (.79, .97)): fine(909, y - w + 1.1 + q * e, 909.2, y - w + .9 + (q + 1) * e, z + lo, z + hi, 'kdark')
+    fine(904.2, y - 4.4, 909.4, y + 4.4, z + 1.2, z + 1.3, 'lines')
+    for v in (y - w, y + w - .5): fine(904.9, v, 905.4, v + .5, z, z + 1.2, 'steel')
+    for q in range(16):   # the ramp runs down along the front wall, between two rails
+        a, b = sorted((y + d * (4.4 + q * .75), y + d * (5.15 + q * .75))); t = z * (1 - (q + .5) / 16)
+        fine(904.6, a, 907.8, b, 0, t, 'concrete')
+        for x in (904.6, 907.6):
+            fine(x, a, x + .2, b, t + .28, t + .31, 'steel')
+            if q % 5 == 0: fine(x, a + .2, x + .2, a + .4, t, t + .28, 'steel')
 # The Lecture Hall Complex (S. Radhakrishnan Complex), read off Google's 2026 imagery: five blue-grey pitched roofs with bright blue
 # eaves, all running north-west to south-east, over plain walls. Its porch is on the north-west end of the longest one and carries the
 # name; the circle stands to the left of it: a low wall, a long opening and a white band, all bending round a small open court.
@@ -561,7 +572,16 @@ def court(k, x0, y0, x1, y1, net=True, vert=False, hoops=False):
 surface('hardg', polys=[R(1387, 1902, 1437, 1977), R(1350, 1976, 1437, 2052)])   # green surrounds, blue courts
 court('clay', 1325, 1908, 1384, 1974); court('hard', 1390, 1908, 1431, 1974, False, hoops=True); court('hard', 1355, 1979, 1390, 2046); court('hard', 1395, 1979, 1430, 2046)
 court('pitch', 750, 915, 790, 979); court('clay', 750, 981, 790, 1022); court('slab', 646, 778, 676, 846, False, hoops=True); court('slab', 678, 778, 708, 846, False, hoops=True); court('clay', *geo.FCOURT)
-surface('slab', polys=[geo.BSLAB]); ground(16 + kind('hardg'), .35, polys=[geo.BC[0]])
+surface('slab', polys=[geo.BSLAB]); 
+# Brahmaputra's badminton court, tilted like the yard's wall (its place and tilt from the satellite view). world.js paints the slab and the
+# lines to real size; here are only the posts and the net, 1.55 m high.
+b_ = np.array([.9063, .4226])
+for q in range(24):
+    x, y = np.array([331.5, 1053]) + b_ * (q - 12) * .497
+    fine(x, y - .1, x + .5, y + .15, .47, .505, 'lines')
+    for z in (.26, .33, .4): fine(x, y - .06, x + .5, y + .13, z, z + .032, 'kdark')
+    if q % 3 == 0: fine(x, y - .06, x + .19, y + .13, .26, .47, 'kdark')
+for q in (-12.4, 12): x, y = np.array([331.5, 1053]) + b_ * q * .497; fine(x, y - .15, x + .3, y + .2, 0, .52, 'steel')
 for x0, k in ((964, 'hard'), (890, 'pitch')):   # the courts between Raavi's wings
     m = (cover(polys=[R(x0, 1156, x0 + 16, 1190)]) > .5) & (hgt == 0); mat[m] = 16 + kind(k)
 # buses and cars; every car park gets a few
@@ -584,8 +604,6 @@ def table(x, y, top, board='maroon', leg='kdark'):   # a table for four, a bench
     for q in (-2.2, 1.6): fine(x - 1.2, y + q, x + 1.2, y + q + .6, .12, .16, 'wood'); fine(x + q, y - 1.2, x + q + .6, y + 1.2, .12, .16, 'wood'); [(fine(x + e, y + q + .2, x + e + .2, y + q + .4, 0, .12, leg), fine(x + q + .2, y + e, x + q + .4, y + e + .2, 0, .12, leg)) for e in (-1.1, .9)]
     for q in range(5): fine(x - 2.6 + q * .56, y - 2.6 + q * .56, x + 2.6 - q * .56, y + 2.6 - q * .56, .69 + q * .0625, .75 + q * .0625, top)
 # These three stand on a raised base, with stairs up to them (Yatharth). `base` is the floor, `stairs` go down from it; STAND tells a walker how high to stand.
-STAND = []
-def stand(x0, y0, x1, y1, h): STAND.append((x0, y0, x1, y1, h))
 def base(x0, y0, x1, y1, h, k='slab'): fine(x0, y0, x1, y1, 0, h, k); stand(x0, y0, x1, y1, h)
 def stairs(x, y0, y1, h, n, run=.8, k='slab', south=False):   # n steps going down east from x between y0 and y1, or going down south from y = x between them
     for q in range(1, n + 1):
