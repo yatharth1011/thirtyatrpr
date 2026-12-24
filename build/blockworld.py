@@ -265,9 +265,9 @@ Z = 1   # Utility: a row of slanted roof lights behind the parapet makes its saw
 for y in range(906, 1008, 15):
     for q in range(5): deck(911, y + q * 2.25, 933, y + q * 2.25 + 2.25, 2, 2.125 + q * .125, 'misc2')
 fine(910.2, 939.5, 911, 951.5, 1.3, 1.8, 'sign'); sign(910.2, 945.5, 1.55, 'w', 1.9, .46, ['SBI'], '#2f84c0', '#ffffff', to=32)
-# Its entrances are all on the west, toward Chintpurni (Yatharth): the main one, SBI's under its board, and the Student Activity Centre's.
+# Its entrances are all on the west, toward Chintpurni (Yatharth): the Student Activity Centre's two big ones, and SBI's small one under its board between them.
 # Paved strips cross the lawn to them from the road, as on the satellite view; which strip leads where is a guess.
-for y, w, h in ((969, 3.8, 1.95), (945.5, 2.6, 1.24), (921, 2.6, 1.5)):
+for y, w, h in ((969, 3.8, 1.95), (945.5, 2.6, 1.24), (921, 3.8, 1.95)):
     ground(16 + kind('slab'), polys=[R(896, y - 4.5, 912, y + 4.5)])
     fine(909.4, y - w, 911.4, y + w, 0, h, 'lines'); fine(909.2, y - w + .8, 909.4, y + w - .8, .06, 1.02, 'kyellow')
     n = 4 if w > 3 else 2; e = (2 * w - 2) / n
@@ -342,14 +342,21 @@ def painted(pid, x0, x1, lines):   # x0..x1: the stretch of map where that wing'
 painted('chenab', 180, 260, ['चिनाब', 'छात्रावास', 'CHENAB', 'HOSTEL']); painted('beas', 400, 480, ['ब्यास', 'छात्रावास', 'BEAS', 'HOSTEL']); painted('satluj', 700, 780, ['सतलुज', 'छात्रावास', 'SUTLEJ', 'HOSTEL'])
 # Chintpurni's is at the top right of its east face, the one you see behind Nescafe: silver on brown like Chenab's (Yatharth).
 fine(717.5, 919.7, 718.6, 933.5, 1.98, 3.04, 'lines'); sign(718.6, 926.6, 2.5, 'e', 2.1, .6, ['चिंतपूर्णी छात्रावास', 'CHINTPURNI HOSTEL'], '#4a2023', 'silver', to=32)
-# Brahmaputra's north wing ends in a plain bay beside the tin entrance: cream, with a brown band at every floor between brown corner columns.
-# The name is on the second panel up and faces the way the tin entrance does, east (Yatharth's photo and words).
-fine(359, 1087, 376.2, 1101.2, 0, 5.1, 'lines')
-for q in range(1, 6): fine(358.8, 1086.8, 376.4, 1101.4, q - .09, q + .09 + .03 * (q == 5), 'bronze')
-for x in (358.6, 375): 
-    for y in (1086.6, 1100): fine(x, y, x + 1.6, y + 1.6, 0, 5.18, 'bronze')
+# Both of Brahmaputra's wings end, at each end of their road side, in a plain bay: cream, with a brown band at every floor between brown
+# corner columns (the user's photo). The name is on the second panel up of the one beside the tin entrance and faces the way that does, east.
+def bay_(x0, y0, x1, y1):
+    fine(x0, y0, x1, y1, 0, 5.1, 'lines')
+    for q in range(1, 6): fine(x0 - .2, y0 - .2, x1 + .2, y1 + .2, q - .09, q + .09 + .03 * (q == 5), 'bronze')
+    for x in (x0 - .4, x1 - 1.2):
+        for y in (y0 - .4, y1 - 1.2): fine(x, y, x + 1.6, y + 1.6, 0, 5.18, 'bronze')
+for q in ((359, 1087, 376.2, 1101.2), (384, 1031.6, 402.8, 1048), (335, 1121.6, 352.2, 1135), (309, 1168.4, 327, 1181.2)): bay_(*q)
 sign(376.2, 1094.1, 1.5, 'e', 1.86, .54, ['ब्रह्मपुत्र छात्रावास', 'BRAHMAPUTRA HOSTEL'], '#4a2023', 'silver', to=32)
-fine(322, 1125, 339, 1137, 5, 5.9, 'bronze'); fine(321.6, 1124.6, 339.4, 1137.4, 5.9, 5.98, 'lines')   # the raised block at the near end of the south wing's roof
+# On the roofs: a stair head right above the glass strip and the dark panel, with a brown block behind it, a big cream box at the north end,
+# and a brown block at the near end of the south wing.
+fine(361, 1064, 380.4, 1077, 5, 5.94, 'bronze'); fine(360.6, 1063.4, 381, 1077.6, 5.94, 6.03, 'lines')
+for y in (1063.4, 1072.6, 1076.8): fine(379.8, y, 381, y + .8, 5, 5.94, 'lines')
+fine(380.4, 1073.4, 380.7, 1076.8, 5.05, 5.94, 'kdark'); fine(380.4, 1065, 380.7, 1066.9, 5.28, 5.68, 'lines'); fine(380.7, 1065.2, 380.9, 1066.7, 5.32, 5.64, 'kdark')
+fine(366, 1053, 377, 1063.4, 5, 5.8, 'bronze'); fine(373, 1034.5, 394, 1050, 5, 6.25, 'lines'); fine(317, 1125, 334, 1137, 5, 5.9, 'bronze')
 # Teal name boards by the road, each on a grey foot.
 def totem(x, y, face, lines):
     a, b = (3, .5) if face == 'n' else (.5, 3); fine(x - a, y - b, x + a, y + b, 0, .25, 'slab'); fine(x - a, y - b, x + a, y + b, .25, 1, 'teal')
