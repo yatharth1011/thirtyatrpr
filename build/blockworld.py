@@ -103,7 +103,7 @@ def fine(x0, y0, x1, y1, lo, hi, k):   # like deck, but down to a tenth of a met
 ox, oy = xy(30.9735, 76.4590, 18); OX, OY = int(ox * 256) + 1100, int(oy * 256) + 300
 def P(q): x, y = xy(q['lat'], q['lon'], 18); return x * 256 - OX, y * 256 - OY
 pl = {p[0]: p for p in geo.PL}
-AT = dict(mandir=(2146, 934, 2146, 945), bake=(1126.5, 856, 1150, 856), chai=(1921, 833, 1921, 848), amul=(718.5, 1194, 709, 1194), bom=(643.5, 867, 643.5, 857), burger=(817, 943, 817, 955), maggi=(815, 906, 826, 906), kerala=(770, 1083.5, 746, 1083.5), juice=(770, 1095, 746, 1095), cafe=(770, 1106.5, 746, 1106.5), lhc=(1320, 955, 1267, 906))
+AT = dict(mandir=(2146, 934, 2146, 945), bake=(1126.5, 856, 1152, 856), chai=(1921, 833, 1921, 848), amul=(718.5, 1194, 709, 1194), bom=(643.5, 867, 643.5, 857), burger=(812, 943, 812, 956), maggi=(815, 906, 836, 906), kerala=(770, 1083.5, 746, 1083.5), juice=(770, 1095, 746, 1095), cafe=(770, 1106.5, 746, 1106.5), lhc=(1320, 955, 1267, 906))
 for i, q in AT.items(): pl[i] = pl[i][:4] + type(pl[i])(q) + pl[i][8:]
 def near(poly, ids):
     x = sum(p[0] for p in poly) / len(poly); y = sum(p[1] for p in poly) / len(poly)
@@ -549,16 +549,37 @@ def table(x, y, top, board='maroon', leg='kdark'):   # a table for four, a bench
     fine(x - 1.2, y - 1.2, x + 1.2, y + 1.2, .21, .25, board); fine(x - .2, y - .2, x + .2, y + .2, 0, .72, 'kdark')
     for q in (-2.2, 1.6): fine(x - 1.2, y + q, x + 1.2, y + q + .6, .12, .16, 'wood'); fine(x + q, y - 1.2, x + q + .6, y + 1.2, .12, .16, 'wood'); [(fine(x + e, y + q + .2, x + e + .2, y + q + .4, 0, .12, leg), fine(x + q + .2, y + e, x + q + .4, y + e + .2, 0, .12, leg)) for e in (-1.1, .9)]
     for q in range(5): fine(x - 2.6 + q * .56, y - 2.6 + q * .56, x + 2.6 - q * .56, y + 2.6 - q * .56, .69 + q * .0625, .75 + q * .0625, top)
-# Nescafe, also Maggi Point: a brown hut with red-orange window frames under one flat roof, open to the east.
-hut(810.5, 898.5, 820.5, 913.5, 1.25, 'cocoa', 'cocoa'); deck(820.5, 900, 823.5, 912, 1, 1.25, 'cocoa'); fine(823.5, 899.6, 824, 912.4, .94, 1.34, 'cocoa'); sign(824.1, 906, 1.14, 'e', 1.9, .32, ['#nescafe'], '#c8161d', '#ffffff', to=32); table(832.5, 904, 'maroon')
+# These three stand on a raised base, with stairs up to them (Yatharth). `base` is the floor, `stairs` go down from it; STAND tells a walker how high to stand.
+STAND = []
+def stand(x0, y0, x1, y1, h): STAND.append((x0, y0, x1, y1, h))
+def base(x0, y0, x1, y1, h, k='slab'): fine(x0, y0, x1, y1, 0, h, k); stand(x0, y0, x1, y1, h)
+def stairs(x, y0, y1, h, n, run=.8, k='slab', south=False):   # n steps going down east from x between y0 and y1, or going down south from y = x between them
+    for q in range(1, n + 1):
+        a, z = x + (q - 1) * run, h * (n + 1 - q) / (n + 1); b = (y0, a, y1, a + run) if south else (a, y0, a + run, y1); fine(*b, 0, z, k); stand(*b, z)
+def lifted(n, m, h):   # raise everything drawn since those marks
+    for d in decks[n:]: d[4] += h * 4; d[5] += h * 4
+    for q in SIGNS[m:]: q[1] = round(q[1] + h, 3)
+# Nescafe, also Maggi Point: a brown hut with red-orange window frames, open to the east. Its one flat roof carries on far out in front as a
+# shed on two posts. Under it a bench like the Rose Garden's on each side, facing each other, each with a table before it, and a wide way
+# between them up the stairs to the counter. The table with the pointed roof is out on the grass (all Yatharth).
+base(809, 897, 832.5, 915, .1875); n0, m0 = len(decks), len(SIGNS)
+fine(810.5, 898.5, 820.5, 913.5, 0, 1.25, 'cocoa'); fine(809, 896.7, 833, 915.3, 1.25, 1.5, 'cocoa'); fine(820.5, 901.5, 821.7, 910.5, .3, .345, 'wood')
+for y in (897.6, 913.8): fine(831.2, y, 831.8, y + .6, 0, 1.25, 'kdark')
+for y, d in ((899, 1), (913, -1)):   # the back rest is on the outside, the table toward the middle
+    f = lambda x0, a, x1, b, lo, hi, k: fine(x0, min(y + a * d, y + b * d), x1, max(y + a * d, y + b * d), lo, hi, k)
+    f(823.6, 0, 829.6, .9, .12, .16, 'wood'); f(823.6, -.2, 829.6, 0, .12, .3, 'wood'); f(823.8, 1.6, 829.4, 3, .21, .25, 'maroon')
+    for x in (824, 828.9): f(x, 0, x + .3, .9, 0, .12, 'kdark'); f(x, 2.1, x + .3, 2.5, 0, .21, 'kdark')
+for y in (902, 910): fine(826.2, y - .3, 826.8, y + .3, 1.21, 1.25, 'bulb')
+fine(833, 899.6, 833.4, 912.4, 1.18, 1.58, 'cocoa'); sign(833.5, 906, 1.38, 'e', 1.9, .32, ['#nescafe'], '#c8161d', '#ffffff', to=32)
+lifted(n0, m0, .1875); stairs(832.5, 902, 910, .1875, 2); table(845, 908, 'maroon')
 # Burger House, from the user's photo of its front (south): a black printed wall with the logo, the food and gold chevrons, a glowing navy board
 # over the left half, steps up to a door beside a yellow poster, an air conditioner in the wall, a blue bin at the right end, a red carpet.
-hut(809, 936.5, 825, 948, 1.15, 'lines', 'slab'); surface('strips', polys=[R(806, 948, 832, 967)])
+n0, m0 = len(decks), len(SIGNS); hut(809, 936.5, 825, 948, 1.15, 'lines', 'slab'); surface('strips', polys=[R(806, 948, 832, 967)])
 fine(809, 948, 825, 949, 0, 1.15, 'kdark'); fine(808.6, 949, 818, 949.5, .94, 1.15, 'kdark')
-for q in range(3): fine(809, 949, 815, 952 - q * .9, q * .05, (q + 1) * .05, 'slab')
 sign(820, 949.1, .56, 's', 1.62, .96, ['#wall'], '#0e0e10', '#ffffff', to=32); sign(812, 949.1, .5, 's', .98, .68, ['#door'], '#0e0e10', '#ffffff', to=32)
 sign(813.3, 949.6, 1.045, 's', 1.5, .21, ['#name'], '#0b1838', '#ffffff', to=32)
 fine(818.3, 949, 819.9, 950.2, .56, .76, 'lines'); fine(825, 945.6, 825.8, 947.4, .72, .98, 'lines')
+lifted(n0, m0, .125); base(808.2, 935.7, 825.8, 949.8, .1875); fine(809, 949.8, 815, 951, 0, .28, 'slab'); stand(809, 949.2, 815, 951, .28); stairs(951, 809, 815, .28, 4, south=True)
 fine(826.2, 949.4, 828, 951.2, .22, .6, 'kblue'); fine(826, 949.2, 828.2, 951.4, .6, .66, 'kblue')
 for x in (826.4, 827.5): fine(x, 950, x + .3, 950.6, 0, .22, 'steel')
 fine(815.5, 951, 825, 954.5, 0, .035, 'maroon')
@@ -589,9 +610,10 @@ hut(714, 1190.5, 723, 1197.5, 1.25, 'kred', 'kred', 0); deck(712.5, 1191.5, 714,
 for y in (1188, 1200): deck(711, y, 712.5, y + 1.5, 0, .25, 'kblue')
 # BoM Express, a kiosk facing the road by Satluj; Bake-o-Mocha, a long glass cafe under a full cream roof, sloping both ways from a ridge along the middle, its door on the east.
 hut(638, 863, 649, 872, 1.25, 'lines', 'lines'); deck(639.5, 861.5, 647.5, 863, .5, 1, 'kdark'); deck(638, 860, 649, 863, 1.25, 1.5, 'wood')
-deck(1108.5, 847, 1144.5, 865, 0, 1.5, 'bakery'); deck(1144.5, 853, 1146, 859, 0, 1.25, 'kdark'); surface('maroon', polys=[R(1145, 849, 1157, 863)])
+n0, m0 = len(decks), len(SIGNS); deck(1108.5, 847, 1144.5, 865, 0, 1.5, 'bakery'); deck(1144.5, 853, 1146, 859, 0, 1.25, 'kdark'); surface('maroon', polys=[R(1145, 849, 1157, 863)])
 for q in range(14): fine(1106.5, 845 + q * .75, 1147, 867 - q * .75, 1.5 + q * .07, 1.57 + q * .07, 'cream')   # both slopes of the roof, up to a ridge along the middle
 sign(1147.5, 856, 1.62, 'e', 2.1, .3, ['BAKE-O-MOCHA'], '#23262c', '#ff9a3c')
+lifted(n0, m0, .1875); base(1107.3, 845.8, 1148.4, 866.2, .1875); stairs(1148.4, 851.5, 860.5, .1875, 2)
 # Chai Sutta Bar, from the user's night photo: brown walls of upright slats without windows, a low-pitched red tin roof with a red edge, on a
 # concrete base wider than the hut. Open to the south, strung with lights. East of it, tables on paving under the trees.
 fine(1911.5, 822.5, 1929, 843.5, 0, .07, 'slab'); fine(1915, 826, 1927.5, 840, .07, .98, 'slat')
@@ -731,6 +753,7 @@ RISE = []; mat[at(826, 571, 838, 896) & flat] = ROAD
 def rise(x0, y0, x1, y1, k): fine(x0, y0, x1, y1, 0, k / 32, 'concrete'); RISE.append([round((x0 - X0) / C, 2), round((y0 - Y0) / C, 2), round((x1 - X0) / C, 2), round((y1 - Y0) / C, 2), round(k / 32, 3)])
 for q in range(10): rise(826, 641 - (q + 1) * 7, 838, 641 - q * 7, q + 1); rise(816 - (q + 1) * 9, 557.5, 816 - q * 9, 571, 10 - q); rise(848 + q * 9, 557, 848 + (q + 1) * 9, 570, 10 - q)
 rise(816, 557, 848, 571, 10)
+for x0, y0, x1, y1, h in STAND: RISE.append([round((x0 - X0) / C, 2), round((y0 - Y0) / C, 2), round((x1 - X0) / C, 2), round((y1 - Y0) / C, 2), round(h, 3)])
 for q in range(108):
     y = 571 + q * 3; h = max(0, min(10, math.ceil((641 - y) / 7))) / 32; k = 'lines' if q % 2 else 'kdark'
     for x in (825.4, 838):
