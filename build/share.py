@@ -82,7 +82,16 @@ WANT = ('buildDays groupTimeline groupShortNames loadGroups saveGroups searchRos
         'kpTouch kzCourse kzRoadmapHref renderCourseChecklist dayBusyMinutes heatLevel toMin overlaySig OVERLAY_CACHE_KEY').split()
 ALSO = ['window.__toggleKaizen', 'window.__toggleCourseItem', 'window.__setKaizenPref', 'window.__kzPromo', 'window.__kpLink', 'window.__ssMissed', 'window.__ssCancel', 'window.__ssUnmiss',
         'on thirty:kaizen', 'on thirty:kaizen-status', 'on thirty:kaizen-users', 'on thirty:kaizen-private']
+def no_tdx(js):
+    """The new version carries no TDX: its link, its panel and its status check are cut out. The dashboard keeps them."""
+    for cut, put in ((r"  var isTdxUser = [^\n]*\n", ""), (r"\n[^\n]*\(!isTdxUser \? '' : '<a [^\n]*</a>'\)\+(?=\n)", ""),
+                     (r"\+\n    \(!isTdxUser \? '' : '<div class=\"kz-sec kz-tdx\".*?\n    '</div>'\);\n  if\(isTdxUser .*?\n  \}\n(?=\})", ";\n")):
+        js, n = re.subn(cut, lambda m: put, js, flags=re.S)
+        if n != 1: raise SystemExit('share.py: the TDX part of app3.js has changed; update no_tdx')
+    if re.search('tdx', js, re.I): raise SystemExit('share.py: some TDX code is left on the new home page')
+    return js
 def home_shared(app_js):
+    app_js = no_tdx(app_js)
     return ('var SHARED = function(HOOK){\n\'use strict\';\n'
             'var state = { student: null, loginEntry: null, DAYS: [], TODAY: null, activeIdx: 0 }, calState = { open: false }, els = {};\n'
             "var settings = { arrive: '07:45', prep: 75, buffer: 10, sleepTarget: 7.5, winddown: 30 };\n"

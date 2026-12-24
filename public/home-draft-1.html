@@ -2365,7 +2365,6 @@ function kzWidget(){
   // Kaizen roadmap's own student also gets the roadmap sections and the sync chips.
   var own = state.student && state.student.entry === state.loginEntry;
   var mine = own && c && c.students.indexOf(state.loginEntry) !== -1;
-  var isTdxUser = !!(state.loginEntry && state.loginEntry.toUpperCase() === '2026AIB1099');
   var today = todayISO(), ssp = ssPrefs(), goal = ssp.min;
   // Self-study off: the card pitches the feature instead (until "hide"); hidden + off = no card for non-members.
   var promoHidden = false;
@@ -2450,7 +2449,6 @@ function kzWidget(){
       (window.__kzCloudStatus === 'on' ? '<span class="kz-sync on" style="margin-left:0" title="Private cloud copy — phone and PC">cloud ✓</span>' :
         '<button class="kz-btn" style="margin-left:0;padding:1px 8px;font-size:9.5px" onclick="window.__kzCloudSignIn && window.__kzCloudSignIn()" title="Sign in with your @iitrpr.ac.in Google account to sync Kaizen (DSA included) between phone and PC">'+
           (window.__kzCloudStatus === 'wrong-account' ? 'wrong account — sign in' : 'sign in to sync')+'</button>')+
-      (!isTdxUser ? '' : '<a href="http://127.0.0.1:8840/" target="_blank" rel="noopener" class="kz-sync on" style="margin-left:0;text-decoration:none;color:inherit;font-weight:700;" title="TDX Reality Engine (Local / Cloud)">tdx ⚡</a>')+
     '</div>')+
     (promo ? '<div class="kz-sec kz-promo">'+
       '<div class="kz-promo-tag">new &middot; self-study</div>'+
@@ -2480,29 +2478,7 @@ function kzWidget(){
       '<div class="kz-label"><b>DSA track</b><span class="kz-num">'+d.done+' / '+d.total+'</span></div>'+
       bar(d.done, d.total)+nextHtml(d.next)+
       '<div class="kz-meta">'+(todayPlan.DSA ? hm(todayPlan.DSA)+' planned today' : 'nothing more planned today')+'</div>'+
-    '</div>' : '')+
-    (!isTdxUser ? '' : '<div class="kz-sec kz-tdx" id="kzTdxSec">'+
-      '<div class="kz-label"><b>⚡ TDX Reality Engine</b><span class="kz-num" id="kzTdxSyncStatus">sprint active</span></div>'+
-      '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:8px;">'+
-        '<span style="font-size:11.5px;color:var(--ink-soft);">Endsem Sprint &middot; MA101, PH101 & AI101 linked</span>'+
-        '<a href="http://127.0.0.1:8840/" target="_blank" rel="noopener" class="kz-btn" style="padding:3px 10px;font-size:10px;font-weight:700;text-decoration:none;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;border:none;border-radius:6px;white-space:nowrap;">Launch TDX ⚡</a>'+
-      '</div>'+
-      '<div class="kz-meta" style="margin-top:5px;">Daily adaptive target active &middot; auto-reschedules missed backlog</div>'+
-    '</div>');
-  if(isTdxUser && !KZ.mobile) {   // like kzStart: a phone never probes 127.0.0.1, or Chrome keeps asking for local-network access
-    try {
-      fetch('http://127.0.0.1:8840/api/status', { mode: 'cors', cache: 'no-store' })
-        .then(function(r){ return r.json(); })
-        .then(function(res){
-          var st = document.getElementById('kzTdxSyncStatus');
-          if(st && res.resources){
-            var tot = res.resources.reduce(function(a, b){ return a + (b.total_qs||0); }, 0);
-            var dn = res.resources.reduce(function(a, b){ return a + (b.done_qs||0); }, 0);
-            st.textContent = dn + ' / ' + tot + ' Qs';
-          }
-        }).catch(function(){});
-    } catch(e){}
-  }
+    '</div>' : '');
 }
 function kzSetOn(want, apply){
   var c = kzCourse(), member = !!(c && c.students.indexOf(state.loginEntry) !== -1);
@@ -6322,7 +6298,7 @@ var VS = '#version 300 es\nprecision highp float;layout(location=0) in vec3 p;la
 'const vec3 N[6]=vec3[6](vec3(0,1,0),vec3(1,0,0),vec3(-1,0,0),vec3(0,0,1),vec3(0,0,-1),vec3(0,-1,0));' +
 'void main(){vec4 q=uM*vec4(p*.03125,1);w=q.xyz;n=normalize(mat3(uM)*N[k.x]);m=uMat<0?int(k.y):uMat;if(m>=8&&m<15){float a=length(uWind),L=min(.4,.008*a+.001*a*a);vec2 dr=uWind/max(a,.01),g=q.xz-uBlow;float ph=q.x*.1+q.z*.07;q.xz+=(dr*(.5+.32*sin(dot(g,dr)*.09)+.22*sin(uTime*1.7+ph))+vec2(dr.y,-dr.x)*.3*sin(uTime*2.3+ph*1.3))*L*q.y;}gl_Position=uVP*q;gl_Position.xy+=uOff*gl_Position.w;}';
 var FS = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;in vec3 w;flat in vec3 n;flat in int m;out vec4 o;' +
-'uniform sampler2D uH,uS;uniform vec3 uSun,uSunC,uAmb;uniform sampler2D uL;uniform vec2 uTent;uniform int uGlow,uMat;uniform float uNight,uTime;uniform vec3 uEye;uniform vec2 uDrift;uniform float uRoom;uniform sampler2D uLm;uniform vec2 uHall;' + SKYF + HAZE +
+'uniform sampler2D uH,uS;uniform vec3 uSun,uSunC,uAmb;uniform sampler2D uL;uniform vec2 uTent;uniform int uGlow,uMat;uniform float uNight,uTime;uniform vec3 uEye;uniform vec2 uDrift;uniform float uRoom;uniform sampler2D uLm;uniform vec2 uHall;uniform vec4 uMs[2];' + SKYF + HAZE +
 'float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}' +
 'float ht(ivec2 c){ivec2 s=textureSize(uH,0);if(c.x<0||c.y<0||c.x>=s.x||c.y>=s.y)return 0.;return texelFetch(uH,c,0).r*255.;}' +
 // SAB's front: square blocks that each lean out by their own amount, four rows to a floor. Beside the corner entrance they are red, grey, beige
@@ -6364,9 +6340,15 @@ var FS = '#version 300 es\nprecision highp float;precision highp int;precision h
 '  else if(st==19){float b=mod(u,4.);if(y<.3)col*=.9;else if(b>.7&&b<3.6&&y>.7&&y<1.75){if(fract((b-.7)*1.03)<.1||y<.8||y>1.65)col=A;else{win=true;gl=B2;pane=iu;}}}' +
 '  else if(st==20){if(fract(u*1.4)<.16||fract(y*1.1)<.14)col=A;}' +
 '  else if(st==30){vec2 e=w.xz-uHall;nn=normalize(vec3(e.x,0.,e.y));float a=atan(e.x,e.y)*6.2,rw=floor(y*1.7);col*=(1.-.2*far*max(step(fract(y*1.7),.07),step(fract(a*.7+.5*mod(rw,2.)),.03)))*(.97+.05*h1(vec3(floor(a*.7+.5*mod(rw,2.)),rw,3.)));}' +
+'  else if(st==32){float rw=fract(y/1.1);if(y<.12)col=SL;else if(rw<.05)col*=.86;else if(y<2.15&&fu>.24&&fu<.76&&rw>.4&&rw<.78){if(fu<.29||fu>.71||rw<.44||rw>.74)col=A;else{win=true;gl=B2;pane=iu+floor(y/1.1)*31.;}}}' +
+'  else if(st==31){vec4 M=uMs[A.r>.5?1:0];float dx=w.x-M.x,ax=abs(dx),fl=M.w,tp=fl+.1,v=-9.,bn=3.,e=ax-M.z;bool two=fl>2.5,fr=e<=0.;if(fr){if(n.z<-.5){v=(-e-.4)/2.;bn=two?2.:5.;}}else if(n.z<.5&&n.x*dx>-.1&&abs(e-w.z+M.y)<1.){nn=normalize(vec3(sign(dx),0.,-1.));v=((e+w.z-M.y)*.707-.4)/2.;}' +
+'   float g=two?floor(y/1.5):0.,yy=two?y/1.5-g:y*.5,lo=two?.14:.26,hi=two?.84:.8,f=(fract(v)-.05)/.9;vec3 Y=vec3(.93,.68,.12);if(y<.1)col=SL;else if(y>tp-.2)col=vec3(.21,.21,.23);' +
+'   else if(!two&&fr&&ax<1.65&&n.z<-.5){if(y<1.4){float c=fract(ax*1.5);if(c<.07||c>.93||y>1.32||abs(y-.95)<.03)col=Y;else{win=true;gl=vec3(.5,.56,.58);pane=floor(ax*1.5);}}}' +
+'   else if(v>=0.&&v<bn&&f>0.&&f<1.&&yy>lo&&yy<hi){float c=fract(f*3.),h=(yy-lo)/(hi-lo);if(c<.05||c>.95||h<.05||h>.95||abs(h-.68)<.025||abs(h-.34)<.018)col=Y;else{win=true;gl=vec3(.17,.38,.58);pane=floor(v)*3.+floor(f*3.)+(fr?0.:40.);}}' +
+'   else if(two&&!fr&&v>4.1&&v<4.7&&yy>.4&&yy<.62){float c=fract((v-4.1)*5.);if(c<.12||yy<.44||yy>.58)col=Y;else{win=true;gl=vec3(.17,.38,.58);pane=floor(v*5.);}}}' +
 '  else if(st==9){win=fu>.3&&fu<.72&&y>.7&&y<top-.9;gl=A;}' +
 '  else if(st==10){float cr=floor(q.y*2.4);if(fract(q.y*2.4)<.16||fract(u*1.2+cr*.5)<.07)col=A;else col*=.93+.14*h1(vec3(floor(u*1.2+cr*.5),cr,sd));}' +
-'  if(st==8)col=mix(col,A,.15);if(!air&&st!=1&&st!=12&&y>top-.14*ys&&y<top){col=mix(K.rgb,vec3(1),.5);win=false;}col*=1.+r*.1;' +
+'  if(st==8)col=mix(col,A,.15);if(!air&&st!=1&&st!=12&&st!=31&&y>top-.14*ys&&y<top){col=mix(K.rgb,vec3(1),.5);win=false;}col*=1.+r*.1;' +
 '  if(win){pj=h1(vec3(pane,s,sd));float on=step(h1(vec3(pane,s,sd+3.)),k==uGlow?1.:.6)*uNight;gs=1.-on;col=mix(gl*(uRoom>.5?1.+.35*step(.62,fract(fs+fu*.4)):.85),(pj>.7?vec3(.93,.94,.9):vec3(1.,.8,.45))*(.78+.3*fs+.12*fract(pj*9.)),on);col=mix(col,gl*.35,uNight*(1.-on)*.7);em=on;}}' +
 ' else col*=.7;if(!dyn&&em<.5&&k==uGlow)col=mix(col,vec3(1.,.93,.5),.16);}' +
 'else if(m==0||m==1){vec3 a=m==0?vec3(.45,.68,.27):vec3(.46,.76,.29);col=a*(1.+r*.24+(rb-.5)*.07);if(n.y>.5&&far>.3){float fl=h1(px+91.);if(fl>.9965)col=mix(col,fl>.9985?vec3(1.,.42,.62):vec3(1.,.93,.45),far);}' +
@@ -6716,8 +6698,9 @@ function kick(){ if(!raf && ready) raf = requestAnimationFrame(frame); }
 function touch(){ if(!dirty){ dirty = true; if(!fly && !run && ready) kick(); } }
 
 /* ---- the way there: roads and paths are quick, grass is slow, walls are walls ---- */
+var walls_; function fences(){ if(!walls_){ walls_ = Uint8Array.from(H0, function(v){ return v ? 1 : 0; }); (D.fenced || []).forEach(function(n){ walls_[n] = 1; }); } return walls_; }   // buildings and fences
 function route(a, b){
-  var nx = D.nx, N = nx * D.ny, cost = [5, 4, 2, 1, 1, 1.3, 3, 9], g = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), heap = [];
+  var nx = D.nx, N = nx * D.ny, cost = [5, 4, 2, 1, 1, 1.3, 3, 9], g = new Float32Array(N).fill(1e9), wall = fences(), from = new Int32Array(N).fill(-1), heap = [];
   var snap = function(p){ var x = Math.floor(p[0]), z = Math.floor(p[1]), best = -1, bd = 1e9; for(var j = -9; j <= 9; j++) for(var i = -9; i <= 9; i++){ var X = x + i, Z = z + j; if(X < 0 || Z < 0 || X >= nx || Z >= D.ny || H0[Z * nx + X]) continue; var d = i * i + j * j + (cost[M0[Z * nx + X]] || 1) * 1.5; if(d < bd){ bd = d; best = Z * nx + X; } } return best; };
   var s = snap(a), t = snap(b); if(s < 0 || t < 0) return null;
   var put = function(k, v){ var i = heap.length; heap.push([v, k]); while(i){ var p = (i - 1) >> 1; if(heap[p][0] <= v) break; heap[i] = heap[p]; i = p; heap[i] = [v, k]; } };
@@ -6728,7 +6711,7 @@ function route(a, b){
     var x = k % nx, z = (k - x) / nx; if(q[0] > g[k] + Math.hypot(x - tx, z - tz) + .01) continue;
     for(var j = -1; j <= 1; j++) for(var i = -1; i <= 1; i++){
       var X = x + i, Z = z + j; if((!i && !j) || X < 0 || Z < 0 || X >= nx || Z >= D.ny) continue;
-      var n = Z * nx + X; if(H0[n] || (i && j && (H0[z * nx + X] || H0[Z * nx + x]))) continue;
+      var n = Z * nx + X; if(wall[n] || (i && j && (wall[z * nx + X] || wall[Z * nx + x]))) continue;
       var v = g[k] + (cost[M0[n]] || 1) * (i && j ? 1.414 : 1); if(v < g[n]){ g[n] = v; from[n] = k; put(n, v + Math.hypot(X - tx, Z - tz)); }
     }
   }
@@ -6752,7 +6735,7 @@ return {
       var link = function(v, f){ var p = gl.createProgram(), u = {}; gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
         for(var i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--){ var n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p: p, u: u }; };
       var main = link(VS, FS); prog = main.p; U = main.u; skyP = link(QV, QS); rainP = link(RV, RF); landP = link(LV, LF); signP = link(GV, GF); starP = link(TV, TF); bare = gl.createVertexArray();
-      gl.useProgram(prog); gl.uniform1i(gl.getUniformLocation(prog, 'uL'), 2); gl.uniform2fv(gl.getUniformLocation(prog, 'uTent'), D.tent); gl.uniform2fv(gl.getUniformLocation(prog, 'uHall'), D.hall || [0, 0]);
+      gl.useProgram(prog); gl.uniform1i(gl.getUniformLocation(prog, 'uL'), 2); gl.uniform2fv(gl.getUniformLocation(prog, 'uTent'), D.tent); gl.uniform2fv(gl.getUniformLocation(prog, 'uHall'), D.hall || [0, 0]); gl.uniform4fv(gl.getUniformLocation(prog, 'uMs'), D.mess || [0, 0, 0, 0, 0, 0, 0, 0]);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, kinds); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.uniform1i(U.uH, 0); gl.uniform1i(U.uS, 1); gl.uniform1i(U.uLm, 4); lampMap(); if(starList){ night.pts = points(starList.pts, 5); night.lines = points(starList.lines, 5); }
       mesh(); signs(); texH = tex(0, H2); texS = tex(1, new Uint8Array(D.nx * D.ny * 4)); peak = HT.reduce(function(a, b){ return Math.max(a, b); }, 1); shadeKey = '';
       gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
