@@ -70,7 +70,8 @@ LOOKS = {k: [k] + v for k, v in dict(
   gate=['Main Gate', '#d3bf96', '#dcc79c', 10, '#a48d62', '#fff'], steel=['', '#aeb6bf', '#c9d0d8', 1, '#fff', '#fff'], bronze=['', '#8c7a66', '#b7a58c', 1, '#fff', '#fff'], slat=['Chai Sutta Bar', '#6e4526', '#6e4526', 1, '#fff', '#fff'], mandir=['Shiv Mandir', '#e9e6e4', '#e9e6e4', 1, '#fff', '#fff'], tinroof=['Shiv Mandir', '#8d9298', '#a9aeb4', 1, '#fff', '#fff'], pink=['', '#e4568f', '#ee6ba0', 1, '#fff', '#fff'], lilac=['', '#8f72c4', '#8f72c4', 1, '#fff', '#fff'],
   deck=['Admin Block', '#f2f1ec', '#d6d3ca', 1, '#fff', '#fff'], glass=['Admin Block', '#7fa9c0', '#7fa9c0', 1, '#fff', '#fff'], walk=['', '#7fa9a0', '#7fa9a0', 1, '#fff', '#fff'], brick=['', '#c06a50', '#c06a50', 1, '#fff', '#fff'], lines=['', '#fbf8ea', '#fbf8ea', 1, '#fff', '#fff'], turf=['', '#6fa84a', '#6fa84a', 1, '#fff', '#fff'], turf2=['', '#639a43', '#639a43', 1, '#fff', '#fff'], track=['', '#96a066', '#96a066', 1, '#fff', '#fff'], pitch=['', '#c8b083', '#c8b083', 1, '#fff', '#fff'],
   cocoa=['Nescafe / Maggi Point', '#6b4632', '#4a3024', 22, '#e8502a', '#2c3138'], canteen=['Cafeteria', '#ece6d8', '#7f93ab', 22, '#f0c12c', '#3a4a58'], cabin=['Chai Sutta Bar', '#c98848', '#c9433a', 22, '#8a5428', '#f7dfae'], bakery=['Bake-o-Mocha', '#a9adb0', '#efe8d6', 22, '#23262c', '#d9b27a'],
-  roofblue=['', '#a3aec4', '#aeb8cc', 1, '#fff', '#fff'], eave=['', '#2f7fe0', '#4a93ea', 1, '#fff', '#fff'], maroon=['', '#8c2f2c', '#8c2f2c', 1, '#fff', '#fff'], tiles=['Super Academic Block', '#efeeea', '#e4e1d9', 21, '#cfc6b6', '#cf3b31'], bulb=['', '#ffd98a', '#ffd98a', 23, '#fff', '#fff'], cream=['', '#efe3c6', '#efe3c6', 1, '#fff', '#fff'],
+  roofblue=['', '#a3aec4', '#aeb8cc', 1, '#fff', '#fff'], concrete=['', '#c9bfad', '#c9bfad', 1, '#fff', '#fff'], eave=['', '#2f7fe0', '#4a93ea', 1, '#fff', '#fff'], maroon=['', '#8c2f2c', '#8c2f2c', 1, '#fff', '#fff'], tiles=['Super Academic Block', '#efeeea', '#e4e1d9', 21, '#cfc6b6', '#cf3b31'], bulb=['', '#ffd98a', '#ffd98a', 23, '#fff', '#fff'], cream=['', '#efe3c6', '#efe3c6', 1, '#fff', '#fff'],
+  pstone=['', '#a49d96', '#a49d96', 33, '#c6beb1', '#fff'], pstoneh=['', '#a49d96', '#a49d96', 34, '#c6beb1', '#fff'],
   pzig=['', '#b9b2a6', '#b9b2a6', 25, '#b0604f', '#fff'], pband=['', '#d8d0bf', '#d8d0bf', 26, '#b0604f', '#fff'], pcross=['', '#c3beb4', '#c3beb4', 27, '#b0604f', '#fff'], pcream=['', '#eadfc8', '#eadfc8', 25, '#c06a50', '#fff'], strips=['', '#cdbca5', '#cdbca5', 28, '#b3a08a', '#fff'],
   clay=['', '#c0805a', '#c0805a', 1, '#fff', '#fff'], hard=['', '#5aaee6', '#5aaee6', 1, '#fff', '#fff'], teal=['', '#1f5f59', '#1f5f59', 1, '#fff', '#fff'], hardg=['', '#7fbd8c', '#7fbd8c', 1, '#fff', '#fff'], slab=['', '#b9b3a6', '#b9b3a6', 1, '#fff', '#fff'],
   kred=['', '#d8322c', '#d8322c', 1, '#fff', '#fff'], kyellow=['', '#f2bd1d', '#f2bd1d', 1, '#fff', '#fff'], kdark=['', '#3a3d44', '#3a3d44', 1, '#fff', '#fff'], hedge=['', '#4f8a3a', '#4f8a3a', 1, '#fff', '#fff'], kgreen=['', '#2f8f57', '#2f8f57', 1, '#fff', '#fff'], kblue=['', '#3b7fc4', '#3b7fc4', 1, '#fff', '#fff'], wood=['', '#a8754a', '#a8754a', 1, '#fff', '#fff'], stone=['', '#ddd8ca', '#e6e2d6', 1, '#fff', '#fff'], shed=['', '#a39c90', '#7d7a74', 0, '#6a7076', '#6a7076'],
@@ -674,6 +675,33 @@ for n, y in enumerate((431, 438, 445)): fine(872, y, 875.4, y + .4, .16, .3, ('k
 at = lambda x0, y0, x1, y1: cover(polys=[R(x0, y0, x1, y1)]) > .5
 flat = hgt == 0
 for k, m in (('pcream', at(1235, 865, 1320, 950) & np.isin(mat, (PLAZA, PATH))), ('strips', at(1060, 864, 1235, 900) & np.isin(mat, (PLAZA, PATH))), ('pzig', at(985, 640, 2110, 880) & (mat == PATH)), ('pcross', at(110, 560, 985, 1420) & (mat == PATH)), ('pband', at(985, 60, 2110, 640) & (mat == PATH))): mat[m & flat] = 16 + kind(k)
+# The road past Nescafe climbs to the hostels' avenue (the user's photo): pale concrete between striped kerbs, up to a raised crossing, from
+# where the avenue comes down again on both sides. RISE is where a walker stands higher: x0, z0, x1, z1 and the height, in blocks.
+RISE = []; mat[at(826, 571, 838, 896) & flat] = ROAD
+def rise(x0, y0, x1, y1, k): fine(x0, y0, x1, y1, 0, k / 32, 'concrete'); RISE.append([round((x0 - X0) / C, 2), round((y0 - Y0) / C, 2), round((x1 - X0) / C, 2), round((y1 - Y0) / C, 2), round(k / 32, 3)])
+for q in range(10): rise(826, 641 - (q + 1) * 7, 838, 641 - q * 7, q + 1); rise(816 - (q + 1) * 9, 557.5, 816 - q * 9, 571, 10 - q); rise(848 + q * 9, 557, 848 + (q + 1) * 9, 570, 10 - q)
+rise(816, 557, 848, 571, 10)
+for q in range(108):
+    y = 571 + q * 3; h = max(0, min(10, math.ceil((641 - y) / 7))) / 32; k = 'lines' if q % 2 else 'kdark'
+    for x in (825.4, 838):
+        if not (704 < y < 720 and x < 830 or 824 < y < 862): fine(x, y, x + .6, y + 3, 0, h + .06, k)
+for q in range(16): fine(784 + q * 6, 556.2, 787 + q * 6, 556.9, 0, max(0, 10 - math.ceil(max(0, 816 - 784 - q * 6, 784 + q * 6 - 845) / 9)) / 32 + .06, 'lines' if q % 2 else 'kdark')
+# The garden between Burger House and Chintpurni (the user's photo): an open lawn, with a row of trees and low shrubs along the path by
+# Chintpurni's fence, big round ones to the south and young ones to the north.
+garden = []
+for q, r in enumerate((10, 10, 7, 10, 7, 5, 5)):
+    y = 1034 - q * 11; e = max([c for c in range(col(770), col(822)) if mat[row(y), c] == PATH] or [col(800)]); x = X0 + (e + 1) * C + 7; garden.append((x, y, r))
+    for t in range(4): fine(x - 5 + t * 1.3, y - 5 + t * 2.4, x - 3.6 + t * 1.3, y - 3.2 + t * 2.4, 0, .1 + .05 * ((q + t) % 3), 'hedge')
+# From the Lecture Halls to the Auditorium (the user's photo): grey stone slabs with a band of small cobbles every couple of metres, young
+# trees down both sides, and strings of yellow lights from tree to tree above it. The blue ones in the photo are only for the fest.
+m = at(1322, 872, 1478, 1004) & (mat == PATH) & flat; mat[m] = 16 + kind('pstone'); m &= at(1408, 922, 1458, 944); mat[m] = 16 + kind('pstoneh')
+WALK = [((1386, 884), (1411, 926), 1), ((1418, 933), (1455, 933), 1), ((1463, 886), (1463, 926), 1), ((1463, 944), (1463, 1000), 0)]; walk_trees = []
+for (x0, y0), (x1, y1), lit in WALK:
+    n = math.hypot(x1 - x0, y1 - y0); u, v = (x1 - x0) / n, (y1 - y0) / n
+    for q in range(int(n // 13) + 1): side = 14 if q % 2 else -14; walk_trees.append((x0 + u * q * 13 - v * side, y0 + v * q * 13 + u * side, 5))
+    for q in range(int(n // 5) if lit else 0):
+        cx, cy = x0 + u * (q * 5 + 2), y0 + v * (q * 5 + 2)
+        for t in range(9): e = (t - 4) * 2.1; z = 1.16 + .02 * (t - 4) ** 2; fine(cx - v * e - .1, cy + u * e - .1, cx - v * e + .1, cy + u * e + .1, z, z + .045, 'bulb')
 m = (cover(circles=[(1287, 893, 12.4)], polys=[R(1290, 893, 1308, 911)]) > .3) & (hgt == 0); mat[m] = 16 + kind('slab')   # the Lecture Hall circle's floor: grey tiles
 # Fences. The campus wall follows the boundary OpenStreetMap has for the institute; the hostels' are wire on thin dark posts, as in the
 # campus tours: one along Brahmaputra's open back, and one round Chintpurni that takes in the courts beside it (Yatharth). They open wherever a way crosses.
@@ -731,7 +759,8 @@ print('lamps', len(lamps))
 if FINE: np.savez_compressed(FINE, mat=mat, hgt=hgt, names=np.array(names, object)); sys.exit()
 trees = []
 block = np.zeros((NY, NX), bool)   # no tree grows through a stall, a car or a pitch
-for d in decks: block[max(0, int(d[1] // 4) - 1):int(d[3] // 4) + 2, max(0, int(d[0] // 4) - 1):int(d[2] // 4) + 2] = True
+for d in decks:
+    if d[6] != kind('bulb') and not (d[6] == kind('hedge') and d[5] <= 1): block[max(0, int(d[1] // 4) - 1):int(d[3] // 4) + 2, max(0, int(d[0] // 4) - 1):int(d[2] // 4) + 2] = True
 for x, _, z, face, w, *_ in SIGNS:   # nor in front of a sign
     i, j, a = int(x), int(z), int(w / 2) + 2
     if face == 'n': block[j - 9:j + 1, i - a:i + a + 1] = True
@@ -743,7 +772,7 @@ spiral = int((1549 - X0) / C), int((481 - Y0) / C)   # its lawn is open, so the 
 taken = np.zeros((NY, NX), bool); rng = np.random.default_rng(4); soft = [16 + n for n, k in enumerate(names) if k[0] in ('crop0', 'crop1', 'crop2', 'earth', 'wild')] + [GRASS, LAWN, DRY, PLAZA]
 wood = [(X0 + x * C + int(rng.integers(0, 6)), Y0 + y * C + int(rng.integers(0, 6)), int(rng.integers(5, 11))) for y in range(1, NY - 1, 2) for x in range(1 + (y // 2) % 2, NX - 1, 2) if land[y, x] == 4 and rng.random() < .8]
 stand = [(870, 648, 6), (880, 640, 6), (877, 682, 6), (877, 700, 6), (876, 716, 6), (904, 732, 6), (903, 764, 7), (926, 668, 6), (925, 728, 7), (924, 762, 6), (926, 786, 6), (848, 676, 5), (846, 730, 6), (848, 796, 4)]
-for x, y, r in json.load(open('trees.json')) + stand + wood:
+for x, y, r in garden + walk_trees + json.load(open('trees.json')) + stand + wood:
     i, j = int((x - X0) // C), int((y - Y0) // C)
     if math.hypot(i - spiral[0], j - spiral[1]) < 11: continue
     if ((x - 1543) / 125) ** 2 + ((y - 90) / 78) ** 2 < 1 or 1478 < x < 1620 and 405 < y < 500 or 1425 < x < 1661 and 145 < y < 290 or math.hypot(x - 1543, y - 122) < 34 or 1488 < x < 1618 and 872 < y < 910 or 1518 < x < 1580 and 640 < y < 742: continue   # the gate, its two roads and the logo stay in view, and so do the porches of Admin and the Auditorium
@@ -798,7 +827,7 @@ def apart(boxes, ground=None):
     print('surfaces sharing a plane:', first, 'left', len(grow), 'after', turn, 'rounds; most moved', int(np.abs(B - was).max()) if len(B) else 0, {names[k][0] for k in B[np.abs(B - was).max(1) > 3][:, 6]} if len(B) else ''); return [[v / 8 if v % 8 else int(v // 8) for v in d[:6]] + [int(d[6])] for d in B]
 decks = apart(decks, (mat2, hgt2)); inside = rooms.build(kind)
 for r_ in inside.values(): r_['r'] = [v for d in apart([r_['r'][k:k + 7] for k in range(0, len(r_['r']), 7)]) for v in d]
-out = dict(lamps=[round(v, 1) for x, y in lamps for v in ((x - X0) / C, (y - Y0) / C)], mat2=rle(mat2), hgt2=rle(hgt2), rooms=inside, nx=NX, ny=NY, kinds=names, mat=rle(mat), hgt=rle(hgt), decks=[v for t in decks for v in t], trees=[v for t in trees for v in t], places=places, tent=cell(1802, 1040), hall=cell(1549, 964), mess=[round(v, 4) for v in MESS], fenced=sorted(FENCED), signs=SIGNS)
+out = dict(lamps=[round(v, 1) for x, y in lamps for v in ((x - X0) / C, (y - Y0) / C)], mat2=rle(mat2), hgt2=rle(hgt2), rooms=inside, nx=NX, ny=NY, kinds=names, mat=rle(mat), hgt=rle(hgt), decks=[v for t in decks for v in t], trees=[v for t in trees for v in t], places=places, tent=cell(1802, 1040), hall=cell(1549, 964), mess=[round(v, 4) for v in MESS], rise=RISE, fenced=sorted(FENCED), signs=SIGNS)
 missing = [p[0] for p in geo.PL if p[0] not in places]; print('places', len(places), 'of', len(geo.PL), 'missing', missing); assert not missing
 os.makedirs(ROOT + '/public/home', exist_ok=True)
 json.dump(out, open(ROOT + '/public/home/campus.json', 'w'), separators=(',', ':'), ensure_ascii=False)
