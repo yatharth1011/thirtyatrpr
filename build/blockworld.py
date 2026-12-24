@@ -162,16 +162,24 @@ for k, (pid, n, a, b) in DEPT.items():
                 if hgt[y, x] == 0: decks.append([x * 4, y * 4, x * 4 + 4, y * 4 + 4, 9, 14, kind('deck')])
 # The open roofs over their courtyards, from the same tracings as Map 1: Mechanical's diagonal lattice, Chemistry's slots,
 # and the curved slats of Electrical (dark brown) and CS. Drawn a quarter block at a time, so the sky shows through.
+# Pillars hold them up wherever a corner or a long free edge has no building beside it (the user), down to the ground or the lower roof beneath.
+HOLD = dict(chem=[(1138, 712), (1125, 719), (1027, 789), (1032, 752)], mech=[(1231, 779), (1251, 783), (1271, 804), (1277, 776)],
+    ee=[(1909, 744), (1909, 770), (1902, 773), (1880, 756), (1797, 768), (1799, 832), (1793, 831), (1787, 800)], cs=[(1995, 713), (2044, 737)])
 for k in DEPT:
+    look = 'lattice' if k == 'mech' else 'eeslats' if k == 'ee' else 'slats'; rim_ = set()
     for poly, how in blocks.D[k]['perg']:
         im = Image.new('L', (NX * 4, NY * 4)); g = [((x - X0) / C * 4, (y - Y0) / C * 4) for x, y in blocks.T(k, poly)]
-        ImageDraw.Draw(im).polygon(g, fill=1); ImageDraw.Draw(im).line(g + g[:1], fill=2, width=2); m = np.asarray(im)
+        ImageDraw.Draw(im).polygon(g, fill=1); ImageDraw.Draw(im).line(g + g[:1], fill=2, width=2); m = np.asarray(im); rim_ |= {(int(a), int(b)) for b, a in zip(*np.nonzero(m == 2))}
         for b in range(int(min(y for _, y in g)) - 1, int(max(y for _, y in g)) + 2):
             run = None
             for a in range(int(min(x for x, _ in g)) - 1, int(max(x for x, _ in g)) + 3):
                 on = m[b, a] and hgt[b // 4, a // 4] < 6 and (m[b, a] == 2 or {'diag': (a + b) % 7 < 2 or (a - b) % 7 < 2, 'v': a % 5 < 2, 'h': b % 5 < 2, 'slot': a % 5 < 1 or b % 8 < 2, 'slotv': b % 5 < 1 or a % 8 < 2}[how])
                 if on and run is None: run = a
                 if not on and run is not None: decks.append([run, b, a, b + 1, 22.5, 23.5, kind('lattice' if how == 'diag' else 'eeslats' if k == 'ee' else 'slats')]); run = None
+    for x, y in HOLD[k]:
+        u, v = (x - X0) / C * 4, (y - Y0) / C * 4; a, b = min((q for q in rim_ if hgt[q[1] // 4, q[0] // 4] < 6), key=lambda q: math.hypot(q[0] + .5 - u, q[1] + .5 - v))
+        low = int(hgt[b // 4, a // 4]) * 4; print('pillar', k, x, y, 'moved', round(math.hypot(a + .5 - u, b + .5 - v) * C / 4, 1), 'from', low, 'ground', int(mat[b // 4, a // 4]))
+        decks.append([a - .125, b - .125, a + 1.125, b + 1.125, low, 22.5, kind(look)]); decks.append([a - .5, b - .5, a + 1.5, b + 1.5, low, low + .5, kind('plinth' if 'plinth' in LOOKS else 'misc2')])
 # Admin (the M. Visvesvaraya Block): two wings, a railed bridge between them at the third floor, a slatted pergola high above it on
 # slim columns, and on the north a glass porch with the block's name over the cars. The green walk passes underneath.
 ground(16 + kind('walk'), polys=[R(1540, 688, 1558, 832)]); ground(16 + kind('brick'), polys=[R(1510, 722, 1538, 738), R(1560, 722, 1588, 738)])
