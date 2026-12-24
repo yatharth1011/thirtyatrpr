@@ -103,7 +103,7 @@ def fine(x0, y0, x1, y1, lo, hi, k):   # like deck, but down to a tenth of a met
 ox, oy = xy(30.9735, 76.4590, 18); OX, OY = int(ox * 256) + 1100, int(oy * 256) + 300
 def P(q): x, y = xy(q['lat'], q['lon'], 18); return x * 256 - OX, y * 256 - OY
 pl = {p[0]: p for p in geo.PL}
-AT = dict(mandir=(2146, 934, 2146, 945), bake=(1126.5, 856, 1152, 856), chai=(1921, 833, 1921, 848), amul=(718.5, 1194, 709, 1194), bom=(643.5, 867, 643.5, 857), burger=(812, 943, 812, 956), maggi=(815, 906, 836, 906), kerala=(770, 1083.5, 746, 1083.5), juice=(770, 1095, 746, 1095), cafe=(770, 1106.5, 746, 1106.5), lhc=(1320, 955, 1267, 906))
+AT = dict(mandir=(2146, 934, 2146, 945), bake=(1126.5, 856, 1152, 856), chai=(1921, 833, 1921, 848), amul=(718.5, 1194, 718.5, 1184), bom=(643.5, 867, 643.5, 857), burger=(812, 943, 812, 956), maggi=(815, 906, 836, 906), kerala=(770, 1083.5, 746, 1083.5), juice=(770, 1095, 746, 1095), cafe=(770, 1106.5, 746, 1106.5), lhc=(1320, 955, 1267, 906))
 for i, q in AT.items(): pl[i] = pl[i][:4] + type(pl[i])(q) + pl[i][8:]
 def near(poly, ids):
     x = sum(p[0] for p in poly) / len(poly); y = sum(p[1] for p in poly) / len(poly)
@@ -605,9 +605,9 @@ for y1 in (1072, 1082):
     for q in range(1, 14):
         t = q / 14; x, y, z = tx + (752 - tx) * t, ty + (y1 - ty) * t, 1.3 - .16 * math.sin(math.pi * t); fine(x, y, x + .2, y + .2, z, z + .04, 'bulb')
         if q % 3 == 0: fine(x + .05, y + .05, x + .15, y + .15, z - .28, z, 'cream'); fine(x - .15, y - .15, x + .35, y + .35, z - .4, z - .28, 'bronze')
-# Amul: a red kiosk with a tall red board standing on its roof, at the end of the lane; a grey shed behind it.
-hut(714, 1190.5, 723, 1197.5, 1.25, 'kred', 'kred', 0); deck(712.5, 1191.5, 714, 1196.5, .5, 1, 'kdark'); deck(712.5, 1189.5, 714, 1198.5, 1.25, 2.5, 'kred'); sign(712.5, 1194, 1.875, 'w', 1.45, 1.1, ['Amul', 'ਅਮੂਲ'], '#d8322c', '#ffffff'); hut(720, 1199, 730, 1206, 1, 'steel', 'slab', 0)
-for y in (1188, 1200): deck(711, y, 712.5, y + 1.5, 0, .25, 'kblue')
+# Amul: a red kiosk with a tall red board standing on its roof, at the end of the lane and facing north up it (Yatharth); a grey shed behind it.
+hut(714, 1190.5, 723, 1197.5, 1.25, 'kred', 'kred', 0); deck(716, 1189, 721, 1190.5, .5, 1, 'kdark'); deck(714, 1189, 723, 1190.5, 1.25, 2.5, 'kred'); sign(718.5, 1189, 1.875, 'n', 1.45, 1.1, ['Amul', 'ਅਮੂਲ'], '#d8322c', '#ffffff'); hut(720, 1199, 730, 1206, 1, 'steel', 'slab', 0)
+for x in (712.5, 723): deck(x, 1186, x + 1.5, 1187.5, 0, .25, 'kblue')
 # BoM Express, a kiosk facing the road by Satluj; Bake-o-Mocha, a long glass cafe under a full cream roof, sloping both ways from a ridge along the middle, its door on the east.
 hut(638, 863, 649, 872, 1.25, 'lines', 'lines'); deck(639.5, 861.5, 647.5, 863, .5, 1, 'kdark'); deck(638, 860, 649, 863, 1.25, 1.5, 'wood')
 n0, m0 = len(decks), len(SIGNS); deck(1108.5, 847, 1144.5, 865, 0, 1.5, 'bakery'); deck(1144.5, 853, 1146, 859, 0, 1.25, 'kdark'); surface('maroon', polys=[R(1145, 849, 1157, 863)])
