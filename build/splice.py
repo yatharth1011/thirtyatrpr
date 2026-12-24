@@ -287,7 +287,7 @@ _data_people = [[n, b] for b, n in re.findall(r'<span class="contributor-row-bra
 home_out = open(BASE + '/build/home_template.html', 'r', encoding='utf-8').read()
 for _ph, _val in [('/*__HOME_CSS__*/', open(BASE + '/build/home.css', 'r', encoding='utf-8').read()),
                   ('/*__THIRTY_DATA__*/', data_js), ('/*__ENGINE_JS__*/', engine_js), ('/*__HOME_JS__*/', open(BASE + '/build/home.js', 'r', encoding='utf-8').read()),
-                  ('/*__WORLD_JS__*/', open(BASE + '/build/icons.js', 'r', encoding='utf-8').read() + open(BASE + '/build/world.js', 'r', encoding='utf-8').read()),
+                  ('/*__WORLD_JS__*/', open(BASE + '/build/icons.js', 'r', encoding='utf-8').read() + open(BASE + '/build/sky.js', 'r', encoding='utf-8').read() + open(BASE + '/build/world.js', 'r', encoding='utf-8').read()),
                   ('/*__TEAM_JSON__*/null', json.dumps({'people': _team['people'], 'data': _data_people}, ensure_ascii=False).replace('</', '<\\/')),
                   ('/*__LIVE_OVERLAY_JS__*/', live_overlay_js)]:
     if _ph not in home_out:

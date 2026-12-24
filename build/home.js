@@ -68,29 +68,11 @@ function noteKey(it, iso){ return iso + '|' + it.subject + '|' + it.sMin; }
 function safeLink(v){ v = String(v || '').trim(); if(v && !/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v; try { var u = new URL(v); return /^https?:$/.test(u.protocol) && /\./.test(u.hostname) ? u.href : ''; } catch(e){ return ''; } }
 
 /* ================= light ================= */
-// Sunrise and sunset at Ropar (31 N, 76.5 E) in IST minutes, good to a few minutes: enough to colour a sky.
-function sunTimes(iso){
-  var d = E.isoToDate(iso), n = Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5) + 1, r = Math.PI / 180;
-  var B = 2 * Math.PI * (n - 81) / 364, eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-  var decl = 23.45 * r * Math.sin(2 * Math.PI * (284 + n) / 365);
-  var h = Math.acos((Math.sin(-0.83 * r) - Math.sin(31 * r) * Math.sin(decl)) / (Math.cos(31 * r) * Math.cos(decl))) / r * 4;
-  var noon = 720 + 4 * (82.5 - 76.5) - eot;
-  return { rise: noon - h, set: noon + h };
-}
-function mixc(a, b, k){ return a.map(function(v, i){ return v + (b[i] - v) * k; }); }
-function css(c){ return 'rgb(' + c.map(function(v){ return Math.round(v * 255); }).join() + ')'; }
-// day, low sun, night: sunlight, soft light, and the sky's top and bottom
-var LIGHTS = {
-  day:   [[.6, .56, .46], [.56, .61, .7], [.2, .62, 1], [.72, .93, 1]],
-  edge:  [[.8, .45, .22], [.55, .48, .62], [.45, .32, .7], [1, .7, .42]],
-  night: [[.26, .28, .42], [.42, .43, .62], [.08, .08, .28], [.27, .24, .6]]
-};
-function lightAt(t, iso){
-  var sun = sunTimes(iso), p = (t - sun.rise) / (sun.set - sun.rise), up = p > 0 && p < 1, near = Math.min(Math.abs(t - sun.rise), Math.abs(t - sun.set)), k = Math.min(1, near / 65);
-  var base = LIGHTS[up ? 'day' : 'night'], c = LIGHTS.edge.map(function(e, i){ return mixc(e, base[i], k); });
-  var a = Math.PI * Math.max(.09, Math.min(.91, p)), v = up || k < .5 ? [Math.cos(a) * .8, Math.sin(a) * .8 + .08, .5] : [-.45, .75, .5], l = Math.hypot(v[0], v[1], v[2]);
-  return { dir: v.map(function(x){ return x / l; }), sun: c[0], amb: c[1], sky: [css(c[2]), css(c[3])], night: up ? Math.max(0, .5 - k) : Math.min(1, .5 + k), up: up };
-}
+// The sun, moon and weather over Ropar come from build/sky.js. `now` uses the latest reading; other hours use the forecast.
+var air = null, lit = null;
+function lookUp(t, iso){ air = SKY.at(iso, t, isLive()); lit = SKY.light(iso, t, air); return lit; }
+// Low sun or low moon in a clear enough sky: the wide view turns to face it.
+function nazaara(){ return !lit || air.fog > .5 ? null : lit.alt > -6 && lit.alt < 9 && air.cloud < .85 ? lit.az : lit.alt < -8 && lit.moonAlt > 3 && lit.moonAlt < 11 && lit.moonLit > .15 && air.cloud < .6 ? lit.moonAz : null; }
 
 /* ================= the campus ================= */
 // Which building a room is in. Rooms the college hasn't placed (G12, "LAB") get no pin rather than a guess.
@@ -111,7 +93,9 @@ function lookAt(id, ms, extra){
   if(!map3) return;
   var p = places[id], f = freeSpace(), wide = !p, to = p ? { x: p[1], z: p[2] } : { x: 421, z: 170 };
   var tall = innerWidth / innerHeight < .8, room = Math.min(f.h / innerHeight / (tall ? .36 : .8), 1.1);
-  to.d = (wide ? (tall ? 500 : 310) : tall ? 215 : 185) / Math.max(.75, room); to.yaw = wide ? .3 : .42; to.pitch = wide ? .7 : TILT;
+  to.d = (wide ? (tall ? 500 : 310) : tall ? 215 : 185) / Math.max(.75, room); to.yaw = wide ? .3 : .42; to.pitch = wide ? .24 : TILT;
+  var n = wide ? nazaara() : null; if(n != null){ to.yaw = -n; while(to.yaw - map3.cam.yaw > Math.PI) to.yaw -= 2 * Math.PI; while(map3.cam.yaw - to.yaw > Math.PI) to.yaw += 2 * Math.PI; to.pitch = Math.max(.15, .23 - Math.max(0, (lit.alt > -6 ? lit.alt : lit.moonAlt) - 2) * .016); to.d *= 1.1; }
+  if(wide) f = { x: f.x, y: f.y - (tall ? .08 : .12) };   // room for the sky
   for(var k in extra) to[k] = extra[k];
   map3.look(to, f, ms);
 }
@@ -180,16 +164,18 @@ function drawDay(){
   moveTime();
 }
 function moveTime(){
-  var t = nowT(), l = lightAt(t, view.iso), mon = +view.iso.slice(5, 7), s = $('scrub'), k = Math.max(0, Math.min(1, (t - FROM) / (TO - FROM)));
+  var t = nowT(), l = lookUp(t, view.iso), s = $('scrub'), k = Math.max(0, Math.min(1, (t - FROM) / (TO - FROM)));
   document.documentElement.style.setProperty('--sky1', l.sky[0]); document.documentElement.style.setProperty('--sky2', l.sky[1]);
   document.body.classList.toggle('dark', l.night > .5);
-  // Rohit's winter look: snow on the trees in December and January.
-  if(map3) map3.light(l, mon === 12 || mon === 1 ? 1 : 0);
+  if(map3) map3.light(l, air);
+  $('wx').hidden = !air.live; setHtml($('wx'), (air.temp == null ? '' : air.temp + '\u00b0 ') + air.name + (air.trial ? ' (trying)' : ''));
   s.value = t; s.setAttribute('aria-valuetext', T(t)); $('thumb').style.left = k * 100 + '%'; setHtml($('thumb'), ICONS(l.up ? 'sun' : 'moon'));
   $('clock').textContent = T(t); $('dayName').textContent = view.iso === E.todayISO() ? 'Today' : shortDay(view.iso);
   $('backNow').hidden = isLive();
   nowText(); goTo();
+  var n = nazaara(), face = n == null ? '' : n.toFixed(1); if(map3 && !openId && spot === 'none' && facing !== face) lookAt(null, facing == null ? 0 : 1600); facing = face;
 }
+var facing = null;
 function setHtml(el, h){ if(el.__h !== h){ el.innerHTML = h; el.__h = h; } }
 function left(m){ var h = Math.floor(m / 60); return (h ? h + '\u00a0h' : '') + (h && m % 60 ? ' ' : '') + (m % 60 || !h ? m % 60 + '\u00a0min' : ''); }
 function whereTill(it){ return (it.venue ? esc(it.venue) + ', ' : '') + 'until ' + T(it.eMin); }
@@ -253,7 +239,7 @@ var APPS = [
         un.map(function(i){ return '<div class="row2"><time>No time</time><b>' + esc(i.title) + '</b><span class="where">' + esc(i.rawTime || i.venue || '') + '</span></div>'; }).join('') +
         '<div class="acts"><a class="btn" href="/">Open the full dashboard</a></div>'; } },
   { id: 'map', c: '#35b44a', name: 'Campus map', words: 'map campus way direction hostel building mess gate walk where guest',
-    body: function(){ return '<p>Drag the campus to look around, pinch or scroll to zoom, and tap a building for its name.</p><h2>Find your way</h2><p>The team is choosing between two maps. Try both and say in the group which one you would use.</p><div class="maps"><a href="/map-draft-1"><b>Map 1</b>Walk or drive between 64 places, with the route drawn for you. Led by Yatharth Shrivastava.</a><a href="/map-draft-2"><b>Map 2</b>The campus as a 2D game world, with roads for cars and paths for walking. Built by Piyush Tiwari.</a></div>'; } },
+    body: function(){ return '<p>Drag the campus to look around, pinch or scroll to zoom, and tap a building for its name.</p><p>The sun, moon and weather follow Ropar right now. Tap the weather under the clock to try other skies. Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p><h2>Find your way</h2><p>The team is choosing between two maps. Try both and say in the group which one you would use.</p><div class="maps"><a href="/map-draft-1"><b>Map 1</b>Walk or drive between 64 places, with the route drawn for you. Led by Yatharth Shrivastava.</a><a href="/map-draft-2"><b>Map 2</b>The campus as a 2D game world, with roads for cars and paths for walking. Built by Piyush Tiwari.</a></div>'; } },
   { id: 'attendance', c: '#ffc21a', badge: function(){ var m = marks(), l = sessions().filter(function(s){ return m[s.key] === 'a' || m[s.key] === 'm'; }), a = l.filter(function(s){ return m[s.key] === 'a'; }).length; return l.length ? Math.floor(a / l.length * 100) + '%' : ''; }, hint: 'How many more classes you can miss', name: 'Attendance', me: true, words: 'attendance bunk miss skip 75 percent present absent calculator tracker',
     body: attBody },
   { id: 'mess', c: '#ff8a1f', badge: function(){ var t = nowT(), w = E.mealWindows(view.iso).filter(function(x){ return t >= x.s && t < x.e; })[0]; return w && menuFor(view.iso) ? w.label[0].toUpperCase() + w.label.slice(1) : ''; }, name: 'Mess', words: 'mess food menu breakfast lunch dinner eat hungry timings',
@@ -353,7 +339,7 @@ function route(first){
   openId = id; $('home').hidden = !!id; $('app').hidden = !id; $('pin').hidden = !!id || !places[spot]; undo = null;
   document.title = (id ? BY_ID[id].name : 'Home (draft)') + ' — THIRTY@RPR';
   if(id){ $('app').style.setProperty('--c', BY_ID[id].c); $('appIcon').innerHTML = ICONS(id); $('appTitle').textContent = BY_ID[id].name; $('appBody').__h = null; }
-  renderAll(); showNames(); if(id) $('appBody').scrollTop = 0; scrollTo(0, id ? 0 : homeY);
+  renderAll(); showNames(); if(map3) map3.rest(!!openId); if(id) $('appBody').scrollTop = 0; scrollTo(0, id ? 0 : homeY);
   if(first) return;
   if(id) lookAt(openPlace(), 1000); else if(!map3 || !map3.running()) lookAt(places[spot] ? spot : null, 900);
   if(id === 'find') $('find').focus(); else if(id) $('appTitle').focus({ preventScroll: true }); else if(from){ tile = $('tiles').querySelector('[data-id="' + from + '"]'); if(tile) tile.focus({ preventScroll: true }); }
@@ -371,6 +357,7 @@ function init(){
     var act = b.getAttribute('data-act'), m, k;
     if(b.hasAttribute('data-day')) go(+b.getAttribute('data-day'));
     else if(b.id === 'namesBtn'){ namesOn = !namesOn; showNames(); }
+    else if(b.id === 'wx'){ SKY.next(); moveTime(); }
     else if(b.id === 'backNow'){ view = { iso: E.todayISO(), t: null }; renderAll(); }
     else if(b.hasAttribute('data-place')){ k = places[b.getAttribute('data-place')]; m = b.getAttribute('data-place'); location.hash = ''; route(); lookAt(m, 1200, { d: 130 }); showSign(k[0], k[1], map3.roof(k[1], k[2]) + 1, k[2]); }
     else if(act === 'reload') location.reload();
@@ -406,7 +393,7 @@ function init(){
   var w = 0; addEventListener('resize', function(){ cancelAnimationFrame(w); w = requestAnimationFrame(function(){ if(!map3) return; map3.size(innerWidth, innerHeight); lookAt(openId ? openPlace() : places[spot] ? spot : null, 0); }); });
   addEventListener('hashchange', function(){ route(); });
   $('mark').addEventListener('click', function(e){ if(!location.hash) e.preventDefault(); });
-  setInterval(function(){ if(isLive()){ moveTime(); renderTiles(); } }, 30000);
+  SKY.load(moveTime); setInterval(function(){ if(document.hidden) return; SKY.load(moveTime); if(isLive()){ moveTime(); renderTiles(); } }, 30000);
   route(true); startMap();
   setTimeout(function(){ if(live === 'wait'){ live = 'fail'; renderAll(); } }, 12000);
 }

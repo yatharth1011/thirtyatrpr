@@ -31,11 +31,6 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 
 /* ---- sky and campus ---- */
 #sky{ position:fixed; inset:0; overflow:hidden; background:linear-gradient(var(--sky1), var(--sky2)); }
-.cloud{ position:absolute; width:16px; height:16px; background:#fff; opacity:.9; left:0; animation:drift 110s linear infinite;
-  box-shadow:16px 0 #fff, 32px 0 #fff, 48px 0 #fff, 64px 0 #fff, 80px 0 #fff, 16px -16px #fff, 32px -16px #fff, 48px -16px #fff, 32px -32px #fff, 64px -16px #fff, 16px 16px #d9eefc, 32px 16px #d9eefc, 48px 16px #d9eefc, 64px 16px #d9eefc; }
-.cloud:nth-child(1){ top:14%; animation-delay:-20s; } .cloud:nth-child(2){ top:38%; animation-delay:-75s; animation-duration:150s; } .cloud:nth-child(3){ top:70%; animation-delay:-48s; animation-duration:130s; } .cloud:nth-child(4){ top:88%; animation-delay:-96s; }
-.dark .cloud{ opacity:.18; }
-@keyframes drift{ from{ transform:translateX(-120px); } to{ transform:translateX(calc(100vw + 40px)); } }
 #world{ position:fixed; inset:0; width:100%; height:100%; opacity:0; transition:opacity .5s; cursor:grab; touch-action:none; }
 #world.in{ opacity:1; }
 .pin, .sign{ position:fixed; left:0; top:0; pointer-events:none; z-index:1; }
@@ -49,6 +44,8 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 .sign{ --n:4px; margin:-34px 0 0; } .sign::before{ content:''; position:absolute; z-index:-1; inset:-9px -12px; background:var(--ink); clip-path:var(--notch); }
 
 #names{ position:fixed; inset:0; overflow:hidden; pointer-events:none; } #names span{ position:absolute; left:0; top:0; white-space:nowrap; font:700 12px/1 Figtree, system-ui, sans-serif; color:var(--ink); background:#fff8e8; padding:4px 6px; box-shadow:0 2px 0 #1c1b3a55; }
+
+.wx{ border:0; background:none; padding:3px 0 0; font:700 14px/1.2 Figtree, system-ui, sans-serif; color:var(--ink); cursor:pointer; text-align:left; }
 
 /* ---- blocks ---- */
 .box{ background:#d9b877; clip-path:var(--notch); padding-bottom:7px; }
@@ -146,7 +143,7 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 </style>
 </head>
 <body>
-<div id="sky" aria-hidden="true"><i class="cloud"></i><i class="cloud"></i><i class="cloud"></i><i class="cloud"></i></div>
+<div id="sky" aria-hidden="true"></div>
 <canvas id="world" aria-hidden="true"></canvas>
 <div id="names" aria-hidden="true" hidden></div>
 <div id="pin" class="pin" aria-hidden="true" hidden></div>
@@ -161,7 +158,7 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 <main id="home">
   <section class="box now" id="now" aria-label="Your day"><div class="in">
     <div class="now-head">
-      <div class="clock" id="clock"></div>
+      <div><div class="clock" id="clock"></div><button class="wx" id="wx" title="Tap to try another sky" hidden></button></div>
       <div class="daynav">
         <button class="icon-btn" data-day="-1" aria-label="Previous day">&#8249;</button>
         <span id="dayName"></span>
@@ -1481,7 +1478,7 @@ return {
 })();
 
 </script>
-<script>var TEAM = {"people": [{"name": "Yatharth Shrivastava", "github": "yatharth1011", "did": ["Made THIRTY@RPR and runs it.", "Suggested a home page where each feature opens like its own small app, and led Map 1.", "Chose the colourful block-game look of the home page draft."], "link": {"label": "Open Map 1", "href": "/map-draft-1"}}, {"name": "Arinjay Garg", "github": "arinjaygarg12", "did": ["Designed the first new home page, the Cockpit. The time slider, the “Back to now” button and the card for your current class on the home page draft come from it.", "Found the file name that stopped the repo from cloning on Windows.", "Suggested live open or closed status for food outlets, and drew a logo idea."], "link": {"label": "Open the Cockpit", "href": "https://arinjaygarg12.github.io/thirtyatrpr/public/cockpit-preview.html"}}, {"name": "Piyush Tiwari", "github": "i-am-programmer-9", "did": ["Had the idea of a campus map, made the first prototype, and built Map 2.", "Also imagined the map in 3D. The block campus on the home page draft follows that.", "Sent the project's first pull request.", "Asked for a light interface with fewer options on screen, and shared an attendance app worth learning from."], "link": {"label": "Open Map 2", "href": "/map-draft-2"}}, {"name": "Yatharth Garg", "github": "2026esb1501", "did": ["Suggested the attendance calculator: mark classes attended or missed, and see how many more you can miss.", "Spotted missing roads on the map."]}, {"name": "Prathmesh Jamdade", "did": ["Suggested private notes on each class, and links to course material such as lecture slides on Drive. Both are in the Timetable app on the home page draft."]}, {"name": "Arshdeep Singh", "did": ["Suggested marking attendance on a calendar, by tapping the day.", "Suggested working from satellite imagery for the map."]}, {"name": "Dikshant Kansal", "did": ["Suggested separate starting points for students and guests.", "Suggested redrawing the map so it stays sharp, making it work on phones first, and showing the way from where you are.", "Drew logo ideas."]}, {"name": "Abhishek", "did": ["Ran the poll on how the interface should look, and pointed out parts of the new home page to take off for now.", "Shared the Iota campus map with the team."]}, {"name": "Varad", "did": ["Helped shape the food outlet idea: show whether a place is open right now, not only its timings."]}, {"name": "Rohit", "did": ["Suggested a winter look for the site. The snow on the trees of the home page draft in December and January is for that."]}, {"name": "Parv Singla", "did": ["Our senior. Made the Iota campus map that the team used as a reference."]}], "data": [["Aditya Somanath Garad", "ICDT"], ["Avishi Sood", "EE"], ["Bhaswat Das", "IKS"], ["Kshitiz Kumar", "EE"], ["Manroj Singh", "MnC"], ["Prabhnoor Singh", "AIDE"], ["Pranjal Srivastava", "MME"], ["Ronit Hiteshkumar Mohnani", "CH"], ["Saavi", "MECH"], ["Sara Bansal", "CE"], ["Sara Sethi", "CSE"], ["Sarthak Shekhar", "MECH"], ["Shreya Umavane", "HS113"], ["Sourik Ghosh", "EP"], ["Sunidhi Bhakuni", "DA"], ["Viraj Amit Bapat", "ES"]]};</script>
+<script>var TEAM = {"people": [{"name": "Yatharth Shrivastava", "github": "yatharth1011", "did": ["Made THIRTY@RPR and runs it.", "Suggested a home page where each feature opens like its own small app, and led Map 1.", "Chose the colourful block-game look of the home page draft."], "link": {"label": "Open Map 1", "href": "/map-draft-1"}}, {"name": "Arinjay Garg", "github": "arinjaygarg12", "did": ["Designed the first new home page, the Cockpit. The time slider, the “Back to now” button and the card for your current class on the home page draft come from it.", "Found the file name that stopped the repo from cloning on Windows.", "Suggested live open or closed status for food outlets, and drew a logo idea."], "link": {"label": "Open the Cockpit", "href": "https://arinjaygarg12.github.io/thirtyatrpr/public/cockpit-preview.html"}}, {"name": "Piyush Tiwari", "github": "i-am-programmer-9", "did": ["Had the idea of a campus map, made the first prototype, and built Map 2.", "Also imagined the map in 3D. The block campus on the home page draft follows that.", "Sent the project's first pull request.", "Asked for a light interface with fewer options on screen, and shared an attendance app worth learning from."], "link": {"label": "Open Map 2", "href": "/map-draft-2"}}, {"name": "Yatharth Garg", "github": "2026esb1501", "did": ["Suggested the attendance calculator: mark classes attended or missed, and see how many more you can miss.", "Spotted missing roads on the map."]}, {"name": "Prathmesh Jamdade", "did": ["Suggested private notes on each class, and links to course material such as lecture slides on Drive. Both are in the Timetable app on the home page draft."]}, {"name": "Arshdeep Singh", "did": ["Suggested marking attendance on a calendar, by tapping the day.", "Suggested working from satellite imagery for the map."]}, {"name": "Dikshant Kansal", "did": ["Suggested separate starting points for students and guests.", "Suggested redrawing the map so it stays sharp, making it work on phones first, and showing the way from where you are.", "Drew logo ideas."]}, {"name": "Abhishek", "did": ["Ran the poll on how the interface should look, and pointed out parts of the new home page to take off for now.", "Shared the Iota campus map with the team."]}, {"name": "Varad", "did": ["Helped shape the food outlet idea: show whether a place is open right now, not only its timings."]}, {"name": "Rohit", "did": ["Suggested a winter look for the site. The home page draft now shows the season through Ropar's real weather."]}, {"name": "Parv Singla", "did": ["Our senior. Made the Iota campus map that the team used as a reference."]}], "data": [["Aditya Somanath Garad", "ICDT"], ["Avishi Sood", "EE"], ["Bhaswat Das", "IKS"], ["Kshitiz Kumar", "EE"], ["Manroj Singh", "MnC"], ["Prabhnoor Singh", "AIDE"], ["Pranjal Srivastava", "MME"], ["Ronit Hiteshkumar Mohnani", "CH"], ["Saavi", "MECH"], ["Sara Bansal", "CE"], ["Sara Sethi", "CSE"], ["Sarthak Shekhar", "MECH"], ["Shreya Umavane", "HS113"], ["Sourik Ghosh", "EP"], ["Sunidhi Bhakuni", "DA"], ["Viraj Amit Bapat", "ES"]]};</script>
 <script>
 /* Pixel icons for /home-draft-1, 12 by 12, drawn for this site. One letter is one pixel; a dot is empty. */
 var ICONS = (function(){
@@ -1507,18 +1504,110 @@ return function(id){
   return '<svg class="px" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">' + s + '</svg>';
 };
 })();
+/* The sky over the campus on /home-draft-1: where the sun and moon really are at Ropar, and the weather there.
+   Weather comes from Open-Meteo (free, no key, CC BY 4.0). Nothing about the visitor is sent, only the campus's own position. */
+var SKY = (function(){
+'use strict';
+var R = Math.PI / 180, LAT = 30.97, LON = 76.47, KEY = 'thirtyatrpr_sky', data = null, asked = 0;
+var URL_ = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON + '&timezone=Asia%2FKolkata&past_days=1&forecast_days=7', F = 'temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,visibility';
+
+/* ---- sun and moon: the usual short formulas, good to a fraction of a degree. x is east, y up, z south ---- */
+function place(ra, dec, d){
+  var H = R * (280.16 + 360.9856235 * d + LON) - ra, f = R * LAT;
+  var az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(f) - Math.tan(dec) * Math.cos(f)) + Math.PI, alt = Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(H));
+  return { alt: alt / R, az: az, dir: [Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt)] };
+}
+function bodies(iso, t){   // t: minutes after midnight in India
+  var p = iso.split('-'), d = Date.UTC(+p[0], p[1] - 1, +p[2], 0, t - 330) / 864e5 - 10957.5, e = R * 23.4397;
+  var M = R * (357.5291 + .98560028 * d), L = M + R * (1.9148 * Math.sin(M) + .02 * Math.sin(2 * M) + 102.9372) + Math.PI;
+  var sun = place(Math.atan2(Math.sin(L) * Math.cos(e), Math.cos(L)), Math.asin(Math.sin(e) * Math.sin(L)), d);
+  var l = R * (218.316 + 13.176396 * d + 6.289 * Math.sin(R * (134.963 + 13.064993 * d))), b = R * 5.128 * Math.sin(R * (93.272 + 13.22935 * d));
+  var moon = place(Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l)), Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l)), d);
+  moon.lit = (1 - (sun.dir[0] * moon.dir[0] + sun.dir[1] * moon.dir[1] + sun.dir[2] * moon.dir[2])) / 2;
+  return { sun: sun, moon: moon };
+}
+
+/* ---- colours by the sun's height: sunlight, soft light, top of the sky, horizon, glow round the sun ---- */
+var STEPS = [
+  [-18, [.2, .23, .38], [.36, .38, .58], [.03, .04, .15], [.13, .14, .34], [0, 0, 0]],
+  [-8, [.17, .18, .3], [.4, .4, .62], [.09, .1, .32], [.38, .3, .55], [.3, .12, .12]],
+  [-2, [.3, .16, .12], [.5, .43, .6], [.2, .2, .5], [.96, .5, .42], [.75, .3, .08]],
+  [3, [.85, .45, .2], [.52, .46, .58], [.3, .4, .74], [1, .68, .44], [.6, .32, .08]],
+  [10, [.85, .62, .36], [.52, .53, .62], [.3, .57, .92], [.98, .86, .68], [.32, .2, .06]],
+  [24, [.68, .61, .48], [.54, .59, .69], [.2, .58, .98], [.74, .91, 1], [.1, .08, .04]]
+];
+function mix(a, b, k){ return a.map(function(v, i){ return v + (b[i] - v) * k; }); }
+function css(c){ return 'rgb(' + c.map(function(v){ return Math.round(Math.max(0, Math.min(1, v)) * 255); }).join() + ')'; }
+function light(iso, t, w){
+  var o = bodies(iso, t), a = o.sun.alt, i = 0; while(i < STEPS.length - 2 && a > STEPS[i + 1][0]) i++;
+  var k = Math.max(0, Math.min(1, (a - STEPS[i][0]) / (STEPS[i + 1][0] - STEPS[i][0]))), c = STEPS[i].slice(1).map(function(v, q){ return mix(v, STEPS[i + 1][q + 1], k); });
+  var g = Math.max(0, w.cloud - .45) / .55, dull = Math.max(g * (w.rain ? 1 : .8), w.fog * .85), y = Math.max(.1, (c[3][0] + c[3][1] + c[3][2]) / 3), moon = o.moon.alt > 0 ? o.moon.lit : 0;
+  c[0] = c[0].map(function(v){ return v * (1 - dull * .82) * (a < -6 ? .45 + .55 * moon : 1); }); c[1] = mix(c[1], c[1].map(function(){ return (c[1][0] + c[1][1] + c[1][2]) / 3 * (w.storm ? .8 : w.rain ? .95 : 1.06); }), dull);
+  c[2] = mix(c[2], [y * .55, y * .6, y * .68], dull); c[3] = mix(c[3], w.fog > g ? [y * .9, y * .91, y * .92] : [y * .76, y * .8, y * .86], dull); c[4] = c[4].map(function(v){ return v * (1 - dull); });
+  // Shadows fall from the sun, then from the moon; with neither up, a soft light from above.
+  var s = a > -3 ? o.sun.dir : o.moon.alt > 6 ? o.moon.dir : [-.45, .75, .5], h = Math.hypot(s[0], s[2]) || 1, up = Math.max(.12, s[1]), n = Math.hypot(h, up);
+  return { dir: [s[0] / n, up / n, s[2] / n], sun: c[0], amb: c[1], top: c[2], low: c[3], halo: c[4], sunAt: o.sun.dir, moonAt: o.moon.dir, alt: a, sky: [css(c[2]), css(c[3])],
+    night: Math.max(0, Math.min(1, (3 - a) / 7)), up: a > -.83, az: o.sun.az, moonAlt: o.moon.alt, moonAz: o.moon.az, moonLit: o.moon.lit };
+}
+
+/* ---- weather ---- */
+function name(c){ return c >= 95 ? 'Thunderstorm' : c === 65 || c === 67 || c === 82 ? 'Heavy rain' : c === 63 || c === 81 ? 'Rain' : c >= 61 ? 'Light rain' : c >= 51 ? 'Drizzle' : c >= 45 ? 'Fog' : c === 3 ? 'Cloudy' : c === 2 ? 'Partly cloudy' : c === 1 ? 'Mostly clear' : 'Clear'; }
+function shape(v){
+  var c = v.weather_code || 0, vis = v.visibility == null ? 2e4 : v.visibility, d = R * ((v.wind_direction_10m || 0) + 180), s = Math.min(1, (v.wind_speed_10m || 0) / 45), foggy = c === 45 || c === 48 || vis < 1000;
+  return { cloud: Math.max((v.cloud_cover || 0) / 100, c >= 51 ? .75 : 0), rain: c >= 95 ? 1 : { 'Heavy rain': 1, Rain: .7, 'Light rain': .42, Drizzle: .22 }[name(c)] || 0, storm: c >= 95,
+    fog: Math.max(foggy ? .65 : 0, Math.max(0, Math.min(1, (5000 - vis) / 4800)) * .9), wind: [Math.sin(d) * s, -Math.cos(d) * s], temp: v.temperature_2m == null ? null : Math.round(v.temperature_2m), name: foggy && c < 51 ? 'Fog' : name(c), live: true };
+}
+var CALM = { cloud: .18, rain: 0, storm: false, fog: 0, wind: [.1, .04], temp: null, name: '', live: false };
+var TRY = [null, ['Clear', 0, 5, 6, 2e4], ['Clouds', 2, 55, 14, 2e4], ['Light rain', 61, 85, 10, 9e3], ['Thunderstorm', 95, 100, 38, 5e3], ['Fog', 45, 60, 3, 250], ['Windy', 1, 30, 45, 2e4]], tried = 0;
+function at(iso, t, now){
+  if(tried){ var p = TRY[tried], w = shape({ weather_code: p[1], cloud_cover: p[2], wind_speed_10m: p[3], wind_direction_10m: 300, visibility: p[4] }); w.name = p[0]; w.trial = true; return w; }
+  if(!data) return CALM;
+  if(now && data.current && Date.now() - data.got < 36e5) return shape(data.current);
+  var h = data.hourly, i = h.time.indexOf(iso + 'T' + ('0' + Math.min(23, Math.round(t / 60))).slice(-2) + ':00'), v = {};
+  if(i < 0 || h.weather_code[i] == null) return CALM;
+  F.split(',').forEach(function(k){ v[k] = h[k][i]; }); return shape(v);
+}
+function load(done){
+  if(!data){ try { var c = JSON.parse(localStorage.getItem(KEY)); if(c && c.hourly && c.hourly.time && Date.now() - c.got < 9e5) data = c; } catch(e){} if(data) return done(); }
+  if(Date.now() - asked < 9e5 || (data && Date.now() - data.got < 9e5)) return; asked = Date.now();
+  fetch(URL_ + '&current=' + F + '&hourly=' + F, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
+    if(!j.hourly || !j.hourly.time) return; data = { got: Date.now(), current: j.current, hourly: j.hourly }; try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){} done();
+  }).catch(function(){});   // no weather: the page keeps its plain clear sky
+}
+return { light: light, at: at, load: load, bodies: bodies, next: function(){ tried = (tried + 1) % TRY.length; }, live: function(){ tried = 0; } };
+})();
 /* The block world on /home-draft-1: the campus as cubes, drawn with plain WebGL2. The data is public/home/campus.json,
-   made by build/blockworld.py from the team's campus map. It draws only when something moves, to spare phone batteries. */
+   made by build/blockworld.py from the team's campus map. At rest it draws the weather at about 25 frames a second,
+   and not at all when the page is hidden or the visitor asks for less motion. */
 var WORLD = (function(){
 'use strict';
 var gl, cv, cam = { x: 399, z: 140, d: 330, yaw: .42, pitch: .74 }, off = { x: 0, y: 0 }, W = 1, H = 1, dpr = 1, D = null, ready = false;
-var prog, U = {}, vao, count = 0, cube, texH, texS, H0, HT, M0, kinds = [], EX = {}, light = null, glow = -1, snow = 0, dirty = false, raf = 0, last = 0;
-var fly = null, run = null, me = { x: 0, z: 0, a: 0, step: 0, on: false }, coins = [], onframe = function(){}, calm = false;
-var VS = '#version 300 es\nprecision highp float;layout(location=0) in vec3 p;layout(location=1) in uvec2 k;uniform mat4 uVP,uM;uniform int uMat;uniform vec2 uOff;out vec3 w;flat out vec3 n;flat out int m;' +
+var prog, U = {}, vao, count = 0, cube, texH, texS, H0, HT, M0, kinds = [], EX = {}, light = null, glow = -1, dirty = false, raf = 0, last = 0;
+var fly = null, run = null, resting = false, me = { x: 0, z: 0, a: 0, step: 0, on: false }, coins = [], onframe = function(){}, calm = false;
+var tick = 0, wx = { cloud: 0, rain: 0, fog: 0, wind: [0, 0], storm: false }, drift = [0, 0], flash = 0, nextFlash = 0, pace = 40, slow = 0, timer = 0, skyP, rainP, bare;
+var SKYF = 'uniform vec3 uS1,uS2,uHalo,uSd;uniform float uCl;' +
+'vec3 base(vec3 d){float e=clamp(d.y,0.,1.);vec3 c=mix(uS2,uS1,pow(min(1.,e*2.1),.62));float a=max(dot(normalize(d.xz+1e-5),normalize(uSd.xz+1e-5)),0.);return c+uHalo*(pow(a,5.)*exp(-e*4.5)*.42+pow(max(dot(d,uSd),0.),60.)*.32);}' +
+'float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}' +
+'float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}' +
+'float cl(vec2 p){return ns(p*.16)*.6+ns(p*.4+7.)*.28+ns(p+3.)*.12;}';
+var QV = '#version 300 es\nout vec2 v;void main(){v=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(v,0,1);}';
+// The sky: gradient and glow, pixel stars, sun and moon (its lit side faces the sun), and flat block clouds blown by the wind.
+var QS = '#version 300 es\nprecision highp float;in vec2 v;out vec4 o;' + SKYF + 'uniform vec3 uF,uR,uU,uMd,uSunC,uAmb;uniform vec2 uFx,uOff,uDrift;uniform float uDrop,uNight,uTime,uFog,uRain,uBow;' +
+'void main(){vec2 q=(v-uOff)/uFx;vec3 r=uF+uR*q.x+uU*q.y;float h=length(r.xz),s=r.y/h+uDrop;vec3 d=normalize(vec3(r.xz/h,max(s,0.)).xzy);vec3 c=base(d);float clear=(1.-uFog)*(1.-uCl*.55);' +
+'if(s>0.){vec2 g=floor(vec2(atan(d.x,d.z),asin(d.y))*260.);float st=hs(g+11.);if(st>.986)c+=vec3(.9,.92,1.)*uNight*clear*(.6+.4*sin(uTime*(1.+st*2.)+st*900.))*smoothstep(.0,.07,d.y);' +
+'vec3 e1=normalize(cross(vec3(0,1,0),uMd)),e2=cross(uMd,e1);vec2 mp=(floor(vec2(dot(d,e1),dot(d,e2))/.0065)+.5)*.0065/.046;if(dot(d,uMd)>.9&&dot(mp,mp)<1.&&uMd.y>-.03){vec3 N=e1*mp.x+e2*mp.y-uMd*sqrt(1.-dot(mp,mp));float li=smoothstep(-.05,.12,dot(N,uSd));c=mix(c,vec3(1.,.97,.86)*(.86+.14*hs(floor(mp*3.))),li*(.25+.75*uNight)*clear);}' +
+'e1=normalize(cross(vec3(0,1,0),uSd));e2=cross(uSd,e1);mp=(floor(vec2(dot(d,e1),dot(d,e2))/.0065)+.5)*.0065/.04;float k=dot(mp,mp);if(dot(d,uSd)>.8&&uSd.y>-.06){c+=vec3(1.,.7,.35)*.2*exp(-k*.12)*clear;if(k<1.)c=mix(c,mix(vec3(1.,.9,.6),vec3(1.,.98,.86),smoothstep(0.,.25,uSd.y)),clear*(1.-uRain*.6));}' +
+'float bw=(acos(clamp(dot(d,-uSd),-1.,1.))-.7)/.055;if(uBow>0.&&bw>0.&&bw<1.)c=mix(c,clamp(abs(mod((1.-bw)*4.8+vec3(0,4,2),6.)-3.)-1.,0.,1.),uBow*.45);' +
+'vec2 p=floor(d.xz/(d.y+.075)*9.+uDrift);float n=cl(p),t=.74-uCl*.52;if(n>t){float den=smoothstep(t,t+.06,n),sh=smoothstep(-.05,.1,cl(p+normalize(uSd.xz+1e-5)*2.)-n+.02);vec3 cc=mix(uS2*1.02+uSunC*.32+.05,uS1*.45+uS2*.42,clamp(sh*.45+uCl*.25+uRain*.35,0.,.95));c=mix(c,cc,den*.93*smoothstep(.0,.07,d.y));}}' +
+'o=vec4(mix(c,uS2,uFog*.9),1);}';
+// Rain: three sheets of slanted streaks, the near one longest and quickest.
+var QR = '#version 300 es\nprecision highp float;in vec2 v;out vec4 o;uniform vec2 uPx;uniform float uTime,uRain,uSlant,uNight;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}' +
+'void main(){vec2 p=(v*.5+.5)*uPx;float a=0.;for(int i=0;i<3;i++){float z=1.+float(i)*.7;vec2 q=vec2(p.x+p.y*uSlant,p.y)*z;float x=floor(q.x/2.),r=hs(vec2(x,float(i)));float y=q.y/260.+uTime*(3.4-float(i)*.5)*(.85+.3*r)+r*40.;if(hs(vec2(x,floor(y)+float(i)*9.))<uRain*.085)a+=step(fract(y),.2)*(.5-float(i)*.1);}o=vec4(vec3(.8,.88,1.)*(1.-.35*uNight),1.)*min(a,.55);}';
+var VS = '#version 300 es\nprecision highp float;layout(location=0) in vec3 p;layout(location=1) in uvec2 k;uniform mat4 uVP,uM;uniform int uMat;uniform vec2 uOff,uWind;uniform float uTime;out vec3 w;flat out vec3 n;flat out int m;' +
 'const vec3 N[6]=vec3[6](vec3(0,1,0),vec3(1,0,0),vec3(-1,0,0),vec3(0,0,1),vec3(0,0,-1),vec3(0,-1,0));' +
-'void main(){vec4 q=uM*vec4(p*.25,1);w=q.xyz;n=normalize(mat3(uM)*N[k.x]);m=uMat<0?int(k.y):uMat;gl_Position=uVP*q;gl_Position.xy+=uOff*gl_Position.w;}';
+'void main(){vec4 q=uM*vec4(p*.25,1);w=q.xyz;n=normalize(mat3(uM)*N[k.x]);m=uMat<0?int(k.y):uMat;if(m>=8&&m<14){float a=length(uWind);q.xz+=(uWind*(.55+.45*sin(uTime*(1.4+a*2.2)+q.x*.11+q.z*.07))+vec2(uWind.y,-uWind.x)*.35*sin(uTime*3.1+q.x*.5))*q.y*.2;}gl_Position=uVP*q;gl_Position.xy+=uOff*gl_Position.w;}';
 var FS = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;in vec3 w;flat in vec3 n;flat in int m;out vec4 o;' +
-'uniform sampler2D uH,uS;uniform vec3 uSun,uSunC,uAmb;uniform sampler2D uL;uniform vec2 uTent;uniform int uGlow,uMat;uniform float uNight,uSnow;' +
+'uniform sampler2D uH,uS;uniform vec3 uSun,uSunC,uAmb;uniform sampler2D uL;uniform vec2 uTent;uniform int uGlow,uMat;uniform float uNight,uTime,uRain,uFog,uD;uniform vec3 uEye;uniform vec2 uDrift;' + SKYF +
 'float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}' +
 'float ht(ivec2 c){ivec2 s=textureSize(uH,0);if(c.x<0||c.y<0||c.x>=s.x||c.y>=s.y)return 0.;return texelFetch(uH,c,0).r*255.;}' +
 'void main(){vec3 q=w-n*.02;ivec2 c=ivec2(floor(q.xz));bool dyn=uMat>=0;vec3 px=floor(q*8.);float far=clamp(1.3-length(fwidth(w*8.))*.62,0.,1.);' +
@@ -1545,17 +1634,21 @@ var FS = '#version 300 es\nprecision highp float;precision highp int;precision h
 ' if(n.y<.5&&q.y<-.28-.25*step(.5,h1(vec3(px.x+px.z,1.,2.))))col=vec3(.62,.41,.25)*(1.+r*.3);if(q.y<-2.2)col=vec3(.5,.49,.56)*(1.+r*.25);}' +
 'else if(m==2)col=vec3(.9,.77,.52)*(1.+r*.14);else if(m==3)col=vec3(.79,.75,.68)*(1.+r*.1);else if(m==4)col=vec3(.9,.82,.7)*(1.+r*.12);' +
 'else if(m==5){float ch=mod(float(c.x+c.y),2.);col=mix(vec3(.88,.78,.67),vec3(.94,.86,.76),ch)*(1.+r*.08);}else if(m==6)col=vec3(.78,.5,.38)*(1.+r*.08);' +
+'else if(m==7&&(c.x<0||c.y<0||c.x>=textureSize(uH,0).x||c.y>=textureSize(uH,0).y)){vec2 g=w.xz+14.*vec2(ns(w.xz*.012),ns(w.xz*.012+9.));float f=h1(vec3(floor(g/vec2(46.,34.)),2.));col=(f<.3?vec3(.31,.56,.24):f<.55?vec3(.42,.65,.29):f<.72?vec3(.56,.7,.36):f<.88?vec3(.77,.64,.46):vec3(.66,.62,.38))*(.95+.08*step(.5,fract(g.y*.5))*far+r*.1);}' +
 'else if(m==7)col=mix(vec3(.7,.6,.38),vec3(.55,.66,.33),step(.55,h1(vec3(floor(w.xz/5.),4.))*.6+rb*.4))*(1.+r*.24);' +
 'else if(m<14){col=m==8?vec3(.17,.5,.22):m==9?vec3(.24,.57,.25):m==10?vec3(.13,.43,.25):m==11?vec3(.36,.6,.24):m==12?vec3(.33,.6,.24):vec3(.5,.66,.27);col*=1.+r*.42;' +
-' if(n.y>.5)col=mix(col*1.08,vec3(.97,.99,1.),step(h1(floor(px/2.)),uSnow*.42));}' +
+' if(n.y>.5)col*=1.08;}' +
 'else if(m==14)col=vec3(.5,.32,.2)*(1.+r*.3);else col=vec3(.62,.41,.25)*(1.+r*.3);' +
 'float lit=1.;if(!dyn){ivec2 sc=ivec2(floor(w.xz+n.xz*.5-(n.y>.5?vec2(0):vec2(0))));ivec2 ts=textureSize(uS,0);if(n.y>.5)sc=c;' +
 ' if(sc.x>=0&&sc.y>=0&&sc.x<ts.x&&sc.y<ts.y)lit=texelFetch(uS,sc,0).r*31.875>max(w.y,0.)+.2?0.:1.;' +
 ' if(n.y>.5&&w.y>-.1){vec2 f=fract(q.xz);float y=w.y+.5;float a=0.;' +
 '  a=max(a,step(y,ht(c-ivec2(1,0)))*(1.-f.x));a=max(a,step(y,ht(c+ivec2(1,0)))*f.x);a=max(a,step(y,ht(c-ivec2(0,1)))*(1.-f.y));a=max(a,step(y,ht(c+ivec2(0,1)))*f.y);ao=1.-a*.34;}' +
 ' else if(n.y<.5&&w.y>0.)ao=.78+.22*clamp(w.y/2.,0.,1.);}' +
+'if(uCl>.12&&uCl<.93)lit*=1.-.6*smoothstep(.62-uCl*.3,.72-uCl*.3,cl(floor(w.xz/2.)*.16+uDrift*.5));' +
+'float wet=0.;if(uRain>0.&&!dyn){col*=1.-.24*uRain;if(n.y>.5&&w.y<.3){wet=smoothstep(.6,.68,ns(floor(w.xz*2.)*.11))*uRain*((m>1&&m<7)?.55:.16);if(far>.15&&h1(vec3(floor(w.xz*3.),floor(uTime*9.)))>1.-.012*uRain)col+=.35;}}' +
 'float d=max(dot(n,uSun),0.);float side=n.y>.5?1.:n.y<-.5?.5:abs(n.x)>.5?.8:.9;vec3 L=uAmb*side*ao+uSunC*d*lit;' +
-'o=vec4(mix(col*L,col,em),1);}';
+'vec3 V=w-uEye;vec3 hz=base(normalize(vec3(V.x,0.,V.z)));vec3 c3=mix(mix(col*L,col,em),uS1*.5+uS2*.5,wet);float ds=length(V)/uD,ed=700.+min(min(w.x,w.z),min(float(textureSize(uH,0).x)-w.x,float(textureSize(uH,0).y)-w.z));' +
+'float fg=1.-exp(-(.03+uFog*1.5+uRain*.07)*pow(max(ds-.45,0.),1.4)*(uFog>0.?.75+.5*ns(w.xz*.03+uDrift*.6)*1.4:1.)*(1.1-.4*clamp(w.y/12.,0.,1.)));o=vec4(mix(c3,hz,clamp(max(fg,1.-smoothstep(20.,520.,ed)),0.,1.)),1);}';
 
 function sh(t, s){ var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if(!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x; }
 function unrle(a, n){ var o = new Uint8Array(n), k = 0; for(var i = 0; i < a.length; i += 2){ o.fill(a[i], k, k + a[i + 1]); k += a[i + 1]; } return o; }
@@ -1592,6 +1685,8 @@ function mesh(){
       v = e;
     }
   });
+  // Farmland goes on to the horizon on every side.
+  [[-700, -700, nx + 700, 0], [-700, ny, nx + 700, ny + 700], [-700, 0, 0, ny], [nx, 0, nx + 700, ny]].forEach(function(q){ face(0, 7, [q[0],0,q[1], q[0],0,q[3], q[2],0,q[3], q[2],0,q[1]]); });
   HT = H0.slice();
   for(k = 0; k < D.trees.length; k += 3){
     var tx = D.trees[k] + .5, tz = D.trees[k + 1] + .5, s = D.trees[k + 2], t = (D.trees[k] * 7 + D.trees[k + 1] * 13) % 29, lm = t === 0 ? 12 : t === 1 ? 13 : 8 + t % 4;
@@ -1636,7 +1731,7 @@ function matrices(){
   var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
   var f = [-sy * cp, -sp, -cy * cp], r = [cy, 0, -sy], u = [-sy * sp, cp, -cy * sp];
   eye = [cam.x - f[0] * cam.d, 1.5 - f[1] * cam.d, cam.z - f[2] * cam.d]; B = { f: f, r: r, u: u };
-  var dot = function(a){ return a[0] * eye[0] + a[1] * eye[1] + a[2] * eye[2]; }, n = Math.max(2, cam.d * .2), z = cam.d * 4 + 300, asp = Math.min(W / H, 1.5);
+  var dot = function(a){ return a[0] * eye[0] + a[1] * eye[1] + a[2] * eye[2]; }, n = Math.max(2, cam.d * .2), z = cam.d * 4 + 1500, asp = Math.min(W / H, 1.5);
   // On a wide screen the height sets the scale; on a tall one the width does, so a phone doesn't see only a sliver.
   var fy = F * Math.min(1, W / H / .8), fx = fy * H / W;
   B.fx = fx; B.fy = fy;
@@ -1675,17 +1770,35 @@ function person(){
   boxAt(EX.bag, .8, .85, .35, 0, 1.05, -.47, P); boxAt(EX.skin, .95, .9, .9, 0, 2, 0, P); boxAt(EX.hair, 1.05, .38, 1.02, 0, 2.62, -.02, P); boxAt(EX.hair, 1.05, .6, .3, 0, 2.2, -.38, P);
   boxAt(EX.hair, .14, .2, .06, -.2, 2.33, .44, P); boxAt(EX.hair, .14, .2, .06, .2, 2.33, .44, P);
 }
-function draw(){
-  dirty = false; if(!ready) return;
+function shared(p, u){   // what both the ground and the sky need to know
+  gl.uniform3fv(u.uS1, light.top.map(function(v){ return v + flash * .35; })); gl.uniform3fv(u.uS2, light.low.map(function(v){ return v + flash * .4; })); gl.uniform3fv(u.uHalo, light.halo); gl.uniform3fv(u.uSd, light.sunAt); gl.uniform1f(u.uCl, wx.cloud);
+  gl.uniform1f(u.uNight, light.night); gl.uniform1f(u.uTime, tick); gl.uniform1f(u.uRain, wx.rain); gl.uniform1f(u.uFog, wx.fog); gl.uniform2f(u.uDrift, drift[0], drift[1]);
+  gl.uniform3fv(u.uSunC, light.sun); gl.uniform3fv(u.uAmb, light.amb.map(function(v){ return v + flash * .5; })); gl.uniform2f(u.uOff, off.x, off.y);
+}
+function drawSky(){
+  // The campus is an island in the drawing, so the far edge of its farmland stands in for the horizon: the sky is lowered to meet it.
+  var x = B.f[0], z = B.f[2], h = Math.hypot(x, z), far = 1e9; x /= h; z /= h;
+  if(Math.abs(x) > 1e-4) far = Math.min(far, ((x > 0 ? D.nx + 700 : -700) - eye[0]) / x); if(Math.abs(z) > 1e-4) far = Math.min(far, ((z > 0 ? D.ny + 700 : -700) - eye[2]) / z);
+  var u = skyP.u; gl.useProgram(skyP.p); gl.bindVertexArray(bare); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); shared(skyP.p, u);
+  gl.uniform3fv(u.uF, B.f); gl.uniform3fv(u.uR, B.r); gl.uniform3fv(u.uU, B.u); gl.uniform2f(u.uFx, B.fx, B.fy); gl.uniform1f(u.uDrop, eye[1] / Math.max(60, far)); gl.uniform3fv(u.uMd, light.moonAt); gl.uniform1f(u.uBow, wx.bow || 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+}
+function drawRain(){
+  if(!wx.rain) return; var u = rainP.u, across = wx.wind[0] * B.r[0] + wx.wind[1] * B.r[2];
+  gl.useProgram(rainP.p); gl.bindVertexArray(bare); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniform2f(u.uPx, W, H); gl.uniform1f(u.uTime, tick); gl.uniform1f(u.uRain, wx.rain); gl.uniform1f(u.uSlant, .06 + across * .6); gl.uniform1f(u.uNight, light.night);
+  gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+}
+function draw(quiet){
+  dirty = false; if(!ready || !light) return;
   matrices(); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  gl.useProgram(prog); gl.bindVertexArray(vao);
-  gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform2f(U.uOff, off.x, off.y); gl.uniform1i(U.uGlow, glow); gl.uniform1f(U.uSnow, snow);
-  gl.uniform3fv(U.uSun, light.dir); gl.uniform3fv(U.uSunC, light.sun); gl.uniform3fv(U.uAmb, light.amb); gl.uniform1f(U.uNight, light.night);
+  drawSky(); gl.useProgram(prog); gl.bindVertexArray(vao); shared(prog, U); gl.uniform3fv(U.uEye, eye); gl.uniform1f(U.uD, cam.d); gl.uniform2f(U.uWind, wx.wind[0], wx.wind[1]);
+  gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform1i(U.uGlow, glow); gl.uniform3fv(U.uSun, light.dir);
   gl.uniformMatrix4fv(U.uM, false, new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1])); gl.uniform1i(U.uMat, -1);
   gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
   coins.forEach(function(c){ if(c.got) return; var P = place(c.x, .7, c.z, last / 260 + c.x, 1); boxAt(EX.coin, .8, 1, .22, 0, 0, 0, P); boxAt(EX.coin2, .3, .55, .26, 0, .22, 0, P); });
   if(me.on) person();
-  onframe();
+  drawRain(); if(!quiet) onframe();
 }
 function ease(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 function frame(now){
@@ -1706,7 +1819,13 @@ function frame(now){
     if(!fly && run.follow){ cam.x += (me.x - cam.x) * Math.min(1, dt * .006); cam.z += (me.z - cam.z) * Math.min(1, dt * .006); }
     if(run.s >= run.p.length - 1){ var d = run.done; run = null; coins = []; me.a = cam.yaw; if(d) d(); }
   }
-  draw(); if(fly || run) kick();
+  var busy = fly || run, moved = dirty || busy;
+  if(!calm){
+    var real = Math.min(200, now - (frame.was || now)) / 1000; frame.was = now; tick += real; drift[0] += (wx.wind[0] * 1.6 + .05) * real; drift[1] += (wx.wind[1] * 1.6 + .02) * real;
+    if(wx.storm){ if(now > nextFlash){ if(nextFlash) flash = 1; nextFlash = now + 7000 + Math.random() * 9000; } flash = Math.max(0, flash - real * 2.2); } else flash = nextFlash = 0;   // one soft flash, seconds apart, never a flicker
+    if(!busy){ slow = real * 1000 > pace + 70 ? slow + 1 : Math.max(0, slow - 1); if(slow > 14){ pace = 220; slow = 0; } }   // a phone that can't keep up gets a slower sky
+  }
+  draw(!moved); if(fly || run) kick(); else if(!calm){ clearTimeout(timer); timer = setTimeout(kick, pace > 100 ? pace : resting ? 90 : pace - 8); }
 }
 function kick(){ if(!raf && ready) raf = requestAnimationFrame(frame); }
 function touch(){ if(!dirty){ dirty = true; if(!fly && !run && ready) kick(); } }
@@ -1744,9 +1863,9 @@ return {
     D.kinds.forEach(function(k, i){ put(i, 0, rgb(k[2]), k[4]); put(i, 1, rgb(k[3]), 255); put(i, 2, rgb(k[5]), 255); put(i, 3, rgb(k[6]), 255); });
     Object.keys(extra).forEach(function(k, i){ EX[k] = 16 + 128 + i; put(128 + i, 0, rgb(extra[k]), 1); });
     var setup = function(){
-      prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
-      if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(prog));
-      ['uVP','uM','uMat','uOff','uH','uS','uSun','uSunC','uAmb','uGlow','uNight','uSnow'].forEach(function(u){ U[u] = gl.getUniformLocation(prog, u); });
+      var link = function(v, f){ var p = gl.createProgram(), u = {}; gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+        for(var i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--){ var n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p: p, u: u }; };
+      var main = link(VS, FS); prog = main.p; U = main.u; skyP = link(QV, QS); rainP = link(QV, QR); bare = gl.createVertexArray();
       gl.useProgram(prog); gl.uniform1i(gl.getUniformLocation(prog, 'uL'), 2); gl.uniform2fv(gl.getUniformLocation(prog, 'uTent'), D.tent);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, kinds); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.uniform1i(U.uH, 0); gl.uniform1i(U.uS, 1);
       mesh(); texH = tex(0, H0); texS = tex(1, new Uint8Array(D.nx * D.ny)); shadeKey = '';
@@ -1759,7 +1878,8 @@ return {
     return true;
   },
   size: function(w, h){ W = w; H = h; dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); touch(); },
-  light: function(l, sn){ light = l; snow = sn; if(ready) shade(l.dir); touch(); },
+  light: function(l, w){ light = l; wx = w; if(ready) shade(l.dir); touch(); },
+  rest: function(on){ resting = on; },   // an app covers most of the scene: draw it less often
   glow: function(id){ var g = id ? D.kinds.findIndex(function(k){ return k[0] === id; }) : -1; if(g !== glow){ glow = g; touch(); } },
   // to: {x,z,d,yaw,pitch,follow}, o: where the middle of the free part of the screen is (-1..1)
   look: function(to, o, ms){
@@ -1768,7 +1888,7 @@ return {
     fly = { a: { x: cam.x, z: cam.z, d: cam.d, yaw: cam.yaw, pitch: cam.pitch, ox: off.x, oy: off.y }, b: b, t0: performance.now(), ms: ms, up: to.follow ? 0 : Math.min(60, Math.hypot(b.x - cam.x, b.z - cam.z) * .25) };
     last = performance.now(); kick();
   },
-  turn: function(dy, dp){ fly = null; if(run) run.follow = false; cam.yaw += dy; cam.pitch = Math.max(.42, Math.min(1.25, cam.pitch + dp)); touch(); },
+  turn: function(dy, dp){ fly = null; if(run) run.follow = false; cam.yaw += dy; cam.pitch = Math.max(.16, Math.min(1.25, cam.pitch + dp)); touch(); },
   zoom: function(k){ fly = null; cam.d = Math.max(50, Math.min(900, cam.d * k)); touch(); },
   stand: function(x, z){ var p = route([x, z], [x, z]); run = null; coins = []; me.on = true; me.x = p ? p[0][0] : x; me.z = p ? p[0][1] : z; me.a = cam.yaw; touch(); },
   go: function(x, z, done){
@@ -1857,29 +1977,11 @@ function noteKey(it, iso){ return iso + '|' + it.subject + '|' + it.sMin; }
 function safeLink(v){ v = String(v || '').trim(); if(v && !/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v; try { var u = new URL(v); return /^https?:$/.test(u.protocol) && /\./.test(u.hostname) ? u.href : ''; } catch(e){ return ''; } }
 
 /* ================= light ================= */
-// Sunrise and sunset at Ropar (31 N, 76.5 E) in IST minutes, good to a few minutes: enough to colour a sky.
-function sunTimes(iso){
-  var d = E.isoToDate(iso), n = Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5) + 1, r = Math.PI / 180;
-  var B = 2 * Math.PI * (n - 81) / 364, eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-  var decl = 23.45 * r * Math.sin(2 * Math.PI * (284 + n) / 365);
-  var h = Math.acos((Math.sin(-0.83 * r) - Math.sin(31 * r) * Math.sin(decl)) / (Math.cos(31 * r) * Math.cos(decl))) / r * 4;
-  var noon = 720 + 4 * (82.5 - 76.5) - eot;
-  return { rise: noon - h, set: noon + h };
-}
-function mixc(a, b, k){ return a.map(function(v, i){ return v + (b[i] - v) * k; }); }
-function css(c){ return 'rgb(' + c.map(function(v){ return Math.round(v * 255); }).join() + ')'; }
-// day, low sun, night: sunlight, soft light, and the sky's top and bottom
-var LIGHTS = {
-  day:   [[.6, .56, .46], [.56, .61, .7], [.2, .62, 1], [.72, .93, 1]],
-  edge:  [[.8, .45, .22], [.55, .48, .62], [.45, .32, .7], [1, .7, .42]],
-  night: [[.26, .28, .42], [.42, .43, .62], [.08, .08, .28], [.27, .24, .6]]
-};
-function lightAt(t, iso){
-  var sun = sunTimes(iso), p = (t - sun.rise) / (sun.set - sun.rise), up = p > 0 && p < 1, near = Math.min(Math.abs(t - sun.rise), Math.abs(t - sun.set)), k = Math.min(1, near / 65);
-  var base = LIGHTS[up ? 'day' : 'night'], c = LIGHTS.edge.map(function(e, i){ return mixc(e, base[i], k); });
-  var a = Math.PI * Math.max(.09, Math.min(.91, p)), v = up || k < .5 ? [Math.cos(a) * .8, Math.sin(a) * .8 + .08, .5] : [-.45, .75, .5], l = Math.hypot(v[0], v[1], v[2]);
-  return { dir: v.map(function(x){ return x / l; }), sun: c[0], amb: c[1], sky: [css(c[2]), css(c[3])], night: up ? Math.max(0, .5 - k) : Math.min(1, .5 + k), up: up };
-}
+// The sun, moon and weather over Ropar come from build/sky.js. `now` uses the latest reading; other hours use the forecast.
+var air = null, lit = null;
+function lookUp(t, iso){ air = SKY.at(iso, t, isLive()); lit = SKY.light(iso, t, air); return lit; }
+// Low sun or low moon in a clear enough sky: the wide view turns to face it.
+function nazaara(){ return !lit || air.fog > .5 ? null : lit.alt > -6 && lit.alt < 9 && air.cloud < .85 ? lit.az : lit.alt < -8 && lit.moonAlt > 3 && lit.moonAlt < 11 && lit.moonLit > .15 && air.cloud < .6 ? lit.moonAz : null; }
 
 /* ================= the campus ================= */
 // Which building a room is in. Rooms the college hasn't placed (G12, "LAB") get no pin rather than a guess.
@@ -1900,7 +2002,9 @@ function lookAt(id, ms, extra){
   if(!map3) return;
   var p = places[id], f = freeSpace(), wide = !p, to = p ? { x: p[1], z: p[2] } : { x: 421, z: 170 };
   var tall = innerWidth / innerHeight < .8, room = Math.min(f.h / innerHeight / (tall ? .36 : .8), 1.1);
-  to.d = (wide ? (tall ? 500 : 310) : tall ? 215 : 185) / Math.max(.75, room); to.yaw = wide ? .3 : .42; to.pitch = wide ? .7 : TILT;
+  to.d = (wide ? (tall ? 500 : 310) : tall ? 215 : 185) / Math.max(.75, room); to.yaw = wide ? .3 : .42; to.pitch = wide ? .24 : TILT;
+  var n = wide ? nazaara() : null; if(n != null){ to.yaw = -n; while(to.yaw - map3.cam.yaw > Math.PI) to.yaw -= 2 * Math.PI; while(map3.cam.yaw - to.yaw > Math.PI) to.yaw += 2 * Math.PI; to.pitch = Math.max(.15, .23 - Math.max(0, (lit.alt > -6 ? lit.alt : lit.moonAlt) - 2) * .016); to.d *= 1.1; }
+  if(wide) f = { x: f.x, y: f.y - (tall ? .08 : .12) };   // room for the sky
   for(var k in extra) to[k] = extra[k];
   map3.look(to, f, ms);
 }
@@ -1969,16 +2073,18 @@ function drawDay(){
   moveTime();
 }
 function moveTime(){
-  var t = nowT(), l = lightAt(t, view.iso), mon = +view.iso.slice(5, 7), s = $('scrub'), k = Math.max(0, Math.min(1, (t - FROM) / (TO - FROM)));
+  var t = nowT(), l = lookUp(t, view.iso), s = $('scrub'), k = Math.max(0, Math.min(1, (t - FROM) / (TO - FROM)));
   document.documentElement.style.setProperty('--sky1', l.sky[0]); document.documentElement.style.setProperty('--sky2', l.sky[1]);
   document.body.classList.toggle('dark', l.night > .5);
-  // Rohit's winter look: snow on the trees in December and January.
-  if(map3) map3.light(l, mon === 12 || mon === 1 ? 1 : 0);
+  if(map3) map3.light(l, air);
+  $('wx').hidden = !air.live; setHtml($('wx'), (air.temp == null ? '' : air.temp + '\u00b0 ') + air.name + (air.trial ? ' (trying)' : ''));
   s.value = t; s.setAttribute('aria-valuetext', T(t)); $('thumb').style.left = k * 100 + '%'; setHtml($('thumb'), ICONS(l.up ? 'sun' : 'moon'));
   $('clock').textContent = T(t); $('dayName').textContent = view.iso === E.todayISO() ? 'Today' : shortDay(view.iso);
   $('backNow').hidden = isLive();
   nowText(); goTo();
+  var n = nazaara(), face = n == null ? '' : n.toFixed(1); if(map3 && !openId && spot === 'none' && facing !== face) lookAt(null, facing == null ? 0 : 1600); facing = face;
 }
+var facing = null;
 function setHtml(el, h){ if(el.__h !== h){ el.innerHTML = h; el.__h = h; } }
 function left(m){ var h = Math.floor(m / 60); return (h ? h + '\u00a0h' : '') + (h && m % 60 ? ' ' : '') + (m % 60 || !h ? m % 60 + '\u00a0min' : ''); }
 function whereTill(it){ return (it.venue ? esc(it.venue) + ', ' : '') + 'until ' + T(it.eMin); }
@@ -2042,7 +2148,7 @@ var APPS = [
         un.map(function(i){ return '<div class="row2"><time>No time</time><b>' + esc(i.title) + '</b><span class="where">' + esc(i.rawTime || i.venue || '') + '</span></div>'; }).join('') +
         '<div class="acts"><a class="btn" href="/">Open the full dashboard</a></div>'; } },
   { id: 'map', c: '#35b44a', name: 'Campus map', words: 'map campus way direction hostel building mess gate walk where guest',
-    body: function(){ return '<p>Drag the campus to look around, pinch or scroll to zoom, and tap a building for its name.</p><h2>Find your way</h2><p>The team is choosing between two maps. Try both and say in the group which one you would use.</p><div class="maps"><a href="/map-draft-1"><b>Map 1</b>Walk or drive between 64 places, with the route drawn for you. Led by Yatharth Shrivastava.</a><a href="/map-draft-2"><b>Map 2</b>The campus as a 2D game world, with roads for cars and paths for walking. Built by Piyush Tiwari.</a></div>'; } },
+    body: function(){ return '<p>Drag the campus to look around, pinch or scroll to zoom, and tap a building for its name.</p><p>The sun, moon and weather follow Ropar right now. Tap the weather under the clock to try other skies. Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p><h2>Find your way</h2><p>The team is choosing between two maps. Try both and say in the group which one you would use.</p><div class="maps"><a href="/map-draft-1"><b>Map 1</b>Walk or drive between 64 places, with the route drawn for you. Led by Yatharth Shrivastava.</a><a href="/map-draft-2"><b>Map 2</b>The campus as a 2D game world, with roads for cars and paths for walking. Built by Piyush Tiwari.</a></div>'; } },
   { id: 'attendance', c: '#ffc21a', badge: function(){ var m = marks(), l = sessions().filter(function(s){ return m[s.key] === 'a' || m[s.key] === 'm'; }), a = l.filter(function(s){ return m[s.key] === 'a'; }).length; return l.length ? Math.floor(a / l.length * 100) + '%' : ''; }, hint: 'How many more classes you can miss', name: 'Attendance', me: true, words: 'attendance bunk miss skip 75 percent present absent calculator tracker',
     body: attBody },
   { id: 'mess', c: '#ff8a1f', badge: function(){ var t = nowT(), w = E.mealWindows(view.iso).filter(function(x){ return t >= x.s && t < x.e; })[0]; return w && menuFor(view.iso) ? w.label[0].toUpperCase() + w.label.slice(1) : ''; }, name: 'Mess', words: 'mess food menu breakfast lunch dinner eat hungry timings',
@@ -2142,7 +2248,7 @@ function route(first){
   openId = id; $('home').hidden = !!id; $('app').hidden = !id; $('pin').hidden = !!id || !places[spot]; undo = null;
   document.title = (id ? BY_ID[id].name : 'Home (draft)') + ' — THIRTY@RPR';
   if(id){ $('app').style.setProperty('--c', BY_ID[id].c); $('appIcon').innerHTML = ICONS(id); $('appTitle').textContent = BY_ID[id].name; $('appBody').__h = null; }
-  renderAll(); showNames(); if(id) $('appBody').scrollTop = 0; scrollTo(0, id ? 0 : homeY);
+  renderAll(); showNames(); if(map3) map3.rest(!!openId); if(id) $('appBody').scrollTop = 0; scrollTo(0, id ? 0 : homeY);
   if(first) return;
   if(id) lookAt(openPlace(), 1000); else if(!map3 || !map3.running()) lookAt(places[spot] ? spot : null, 900);
   if(id === 'find') $('find').focus(); else if(id) $('appTitle').focus({ preventScroll: true }); else if(from){ tile = $('tiles').querySelector('[data-id="' + from + '"]'); if(tile) tile.focus({ preventScroll: true }); }
@@ -2160,6 +2266,7 @@ function init(){
     var act = b.getAttribute('data-act'), m, k;
     if(b.hasAttribute('data-day')) go(+b.getAttribute('data-day'));
     else if(b.id === 'namesBtn'){ namesOn = !namesOn; showNames(); }
+    else if(b.id === 'wx'){ SKY.next(); moveTime(); }
     else if(b.id === 'backNow'){ view = { iso: E.todayISO(), t: null }; renderAll(); }
     else if(b.hasAttribute('data-place')){ k = places[b.getAttribute('data-place')]; m = b.getAttribute('data-place'); location.hash = ''; route(); lookAt(m, 1200, { d: 130 }); showSign(k[0], k[1], map3.roof(k[1], k[2]) + 1, k[2]); }
     else if(act === 'reload') location.reload();
@@ -2195,7 +2302,7 @@ function init(){
   var w = 0; addEventListener('resize', function(){ cancelAnimationFrame(w); w = requestAnimationFrame(function(){ if(!map3) return; map3.size(innerWidth, innerHeight); lookAt(openId ? openPlace() : places[spot] ? spot : null, 0); }); });
   addEventListener('hashchange', function(){ route(); });
   $('mark').addEventListener('click', function(e){ if(!location.hash) e.preventDefault(); });
-  setInterval(function(){ if(isLive()){ moveTime(); renderTiles(); } }, 30000);
+  SKY.load(moveTime); setInterval(function(){ if(document.hidden) return; SKY.load(moveTime); if(isLive()){ moveTime(); renderTiles(); } }, 30000);
   route(true); startMap();
   setTimeout(function(){ if(live === 'wait'){ live = 'fail'; renderAll(); } }, 12000);
 }

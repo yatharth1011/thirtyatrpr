@@ -119,7 +119,9 @@ build('chint', 8, [geo.CHINT[0]]); hole([geo.CHINT[1]])
 hole(geo.HOLES)
 # Brahmaputra's entrance runs between its two wings under a tin roof at half their height: walled at the back, open at the front.
 under = (cover(polys=[porch, R(297, 1093, 330, 1101)]) > .3) & (hgt == 0); mat[under] = PLAZA
-for j, i in zip(*np.nonzero(under)): decks.append([int(i) * 4, int(j) * 4, int(i) * 4 + 4, int(j) * 4 + 4, 15, 17, kind('tin', 'brahma')])
+ridge = round((1106 - Y0) / C * 4)   # the sheet is folded along the middle, like an upside-down V, and slopes down to both wings
+for j, i in zip(*np.nonzero(under)):
+    for q in range(4): z = int(j) * 4 + q; y = max(12, 19 - round(abs(z + .5 - ridge) * .75)); decks.append([int(i) * 4, z, int(i) * 4 + 4, z + 1, y, y + 1, kind('tin', 'brahma')])
 deck(297, 1094, 301, 1114, 0, 3.75, 'brahma')
 for y in (1103, 1117): deck(347, y, 349, y + 2, 0, 3.75, 'steel')
 # The department blocks: grey and white panels. Dark glass in frames of the department's own colour: CS yellow, Electrical orange, Chemistry blue, Mechanical green. Their links are bridges you can walk under.
@@ -246,6 +248,22 @@ P_ = lambda i: (pl[i][4], pl[i][5])
 for q in [R(753, 1076, 787, 1113), R(631, 864, 643, 877), R(1912, 828, 1924, 846), R(807, 931, 828, 954), R(810, 901, 834, 916)]: hole([[(a + (4 if a > q[0][0] else -4), b + (4 if b > q[0][1] else -4)) for a, b in q]], PLAZA)
 # Sizes in map units (0.512 m): outlines from Map 1, Bake-o-Mocha's from its roof in the imagery. Amul and Cafe Backyard have none, so they keep a plain hut's size.
 for i, k, bd, w, h in (('kerala', 'kred', 'lines', 34, 12), ('juice', 'kgreen', 'lines', 34, 12), ('cafe', 'kyellow', 'lines', 34, 12), ('burger', 'steel', 'kdark', 21, 23), ('maggi', 'kred', 'kred', 24, 15), ('amul', 'kred', 'lines', 18, 12), ('bom', 'wood', 'lines', 12, 13), ('bake', 'steel', 'lines', 26, 14), ('chai', 'kred', 'lines', 12, 18), ('backyard', 'kgreen', 'wood', 18, 12)): stall(*P_(i), k, bd, w, h)
+# Cycle stands: four white panels on posts with cycles under them. The first four are where the imagery shows them;
+# the ones for Beas, Chenab and the two Brahmaputra blocks are placed by their fronts.
+def cycles(x, y, up=False):
+    w, h = (15, 26) if up else (26, 15); a, b = x - w / 2, y - h / 2
+    for p in (0, 1):
+        for q in (0, 1): deck(a + p * (w / 2 + .75), b + q * (h / 2 + .75), a + w / 2 - .75 + p * (w / 2 + .75), b + h / 2 - .75 + q * (h / 2 + .75), 1.25, 1.5, 'lines')
+        for q in (0, 1): deck(a + p * (w - 1.5), b + q * (h - 1.5), a + p * (w - 1.5) + 1.5, b + q * (h - 1.5) + 1.5, 0, 1.25, 'kdark')
+    for n in range(6):
+        k = ('kred', 'kblue', 'kdark', 'kgreen', 'kblue', 'kred')[n]
+        if up: deck(x - 5, b + 3 + n * 3.75, x + 4, b + 4.5 + n * 3.75, .25, .75, k)
+        else: deck(a + 3 + n * 3.75, y - 5, a + 4.5 + n * 3.75, y + 4, .25, .75, k)
+for x, y, up in ((716, 888, 0), (645, 905, 0), (594, 1027, 0), (841, 937, 1), (395, 856, 0), (160, 862, 0), (398, 1078, 1), (362, 1150, 1)): cycles(x, y, up)
+# Chintpurni's entrance, on the side facing the Hostel Courts.
+deck(719, 962, 731, 977, 2, 2.25, 'lines'); deck(718, 965, 720.5, 974, 0, 2, 'kdark')
+for y in (962, 975.5): deck(729.5, y, 731, y + 1.5, 0, 2, 'steel')
+ground(PATH, polys=[R(719, 964, 750, 975)])
 # Rose Garden benches, the Fest Ground stage, the Kids Play Area
 for x, y in ((1035, 938), (1105, 938), (1175, 938), (1220, 958), (1246, 1004), (1268, 1050), (1200, 1070), (1130, 1072), (1088, 1020), (1000, 1022)): deck(x - 6, y, x + 6, y + 3, .25, .75, 'wood'); deck(x - 6, y - 1.5, x + 6, y, .25, 1.25, 'wood')
 surface('pitch', circles=[(1155, 445, 74)])

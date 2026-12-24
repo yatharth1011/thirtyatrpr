@@ -14,11 +14,6 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 
 /* ---- sky and campus ---- */
 #sky{ position:fixed; inset:0; overflow:hidden; background:linear-gradient(var(--sky1), var(--sky2)); }
-.cloud{ position:absolute; width:16px; height:16px; background:#fff; opacity:.9; left:0; animation:drift 110s linear infinite;
-  box-shadow:16px 0 #fff, 32px 0 #fff, 48px 0 #fff, 64px 0 #fff, 80px 0 #fff, 16px -16px #fff, 32px -16px #fff, 48px -16px #fff, 32px -32px #fff, 64px -16px #fff, 16px 16px #d9eefc, 32px 16px #d9eefc, 48px 16px #d9eefc, 64px 16px #d9eefc; }
-.cloud:nth-child(1){ top:14%; animation-delay:-20s; } .cloud:nth-child(2){ top:38%; animation-delay:-75s; animation-duration:150s; } .cloud:nth-child(3){ top:70%; animation-delay:-48s; animation-duration:130s; } .cloud:nth-child(4){ top:88%; animation-delay:-96s; }
-.dark .cloud{ opacity:.18; }
-@keyframes drift{ from{ transform:translateX(-120px); } to{ transform:translateX(calc(100vw + 40px)); } }
 #world{ position:fixed; inset:0; width:100%; height:100%; opacity:0; transition:opacity .5s; cursor:grab; touch-action:none; }
 #world.in{ opacity:1; }
 .pin, .sign{ position:fixed; left:0; top:0; pointer-events:none; z-index:1; }
@@ -32,6 +27,8 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 .sign{ --n:4px; margin:-34px 0 0; } .sign::before{ content:''; position:absolute; z-index:-1; inset:-9px -12px; background:var(--ink); clip-path:var(--notch); }
 
 #names{ position:fixed; inset:0; overflow:hidden; pointer-events:none; } #names span{ position:absolute; left:0; top:0; white-space:nowrap; font:700 12px/1 Figtree, system-ui, sans-serif; color:var(--ink); background:#fff8e8; padding:4px 6px; box-shadow:0 2px 0 #1c1b3a55; }
+
+.wx{ border:0; background:none; padding:3px 0 0; font:700 14px/1.2 Figtree, system-ui, sans-serif; color:var(--ink); cursor:pointer; text-align:left; }
 
 /* ---- blocks ---- */
 .box{ background:#d9b877; clip-path:var(--notch); padding-bottom:7px; }

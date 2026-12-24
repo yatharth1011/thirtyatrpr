@@ -52,7 +52,7 @@ Everyone whose idea, design, data or code is in THIRTY@RPR. Written by `build/sp
 
 ## Rohit
 
-- Suggested a winter look for the site. The snow on the trees of the home page draft in December and January is for that.
+- Suggested a winter look for the site. The home page draft now shows the season through Ropar's real weather.
 
 ## Parv Singla
 

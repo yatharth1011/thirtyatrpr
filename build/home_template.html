@@ -19,7 +19,7 @@
 </style>
 </head>
 <body>
-<div id="sky" aria-hidden="true"><i class="cloud"></i><i class="cloud"></i><i class="cloud"></i><i class="cloud"></i></div>
+<div id="sky" aria-hidden="true"></div>
 <canvas id="world" aria-hidden="true"></canvas>
 <div id="names" aria-hidden="true" hidden></div>
 <div id="pin" class="pin" aria-hidden="true" hidden></div>
@@ -34,7 +34,7 @@
 <main id="home">
   <section class="box now" id="now" aria-label="Your day"><div class="in">
     <div class="now-head">
-      <div class="clock" id="clock"></div>
+      <div><div class="clock" id="clock"></div><button class="wx" id="wx" title="Tap to try another sky" hidden></button></div>
       <div class="daynav">
         <button class="icon-btn" data-day="-1" aria-label="Previous day">&#8249;</button>
         <span id="dayName"></span>
