@@ -279,3 +279,26 @@ os.makedirs(BASE + '/public/kaizen', exist_ok=True)
 with open(BASE + '/public/kaizen/index.html', 'w', encoding='utf-8') as f:
     f.write(kz_out)
 print('wrote', BASE + '/public/kaizen/index.html', 'size:', len(kz_out))
+
+# /home-draft-1 — the team's draft of a new home page (every feature as its own app). Not linked from the dashboard yet.
+# The people in build/team.json are shown in its Team app and written to CONTRIBUTORS.md, so the two always agree.
+_team = json.load(open(BASE + '/build/team.json', 'r', encoding='utf-8'))
+_data_people = [[n, b] for b, n in re.findall(r'<span class="contributor-row-branch">(.*?)</span>.*?<span class="contributor-name-link">(.*?)</span>', site_footer_html)]
+home_out = open(BASE + '/build/home_template.html', 'r', encoding='utf-8').read()
+for _ph, _val in [('/*__HOME_CSS__*/', open(BASE + '/build/home.css', 'r', encoding='utf-8').read()),
+                  ('/*__THIRTY_DATA__*/', data_js), ('/*__ENGINE_JS__*/', engine_js), ('/*__HOME_JS__*/', open(BASE + '/build/home.js', 'r', encoding='utf-8').read()),
+                  ('/*__WORLD_JS__*/', open(BASE + '/build/icons.js', 'r', encoding='utf-8').read() + open(BASE + '/build/world.js', 'r', encoding='utf-8').read()),
+                  ('/*__TEAM_JSON__*/null', json.dumps({'people': _team['people'], 'data': _data_people}, ensure_ascii=False).replace('</', '<\\/')),
+                  ('/*__LIVE_OVERLAY_JS__*/', live_overlay_js)]:
+    if _ph not in home_out:
+        raise SystemExit('splice.py: the home draft is missing ' + _ph + ' — aborting')
+    home_out = home_out.replace(_ph, _val)
+with open(BASE + '/public/home-draft-1.html', 'w', encoding='utf-8') as f:
+    f.write(home_out)
+print('wrote', BASE + '/public/home-draft-1.html', 'size:', len(home_out))
+_md = ['# Contributors', '', 'Everyone whose idea, design, data or code is in THIRTY@RPR. Written by `build/splice.py` from `build/team.json`, so add new people there.', '']
+for _p in _team['people']:
+    _md += ['## ' + _p['name'] + (' ([@%s](https://github.com/%s))' % (_p['github'], _p['github']) if _p.get('github') else ''), ''] + ['- ' + d for d in _p['did']] + ['']
+_md += ['## Timetable data', '', 'These students shared or checked their branch\'s schedule.', ''] + ['- %s (%s)' % (n, b) for n, b in _data_people] + ['']
+with open(BASE + '/CONTRIBUTORS.md', 'w', encoding='utf-8') as f:
+    f.write('\n'.join(_md))

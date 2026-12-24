@@ -20,3 +20,6 @@ Thumbs.db
 *_key*
 *secret*
 mini/
+
+# WhatsApp exports: private messages, never published
+backups/chat_*/

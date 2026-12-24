@@ -1764,5 +1764,33 @@ allPass &= runScenario('festive greetings: Dhanteras, Roop Chaudas, Deepawali, G
   }
 });
 
+
+// Home page draft: attendance follows the UG handbook (75% of classes held; lectures, tutorials and labs together)
+allPass &= (function(){
+  const name = 'Home draft: attendance counts and "can miss" follow the 75% rule, exams are not classes';
+  try {
+    const sandbox = { console, Uint8Array, WeakMap };
+    sandbox.window = sandbox;
+    vm.createContext(sandbox);
+    vm.runInContext(dataJs + '\n' + ['engine.js', 'home.js'].map((f) => fs.readFileSync(path.join(BASE, f), 'utf8')).join('\n'), sandbox);
+    const H = sandbox.__home, mk = (n) => Array.from({ length: n }, (_, i) => ({ key: 'k' + i, iso: '2026-08-' + String(i + 1).padStart(2, '0'), s: 480, e: 530, code: 'X' }));
+    const calc = (n, marks, iso) => H.attendance(mk(n), marks, iso, 600)[0];
+    let c = calc(20, { k0: 'a', k1: 'm', k2: 'x' }, '2026-08-05');
+    assert(c.total === 19 && c.a === 1 && c.m === 1 && c.unmarked === 2 && c.ahead === 15 && c.pct === 50, 'counts: ' + JSON.stringify(c));
+    assert(c.canMiss === 3, '19 held needs 15, so 4 misses in all and 3 left: ' + c.canMiss);
+    assert(calc(20, {}, '2026-08-01').canMiss === 5, 'exactly 75% of 20 is allowed');
+    c = calc(4, { k0: 'm', k1: 'm' }, '2026-08-03');
+    assert(c.canMiss === -1, '2 of 4 missed puts 75% out of reach');
+    for (const e of Object.keys(H.DATA.roster)) {
+      const list = H.sessionsOf(H.DATA.roster[e]);
+      assert(list.length > 100, e + ' has too few classes: ' + list.length);
+      assert(new Set(list.map((s) => s.key)).size === list.length, e + ' has two classes with one key');
+      assert(!list.some((s) => /SEM|QUIZ|EXAM|VIVA/.test(s.key)), e + ' counts an exam as a class');
+    }
+    console.log('PASS', name);
+    return true;
+  } catch (e) { console.log('FAIL', name, '-', e.message); return false; }
+})();
+
 console.log(allPass ? '\nALL SCENARIOS PASSED' : '\nSOME SCENARIOS FAILED');
 process.exit(allPass ? 0 : 1);

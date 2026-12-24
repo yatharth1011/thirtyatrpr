@@ -1,0 +1,99 @@
+{
+  "note": "Who did what, from the 30@RPR Team group and GitHub. Read by build/splice.py for the Team app on /home-draft-1 and for CONTRIBUTORS.md. Add a line when somebody's idea, design, data or code is used.",
+  "people": [
+    {
+      "name": "Yatharth Shrivastava",
+      "github": "yatharth1011",
+      "did": [
+        "Made THIRTY@RPR and runs it.",
+        "Suggested a home page where each feature opens like its own small app, and led Map 1.",
+        "Chose the colourful block-game look of the home page draft."
+      ],
+      "link": {
+        "label": "Open Map 1",
+        "href": "/map-draft-1"
+      }
+    },
+    {
+      "name": "Arinjay Garg",
+      "github": "arinjaygarg12",
+      "did": [
+        "Designed the first new home page, the Cockpit. The time slider, the “Back to now” button and the card for your current class on the home page draft come from it.",
+        "Found the file name that stopped the repo from cloning on Windows.",
+        "Suggested live open or closed status for food outlets, and drew a logo idea."
+      ],
+      "link": {
+        "label": "Open the Cockpit",
+        "href": "https://arinjaygarg12.github.io/thirtyatrpr/public/cockpit-preview.html"
+      }
+    },
+    {
+      "name": "Piyush Tiwari",
+      "github": "i-am-programmer-9",
+      "did": [
+        "Had the idea of a campus map, made the first prototype, and built Map 2.",
+        "Also imagined the map in 3D. The block campus on the home page draft follows that.",
+        "Sent the project's first pull request.",
+        "Asked for a light interface with fewer options on screen, and shared an attendance app worth learning from."
+      ],
+      "link": {
+        "label": "Open Map 2",
+        "href": "/map-draft-2"
+      }
+    },
+    {
+      "name": "Yatharth Garg",
+      "github": "2026esb1501",
+      "did": [
+        "Suggested the attendance calculator: mark classes attended or missed, and see how many more you can miss.",
+        "Spotted missing roads on the map."
+      ]
+    },
+    {
+      "name": "Prathmesh Jamdade",
+      "did": [
+        "Suggested private notes on each class, and links to course material such as lecture slides on Drive. Both are in the Timetable app on the home page draft."
+      ]
+    },
+    {
+      "name": "Arshdeep Singh",
+      "did": [
+        "Suggested marking attendance on a calendar, by tapping the day.",
+        "Suggested working from satellite imagery for the map."
+      ]
+    },
+    {
+      "name": "Dikshant Kansal",
+      "did": [
+        "Suggested separate starting points for students and guests.",
+        "Suggested redrawing the map so it stays sharp, making it work on phones first, and showing the way from where you are.",
+        "Drew logo ideas."
+      ]
+    },
+    {
+      "name": "Abhishek",
+      "did": [
+        "Ran the poll on how the interface should look, and pointed out parts of the new home page to take off for now.",
+        "Shared the Iota campus map with the team."
+      ]
+    },
+    {
+      "name": "Varad",
+      "did": [
+        "Helped shape the food outlet idea: show whether a place is open right now, not only its timings."
+      ]
+    },
+    {
+      "name": "Rohit",
+      "did": [
+        "Suggested a winter look for the site. The snow on the trees of the home page draft in December and January is for that."
+      ]
+    },
+    {
+      "name": "Parv Singla",
+      "did": [
+        "Our senior. Made the Iota campus map that the team used as a reference."
+      ]
+    }
+  ]
+}
