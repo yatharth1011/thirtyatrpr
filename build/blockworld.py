@@ -103,7 +103,7 @@ def fine(x0, y0, x1, y1, lo, hi, k):   # like deck, but down to a tenth of a met
 ox, oy = xy(30.9735, 76.4590, 18); OX, OY = int(ox * 256) + 1100, int(oy * 256) + 300
 def P(q): x, y = xy(q['lat'], q['lon'], 18); return x * 256 - OX, y * 256 - OY
 pl = {p[0]: p for p in geo.PL}
-AT = dict(mandir=(2146, 934, 2146, 945), bake=(1126.5, 856, 1152, 856), chai=(1921, 833, 1921, 848), amul=(718.5, 1194, 718.5, 1184), bom=(643.5, 867, 643.5, 857), burger=(812, 943, 812, 956), maggi=(815, 906, 836, 906), kerala=(770, 1083.5, 746, 1083.5), juice=(770, 1095, 746, 1095), cafe=(770, 1106.5, 746, 1106.5), lhc=(1320, 955, 1267, 906))
+AT = dict(badm=(332, 1053, 362, 1109), mandir=(2146, 934, 2146, 945), bake=(1126.5, 856, 1152, 856), chai=(1921, 833, 1921, 848), amul=(718.5, 1194, 718.5, 1184), bom=(643.5, 867, 643.5, 857), burger=(812, 943, 812, 956), maggi=(815, 906, 836, 906), kerala=(770, 1083.5, 746, 1083.5), juice=(770, 1095, 746, 1095), cafe=(770, 1106.5, 746, 1106.5), lhc=(1320, 955, 1267, 906))
 for i, q in AT.items(): pl[i] = pl[i][:4] + type(pl[i])(q) + pl[i][8:]
 def near(poly, ids):
     x = sum(p[0] for p in poly) / len(poly); y = sum(p[1] for p in poly) / len(poly)
@@ -139,7 +139,7 @@ for e in json.load(open('osm.json'))['elements']:
     else: build('util', 2, [p])
 build('chint', 3, [geo.CHINT[0]]); hole([geo.CHINT[1]])
 hole(geo.HOLES)
-# Brahmaputra's entrance runs between its two wings under a tin roof at half their height: walled at the back, open at the front.
+# Brahmaputra's entrance runs between its two wings under a tin roof at half their height: closed by a jaali at the back, open at the front.
 under = (cover(polys=[[(293, 1094), (351, 1099), (354, 1122), (293, 1113)]]) > .3) & (hgt == 0); mat[under] = PLAZA
 # The department blocks: grey and white panels. Dark glass in frames of the department's own colour: CS yellow, Electrical orange, Chemistry blue, Mechanical green. Their links are bridges you can walk under.
 DEPT = dict(chem=('chem', 'Chemistry Block', '#2f7fd6', '#d9e0e6'), mech=('me', 'Mechanical Block', '#35a857', '#dfe4e2'), ee=('ee', 'Electrical Block', '#f08a24', '#d8d3c4'), cs=('cse', 'CS Block', '#f5c81e', '#e2e4e8'))
@@ -289,7 +289,13 @@ def slope(q, lo, hi, k, edge, wall=None, thin=False):   # a pitched roof over fo
 for q, lo, hi in HALLS: slope(quad(q), lo, hi, 'roofblue', 'eave', 'lhc')
 # Brahmaputra's tin: the ridge runs straight in between the two wings, on the same slant as they do, and the sheet falls to each side
 slope([(352, 1100.5), (350, 1119), (292, 1111), (296, 1095.5)], 1.9, 2.7, 'tin', 'tin', thin=True)
-for q in range(20): y = 1096 + q * .75; fine(293.5 - q * .1, y, 297 - q * .1, y + .75, 0, 1.95 + .7 * (1 - abs(q / 9.5 - 1)), 'misc2')
+# Its back is closed by an iron jaali you can see through (Yatharth), up to the slope of the tin.
+for q in range(14):
+    y = 1095.75 + q * 1.2; x = 293.7 - q * .16; roof_ = lambda t: 1.93 + .7 * (1 - abs(t / 6.5 - 1)); w = .1875 if q % 13 else .375
+    fine(x, y, x + w, y + w, 0, roof_(q), 'kdark')
+    for t in range(4 if q < 13 else 0):
+        a = y + t * .3; e = x - t * .04; fine(e, a, e + .1875, a + .3, roof_(q + t / 4) - .04, roof_(q + t / 4), 'kdark')
+    if q < 13: [fine(x, y, x + .1875, y + 1.2, z, z + .032, 'kdark') for z in (.06, .56, 1.06, 1.56, 2.06) if z < roof_(q) - .05 and z < roof_(q + 1) - .05]
 for x, y in ((347.5, 1102), (346, 1115.5)): fine(x, y, x + 2.2, y + 2.2, 0, 1.95, 'misc2')
 slope(quad([(690, 640), (745, 597), (775, 622), (718, 678)]), 2, 2.5, 'maroon', 'maroon')
 Z = .65; hole([R(1267, 873, 1307, 913)], PLAZA)
@@ -777,7 +783,7 @@ for (x0, y0), (x1, y1), lit in WALK:
         for t in range(9): e = (t - 4) * 2.1; z = 1.16 + .02 * (t - 4) ** 2; fine(cx - v * e - .1, cy + u * e - .1, cx - v * e + .1, cy + u * e + .1, z, z + .045, 'bulb')
 m = (cover(circles=[(1287, 893, 12.4)], polys=[R(1290, 893, 1308, 911)]) > .3) & (hgt == 0); mat[m] = 16 + kind('slab')   # the Lecture Hall circle's floor: grey tiles
 # Fences. The campus wall follows the boundary OpenStreetMap has for the institute; the hostels' are wire on thin dark posts, as in the
-# campus tours: one along Brahmaputra's open back, and one round Chintpurni that takes in the courts beside it (Yatharth). They open wherever a way crosses.
+# campus tours: one round Chintpurni that takes in the courts beside it (Yatharth). They open wherever a way crosses.
 def along(pts, step):   # points every so often along a line, with the direction there
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         L = math.hypot(x1 - x0, y1 - y0)
@@ -806,7 +812,15 @@ def barrier(pts, lo, hi, k, w, post=None, gaps=()):
     print('fence', k, 'pieces', n_, 'open', off)
 barrier([(343, 1535), (-258, 1241), (-536, 1087), (-959, 393), (-611, 427), (-637, 548), (-286, 561), (-282, 596), (352, 596), (372, 590), (428, 536), (636, 533), (635, 403), (915, 405), (958, 38), (1313, 102), (1390, 98), (1455, 196)], (0,), (.7,), 'slab', .3)   # up to the gate's towers; how it meets them is a guess
 barrier([(1631, 196), (1700, 78), (1788, 72), (1787, 58), (2476, 36), (2790, 10), (2966, 21), (3036, 963), (3046, 1443), (3060, 1937), (2159, 1927), (2163, 2555), (2146, 2845), (1893, 2817), (1335, 2159), (1179, 2015), (343, 1535)], (0,), (.7,), 'slab', .3)
-barrier([(327, 953), (305, 953), (245, 1064.5), (198, 1066), (127, 1055), (127, 1212)], (.18, .36, .54), (.21, .39, .57), 'kdark', .1, (6, .2, .62, 'kdark'))   # only along its open back
+# Brahmaputra's back is a solid wall from the tip of its upper arm to the tip of its lower one, two storeys high,
+# so nobody gets out that way (Yatharth, who says it is tall; the height is a guess; the
+# satellite view shows it with its shadow). It runs into both buildings, and the loop road outside it is open.
+(ax, ay), (bx, by) = (338, 1015), (300, 1081); n = 88
+mat[at(300, 1028, 336, 1062) & (mat == 16 + kind('pcross'))] = LAWN   # the traced path went straight through it
+for q in range(n):
+    x0, y0, x1, y1 = ax + (bx - ax) * q / n, ay + (by - ay) * q / n, ax + (bx - ax) * (q + 1) / n, ay + (by - ay) * (q + 1) / n
+    fine(x1 - .35, y0, x0 + .35, y1, 0, 2, 'misc2'); fine(x1 - .55, y0, x0 + .55, y1, 2, 2.0625, 'slab'); FENCED.add(row((y0 + y1) / 2) * NX + col((x0 + x1) / 2))
+for q in range(42): FENCED.add(row(1093 + q * .5) * NX + col(293))   # the jaali behind the tin
 barrier([(611, 909.8), (800, 909.8), (800, 1026), (611, 1026), (611, 909.8)], (.18, .36, .54), (.21, .39, .57), 'kdark', .1, (6, .2, .62, 'kdark'), ((738, 1026, 7),))
 # Chintpurni's big gate, at the foot of the lane between the hostel and its courts, facing the Cafeteria; the girls come out of the
 # reception in the middle of the east side and down that lane (Yatharth).
