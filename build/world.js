@@ -148,6 +148,30 @@ function lampMap(){
 // Signs: real lettering on small flat boards, painted once into one picture.
 var GV = '#version 300 es\nprecision highp float;layout(location=0) in vec3 p;layout(location=1) in vec2 t;layout(location=2) in vec3 n;uniform mat4 uVP;uniform vec2 uOff;out vec3 w;out vec2 v;out vec3 N;void main(){w=p;v=t;N=n;gl_Position=uVP*vec4(p,1);gl_Position.xy+=uOff*gl_Position.w;}';
 var GF = '#version 300 es\nprecision highp float;in vec3 w;in vec2 v;in vec3 N;out vec4 o;' + SKYF + HAZE + 'uniform sampler2D uT;uniform vec3 uSun,uSunC,uAmb,uEye;uniform float uNight;uniform vec2 uDrift;void main(){vec4 c=texture(uT,v);if(c.a<.5)discard;vec3 L=uAmb*.95+uSunC*max(dot(N,uSun),0.);vec3 V=w-uEye;o=vec4(mix(c.rgb/c.a*mix(L,vec3(.9),uNight*.5),base(normalize(vec3(V.x,0.,V.z))),haze(V,w,uDrift)),1);}';
+// Burger House's printed front, painted by hand after a photo: the wall, the door beside its yellow poster, and the lit name board.
+function poster(g, what, h){
+  var T = function(s, x, y, z, c, f){ g.fillStyle = c || '#fff'; g.font = (f || '700 ') + z + 'px Rockwell,"Roboto Slab",Georgia,serif'; g.fillText(s, x, y); };
+  var O = function(x, y, a, b, c, r){ g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, r || 0, 0, 7); g.fill(); };
+  var V = function(x, y, w, z){ g.strokeStyle = '#c8963a'; g.lineWidth = z; g.lineCap = 'butt'; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(x - w, y + w); g.lineTo(x, y); g.lineTo(x + w, y + w); g.stroke(); };
+  var hex = function(x, y, w, k){ g.strokeStyle = '#e9e9ea'; g.lineWidth = w * .035; g.beginPath(); [[-1, -.36], [-.45, -.62], [.45, -.62], [1, -.36], [1, .36], [0, .82], [-1, .36]].forEach(function(p, i){ g[i ? 'lineTo' : 'moveTo'](x + p[0] * w, y + p[1] * w); }); g.closePath(); g.stroke(); bun(x, y - w * .72, w * .3); T('Burger', x, y - w * .06, w * .5); T('HOUSE', x, y + w * .32, w * .24); };
+  var bun = function(x, y, w){ O(x, y + w * .42, w * .95, w * .3, '#d08a3c'); g.fillStyle = '#5a2e18'; g.fillRect(x - w, y + w * .05, w * 2, w * .32); g.fillStyle = '#d8352b'; g.fillRect(x - w * .95, y - w * .06, w * 1.9, w * .14); O(x, y - w * .08, w * 1.08, w * .16, '#6fae3a'); g.fillStyle = '#e39a45'; g.beginPath(); g.ellipse(x, y - w * .14, w, w * .72, 0, Math.PI, 0); g.fill(); for(var i = -2; i <= 2; i++) O(x + i * w * .3, y - w * (.55 - Math.abs(i) * .09), w * .06, w * .035, '#fbe6bb'); };
+  var pizza = function(x, y, w){ O(x, y, w, w * .52, '#c98a45'); O(x, y - w * .03, w * .86, w * .42, '#f0bd45'); [[-.5, -.05], [-.1, -.22], [.35, -.12], [.1, .16], [-.3, .18], [.55, .1]].forEach(function(p, i){ O(x + p[0] * w, y + p[1] * w, w * .1, w * .06, i % 2 ? '#4f8f35' : '#c8321f'); }); };
+  if(what === '#name'){ g.shadowColor = '#7fb4ff'; g.shadowBlur = 16; T('Burger House', 256, h * .58, h * .68); T('Burger House', 256, h * .58, h * .68); g.shadowBlur = 0; T('IIT ROPAR, PUNJAB', 416, h * .12, h * .14, '#dfe8ff'); return; }
+  if(what === '#nescafe'){   // white letters on red, the N's stroke running over the rest of the name
+    var z = h * .62; g.fillStyle = '#fff'; do { g.font = '700 ' + z + 'px Arial,sans-serif'; z--; } while(g.measureText('NESCAFÉ').width > 440); g.fillText('NESCAFÉ', 256, h * .6);
+    var a0 = 256 - g.measureText('NESCAFÉ').width / 2; g.fillRect(a0 + 4, h * .19, g.measureText('NESCAF').width - 12, h * .075); return;
+  }
+  if(what === '#door'){
+    g.fillStyle = '#f3cf62'; g.fillRect(12, 10, 288, h * .7); g.fillStyle = '#111'; g.fillRect(12, h * .7, 288, h * .3 - 10); pizza(105, h * .42, 82); bun(228, h * .26, 40); bun(238, h * .52, 26); T('PIZZA | BURGER', 156, h * .78, 22); T('SHAKES | ICE CREAM', 156, h * .88, 21);
+    g.strokeStyle = '#b9bcc2'; g.lineWidth = 8; g.strokeRect(12, 10, 288, h - 20); g.fillStyle = '#17171a'; g.fillRect(316, 10, 184, h - 20); g.strokeRect(316, 10, 184, h - 20); T('WELCOME', 408, h * .13, 28); T('TO', 408, h * .21, 26); hex(408, h * .47, 66); T('BURGERS', 408, h * .69, 30); V(385, h * .84, 40, 7); V(440, h * .87, 34, 7); return;
+  }
+  hex(88, h * .43, 58); T('Best', 58, h * .635, 20, '#d9d9da', 'italic 400 '); T('BURGERS', 88, h * .71, 30); T('in town', 112, h * .78, 17, '#d9d9da', 'italic 400 ');
+  g.fillStyle = '#2b2622'; g.fillRect(172, h * .03, 96, h * .46);
+  g.fillStyle = '#efe6dc'; g.beginPath(); g.moveTo(286, h * .14); g.lineTo(324, h * .14); g.lineTo(312, h * .44); g.lineTo(298, h * .44); g.fill(); g.fillRect(302, h * .43, 6, h * .05); g.fillRect(290, h * .47, 30, 5); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(304, h * .14); g.lineTo(298, h * .03); g.stroke();
+  [['#f08a24', 330], ['#f6a53a', 352], ['#7fb23e', 374], ['#cf3a2c', 396], ['#e8c14a', 416]].forEach(function(c){ O(c[1], h * .08, 13, 13, c[0]); }); bun(372, h * .34, 42); O(468, h * .2, 36, 18, '#c98a45', -.4); O(466, h * .18, 30, 9, '#6fae3a', -.4); O(470, h * .15, 28, 9, '#e0a85c', -.4); pizza(432, h * .57, 56);
+  T('PIZZA | BURGER | SANDWICH', 284, h * .85, 16); T('SHAKES | ICE CREAM', 284, h * .92, 16); V(54, h * .85, 50, 9); V(54, h * .95, 22, 6);
+  g.save(); g.translate(446, h * .86); g.rotate(-Math.PI / 2); V(0, 0, 44, 9); g.restore();
+}
 function signs(){
   var S = D.signs || [], c = document.createElement('canvas'), g = c.getContext('2d'), y = 0, at = [], P = [], I = [];
   S.forEach(function(s, i){ var h = Math.round(512 * s[5] / s[4]); at.push([i % 2 * 516, y, h]); if(i % 2) y += Math.max(h, at[i - 1][2]) + 4; else if(i === S.length - 1) y += h + 4; });
@@ -155,6 +179,7 @@ function signs(){
   S.forEach(function(s, i){
     var x = at[i][0], t = at[i][1], h = at[i][2], n = s[6].length, big = h / (n + .35); if(s[7]){ g.fillStyle = s[7]; g.fillRect(x, t, 512, h); }
     s[6].forEach(function(l, k){
+      if(l[0] === '#'){ g.save(); g.beginPath(); g.rect(x, t, 512, h); g.clip(); g.translate(x, t); poster(g, l, h); g.restore(); return; }
       if(l[0] === '@'){   // annam.ai: a round leaf curling into an a, then the name in lower case
         var r0 = h * .3, cx = x + r0 + 14, cy = t + h / 2; g.lineCap = 'round'; g.strokeStyle = '#4aa657'; g.lineWidth = h * .13; g.beginPath(); g.arc(cx, cy, r0, .5, 5.6); g.stroke(); g.strokeStyle = s[8]; g.beginPath(); g.arc(cx, cy, r0 * .42, -.4, 4.4); g.stroke(); g.beginPath(); g.moveTo(cx + r0, cy - r0 * .5); g.lineTo(cx + r0, cy + r0 * .8); g.stroke();
         g.fillStyle = s[8]; g.font = '700 ' + h * .66 + 'px Arial,sans-serif'; g.fillText(l.slice(1), x + 256 + r0 + 12, cy + h * .02, 480 - r0 * 2 - 40); return;

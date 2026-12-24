@@ -490,15 +490,24 @@ for y in (674, 705, 734, 765): deck(848, y, 896, y + 3, 0, .75, 'kgreen')
 P_ = lambda i: (pl[i][4], pl[i][5])
 for q in [R(753, 1076, 787, 1113), R(631, 864, 643, 877), R(1912, 828, 1924, 846), R(807, 931, 828, 954), R(810, 901, 834, 916)]: hole([[(a + (4 if a > q[0][0] else -4), b + (4 if b > q[0][1] else -4)) for a, b in q]], PLAZA)
 def hut(x0, y0, x1, y1, h, wall, roof, over=1.5): deck(x0, y0, x1, y1, 0, h, wall); deck(x0 - over, y0 - over, x1 + over, y1 + over, h, h + .25, roof)
-def table(x, y, top):   # a table for four, a bench on each side, under a pointed four-sided roof: 2.7 m across and 3 m to the tip
-    fine(x - 1.2, y - 1.2, x + 1.2, y + 1.2, .19, .25, 'maroon'); fine(x - .2, y - .2, x + .2, y + .2, 0, .72, 'kdark')
-    for q in (-2.2, 1.6): fine(x - 1.2, y + q, x + 1.2, y + q + .6, 0, .15, 'wood'); fine(x + q, y - 1.2, x + q + .6, y + 1.2, 0, .15, 'wood')
+def table(x, y, top, board='maroon'):   # a table for four, a bench on each side, under a pointed four-sided roof: 2.7 m across and 3 m to the tip
+    fine(x - 1.2, y - 1.2, x + 1.2, y + 1.2, .21, .25, board); fine(x - .2, y - .2, x + .2, y + .2, 0, .72, 'kdark')
+    for q in (-2.2, 1.6): fine(x - 1.2, y + q, x + 1.2, y + q + .6, .12, .16, 'wood'); fine(x + q, y - 1.2, x + q + .6, y + 1.2, .12, .16, 'wood'); [(fine(x + e, y + q + .2, x + e + .2, y + q + .4, 0, .12, 'kdark'), fine(x + q + .2, y + e, x + q + .4, y + e + .2, 0, .12, 'kdark')) for e in (-1.1, .9)]
     for q in range(5): fine(x - 2.6 + q * .56, y - 2.6 + q * .56, x + 2.6 - q * .56, y + 2.6 - q * .56, .69 + q * .0625, .75 + q * .0625, top)
 # Nescafe, also Maggi Point: a brown hut with red-orange window frames under one flat roof, open to the east.
-hut(810.5, 898.5, 820.5, 913.5, 1.25, 'cocoa', 'cocoa'); deck(820.5, 900, 823.5, 912, 1, 1.25, 'cocoa'); table(832.5, 904, 'maroon')
-# Burger House: black front to the south with its name in white, a red-pink awning over it.
-hut(809, 936.5, 825, 948, 1.75, 'lines', 'slab'); deck(809, 948, 825, 949.5, 0, .75, 'kdark'); deck(809, 948, 825, 949.5, 1, 1.75, 'kdark'); deck(810.5, 946.5, 823.5, 948.5, .75, 1, 'kgreen'); sign(817, 949.5, 1.375, 's', 2.5, .62, ['Burger House'], '#15171c', '#ffffff'); deck(807.5, 948, 826.5, 951, 1.75, 2, 'kred')
-table(811, 962, 'cream'); table(826, 961, 'cream')
+hut(810.5, 898.5, 820.5, 913.5, 1.25, 'cocoa', 'cocoa'); deck(820.5, 900, 823.5, 912, 1, 1.25, 'cocoa'); fine(823.5, 899.6, 824, 912.4, .94, 1.34, 'cocoa'); sign(824.1, 906, 1.14, 'e', 1.9, .32, ['#nescafe'], '#c8161d', '#ffffff', to=32); table(832.5, 904, 'maroon')
+# Burger House, from the user's photo of its front (south): a black printed wall with the logo, the food and gold chevrons, a glowing navy board
+# over the left half, steps up to a door beside a yellow poster, an air conditioner in the wall, a blue bin at the right end, a red carpet.
+hut(809, 936.5, 825, 948, 1.15, 'lines', 'slab'); surface('slab', polys=[R(806, 948, 832, 967)])
+fine(809, 948, 825, 949, 0, 1.15, 'kdark'); fine(808.6, 949, 818, 949.5, .94, 1.15, 'kdark')
+for q in range(3): fine(809, 949, 815, 952 - q * .9, q * .05, (q + 1) * .05, 'slab')
+sign(820, 949.1, .56, 's', 1.62, .96, ['#wall'], '#0e0e10', '#ffffff', to=32); sign(812, 949.1, .5, 's', .98, .68, ['#door'], '#0e0e10', '#ffffff', to=32)
+sign(813.3, 949.6, 1.045, 's', 1.5, .21, ['#name'], '#0b1838', '#ffffff', to=32)
+fine(818.3, 949, 819.9, 950.2, .56, .76, 'lines'); fine(825, 945.6, 825.8, 947.4, .72, .98, 'lines')
+fine(826.2, 949.4, 828, 951.2, .22, .6, 'kblue'); fine(826, 949.2, 828.2, 951.4, .6, .66, 'kblue')
+for x in (826.4, 827.5): fine(x, 950, x + .3, 950.6, 0, .22, 'steel')
+fine(815.5, 951, 825, 954.5, 0, .035, 'maroon')
+table(823.5, 963, 'slab', 'steel')   # just the one
 # The Cafeteria: Kerala Canteen, Sohail Juice and the Cafeteria share one building and one big grey-blue roof. It looks west.
 deck(756, 1078.5, 786.5, 1110.5, 0, 1.75, 'canteen')
 deck(752, 1077, 788, 1112, 1.75, 2, 'roofblue')
