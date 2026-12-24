@@ -264,12 +264,6 @@ def slope(q, lo, hi, k, edge):   # a pitched roof over four corners, ridge from 
 for q, lo, hi in HALLS: slope(quad(q), lo, hi, 'roofblue', 'eave')
 slope(quad([(690, 640), (745, 597), (775, 622), (718, 678)]), 2, 2.5, 'maroon', 'maroon')
 Z = .65; hole([R(1267, 873, 1307, 913)], PLAZA); ground(LAWN, circles=[(1287, 893, 9)])
-for q in range(200):
-    t = q * math.pi / 100; x, y = 1287 + 18 * math.cos(t), 893 + 18 * math.sin(t)
-    if hgt[row(y), col(x)]: continue
-    deck(x - 1.5, y - 1.5, x + 1.5, y + 1.5, 1.5, 2.5, 'misc2')
-    if not .3 < (t - 3.4) % (2 * math.pi) < .9: deck(x - 1.5, y - 1.5, x + 1.5, y + 1.5, 0, .5, 'misc2')
-    if q % 25 < 2: deck(x - 1.5, y - 1.5, x + 1.5, y + 1.5, .5, 1.5, 'misc2')
 # the porch: out from the gable toward the north-west, steps, glass doors, two posts, and the name across the front
 pa, pb = np.array(lp(526, 337)), np.array(lp(444, 386)); pw = (pb - pa) / np.linalg.norm(pb - pa); po = np.array([pw[1], -pw[0]]); po = -po if po[1] > 0 else po; pm = (pa + pb) / 2; half = np.linalg.norm(pb - pa) / 2
 def slab_(a0, a1, o0, o1, lo, hi, k):   # a turned slab: a along the front, o outward from it
@@ -279,6 +273,16 @@ def slab_(a0, a1, o0, o1, lo, hi, k):   # a turned slab: a along the front, o ou
         if run: deck(run[0], z, run[-1] + 1.5, z + 1.5, lo, hi, k)
 slab_(-half, half, 0, 11, 2.25, 2.75, 'misc2'); slab_(-half, half, 9.5, 12, 2.25, 3.5, 'maroon'); slab_(-half + 3, half - 3, 0, 1.5, .25, 2, 'door'); slab_(-half, half, 0, 9, 0, .25, 'slate')
 for a in (-half + 1, half - 1): slab_(a - .8, a + .8, 8.5, 10.5, 0, 2.25, 'misc2')
+# The circle: a low wall, eight posts and a white band above a long opening, unbroken all the way round until it meets the porch or the halls.
+def arc(r0, r1, lo, hi, posts=False):
+    for z in np.arange(893 - r1, 893 + r1, .75):
+        run = None
+        for x in np.arange(1287 - r1, 1287 + r1 + 1.5, .75):
+            c = np.array([x + .375, z + .375]); r = math.hypot(c[0] - 1287, c[1] - 893); a_, o_ = (c - pm) @ pw, (c - pm) @ po; t = math.degrees(math.atan2(c[1] - 893, c[0] - 1287)) % 45
+            on = r0 <= r <= r1 and not hgt[row(c[1]), col(c[0])] and not (abs(a_) < half + 1 and o_ < 12.6) and (not posts or t < 5)
+            if on and run is None: run = x
+            if not on and run is not None: fine(run, z, x, z + .75, lo, hi, 'misc2'); run = None
+arc(17.2, 19, 0, .34); arc(17.2, 19, .34, 1, True); arc(17, 19.2, 1, 1.62)
 sx, sy = pm + po * 13.6; SIGNS.append([round((sx - X0) / C, 2), 1.9, round((sy - Y0) / C, 2), [round(float(v), 4) for v in po], 2.6, .7, ['एस. राधाकृष्णन परिसर', 'S. RADHAKRISHNAN COMPLEX'], '#7b4636', 'silver', ''])
 Z = 1   # Raavi's board, on the link between two wings.
 y = min(j for j in range(row(1100), row(1130)) if hgt[j, col(900)]) * C + Y0
@@ -471,7 +475,7 @@ for y in (1188, 1200): deck(711, y, 712.5, y + 1.5, 0, .25, 'kblue')
 hut(638, 863, 649, 872, 1.25, 'lines', 'lines'); deck(639.5, 861.5, 647.5, 863, .5, 1, 'kdark'); deck(638, 860, 649, 863, 1.25, 1.5, 'wood')
 deck(1108.5, 847, 1144.5, 865, 0, 1.5, 'bakery'); deck(1144.5, 853, 1146, 859, 0, 1.25, 'kdark'); surface('maroon', polys=[R(1145, 849, 1157, 863)])
 for q in range(14): fine(1106.5, 845 + q * .75, 1147, 867 - q * .75, 1.5 + q * .07, 1.57 + q * .07, 'cream')   # both slopes of the roof, up to a ridge along the middle
-sign(1146, 856, 1.62, 'e', 2.1, .3, ['BAKE-O-MOCHA'], '#23262c', '#ff9a3c')
+sign(1147.5, 856, 1.62, 'e', 2.1, .3, ['BAKE-O-MOCHA'], '#23262c', '#ff9a3c')
 # Chai Sutta Bar: a wooden cabin with a pitched red roof, open to the south, strung with lights. East of it, tables on paving under the trees.
 deck(1915, 826, 1927.5, 840, 0, 1.25, 'cabin'); deck(1916.5, 840, 1923, 841.5, .5, 1, 'bulb'); deck(1915, 840, 1927.5, 841.5, 0, .5, 'wood')
 for q in range(5): deck(1913.5 + q * 1.5, 824.5, 1929 - q * 1.5, 842.5, 1.25 + q * .25, 1.5 + q * .25, 'maroon' if q == 0 else 'red')
@@ -498,7 +502,17 @@ def cycles(x0, y0, x1, y1):   # a row of parked cycles from one end to the other
         f = (lambda a, b, w, lo, hi, k: fine(x + a, y - w, x + b, y + w, lo, hi, k)) if up else (lambda a, b, w, lo, hi, k: fine(x - w, y + a, x + w, y + b, lo, hi, k))
         f(0, 1.25, .1, 0, .2, 'kdark'); f(2.1, 3.35, .1, 0, .2, 'kdark'); f(.8, 2.6, .1, .16, .26, k); f(.9, 1.4, .2, .26, .32, 'kdark'); f(2.4, 2.65, .45, .28, .34, 'kdark')
 for q in ((646, 628, 666, 628), (690, 628, 712, 628), (344, 652, 364, 652), (396, 652, 414, 652), (126, 652, 143, 652), (174, 652, 192, 652),
-          (384, 1058, 384, 1098), (366, 1134, 366, 1172), (396, 1058, 396, 1098), (378, 1134, 378, 1172), (640, 911, 704, 911), (721, 926, 721, 958), (721, 981, 721, 1012)): cycles(*q)
+          (640, 911, 704, 911), (721, 926, 721, 958), (721, 981, 721, 1012)): cycles(*q)
+# Brahmaputra's rows run along its slanting east walls (Yatharth), each cycle square to the wall and drawn in short steps.
+def slant(p0, p1, away):   # p0 to p1 is the wall; the row stands that far out from it
+    p0, p1 = np.array(p0, float), np.array(p1, float); L_ = np.linalg.norm(p1 - p0); u = (p1 - p0) / L_; o = np.array([-u[1], u[0]]); o = o if o[0] > 0 else -o
+    for q in range(int(L_ // 1.6)):
+        c = p0 + u * (q * 1.6 + .8) + o * away; k = ('kblue', 'kdark', 'kred', 'kdark', 'steel', 'kgreen', 'kdark', 'kyellow')[(q * 5 + int(away)) % 8]
+        if any(hgt[row(v[1]), col(v[0])] for v in (c, c + o * 3.4)): continue
+        for a, b, n_, w, lo, hi, kk in ((0, 1.25, 2, .12, 0, .2, 'kdark'), (2.1, 3.35, 2, .12, 0, .2, 'kdark'), (.8, 2.6, 3, .12, .16, .26, k), (.9, 1.4, 1, .2, .26, .32, 'kdark'), (2.4, 2.65, 1, .4, .28, .34, 'kdark')):
+            for i in range(n_):
+                e0, e1 = c + o * (a + (b - a) * i / n_), c + o * (a + (b - a) * (i + 1) / n_); fine(min(e0[0], e1[0]) - w, min(e0[1], e1[1]) - w, max(e0[0], e1[0]) + w, max(e0[1], e1[1]) + w, lo, hi, kk)
+for away in (8, 19): slant((399, 1040), (374, 1081.7), away); slant((351, 1126.3), (323, 1175.7), away)
 # Chintpurni's entrance, on the side facing the Hostel Courts: a yellow column, a maroon strip over the whole ground floor, and at the
 # south end a strip of yellow, blue and red bands. The windows are framed blue below and tan above.
 Z = .5; deck(719, 921, 723.5, 1017, 2, 2.25, 'maroon'); deck(718, 965, 720.5, 974, 0, 2, 'kdark'); deck(719, 958, 725, 964, 0, 8.5, 'kyellow')
@@ -561,7 +575,7 @@ for n, k, w, p in geo.ROADS:
         L = math.hypot(x1 - x0, y1 - y0) or 1; u, v = (x1 - x0) / L, (y1 - y0) / L
         while run < L:
             x, y = x0 + u * run - v * side * (w / 2 + 3), y0 + v * run + u * side * (w / 2 + 3); run += 60; side = -side; i, j = int((x - X0) / C), int((y - Y0) / C)
-            if not (2 < i < NX - 3 and 2 < j < NY - 3) or hgt[j - 1:j + 2, i - 1:i + 2].max() or mat[j, i] in (ROAD, PATH) or any(math.hypot(x - a, y - b) < 38 for a, b in lamps): continue
+            if not (2 < i < NX - 3 and 2 < j < NY - 3) or hgt[j - 1:j + 2, i - 1:i + 2].max() or mat[j, i] in (ROAD, PATH) or any(math.hypot(x - a, y - b) < 38 for a, b in lamps) or any(math.hypot((x - X0) / C - q[0], (y - Y0) / C - q[2]) < 8 for q in SIGNS): continue   # never in front of a sign
             lamps.append((x, y)); fine(x - .25, y - .25, x + .25, y + .25, 0, 1.95, 'steel'); fine(x - .5, y - .5, x + .5, y + .5, 1.9, 1.98, 'cream'); fine(x - 1.1, y - 1.1, x + 1.1, y + 1.1, 1.98, 2.05, 'kdark')
         run -= L
 print('lamps', len(lamps))
@@ -602,7 +616,40 @@ mat2 = np.vectorize(lambda v: at_.get(v, v))(F2['mat']).astype(int); hgt2 = F2['
 far_ = np.isin(mat, [16 + n for n, k in enumerate(names) if k[0] in ('crop0', 'crop1', 'crop2', 'earth', 'wild', 'river')]) & (hgt == 0); far_ = cv2.erode(far_.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0   # open farmland gains nothing from smaller cells
 up2 = lambda a: a.repeat(2, 0).repeat(2, 1)
 mat2 = np.where(up2(far_), up2(mat), mat2); hgt2 = np.where(up2(far_), 0, hgt2)
-out = dict(lamps=[round(v, 1) for x, y in lamps for v in ((x - X0) / C, (y - Y0) / C)], mat2=rle(mat2), hgt2=rle(hgt2), rooms=rooms.build(kind), nx=NX, ny=NY, kinds=names, mat=rle(mat), hgt=rle(hgt), decks=[v for t in decks for v in t], trees=[v for t in trees for v in t], places=places, tent=cell(1802, 1040), hall=cell(1549, 964), signs=SIGNS)
+# Two different surfaces in exactly the same plane flicker, because the graphics card keeps swapping between them. Wherever two boxes, or a
+# box and a building, share a plane and overlap in it, the later box is made a tenth of a metre larger on that side until none are left.
+def apart(boxes, ground=None):
+    B = np.array([[round(v * 8) for v in d[:6]] + [d[6]] for d in boxes]); F = ((2, 1, 1, 3, 4, 5), (0, -1, 1, 3, 4, 5), (3, 1, 0, 2, 4, 5), (1, -1, 0, 2, 4, 5), (5, 1, 0, 2, 1, 3), (4, -1, 0, 2, 1, 3)); first = None; was = B.copy(); new = np.ones(len(B), bool)   # after the first round only boxes that moved can clash again
+    for turn in range(12):
+        grow = set()
+        for f, (at_, way, a0, a1, b0, b1) in enumerate(F):
+            order = np.argsort(B[:, at_], kind='stable'); v = B[order, at_]; cuts = np.flatnonzero(np.diff(v)) + 1
+            for g in np.split(order, cuts):
+                if len(g) < 2 or not new[g].any() or (f == 5 and B[g[0], at_] == 0): continue
+                G = B[g]
+                for s_ in range(0, len(g), 400):   # each against the ones before it
+                    P_ = G[s_:s_ + 400, None]; hit = (np.minimum(P_[..., a1], G[None, :, a1]) > np.maximum(P_[..., a0], G[None, :, a0])) & (np.minimum(P_[..., b1], G[None, :, b1]) > np.maximum(P_[..., b0], G[None, :, b0])) & (P_[..., 6] != G[None, :, 6]) & (g[s_:s_ + 400, None] > g[None])
+                    grow |= {(int(k), f) for k in g[s_:s_ + 400][hit.any(1)]}
+        if ground is not None:
+            m2, h2 = ground
+            for k in np.flatnonzero(new):
+                x0, z0, x1, z1, lo, hi, kd = [int(v) for v in B[k]]
+                i0, i1, j0, j1 = max(0, x0 // 16), min(m2.shape[1], -(-x1 // 16)), max(0, z0 // 16), min(m2.shape[0], -(-z1 // 16))
+                if hi % 32 == 0 and hi and ((h2[j0:j1, i0:i1] * 32 == hi) & (m2[j0:j1, i0:i1] != 16 + kd)).any(): grow.add((k, 4))
+                for f, c, step in ((0, x1, -1), (1, x0, 0), (2, z1, -1), (3, z0, 0)):
+                    if c % 16: continue
+                    q = c // 16 + step; o_ = q + (1 if step else -1); n_ = m2.shape[1] if f < 2 else m2.shape[0]
+                    if not (0 <= q < n_ and 0 <= o_ < n_): continue
+                    a_, b_, w_ = (h2[j0:j1, q], h2[j0:j1, o_], m2[j0:j1, q]) if f < 2 else (h2[q, i0:i1], h2[o_, i0:i1], m2[q, i0:i1])
+                    if ((np.minimum(a_ * 32, hi) > np.maximum(b_ * 32, lo)) & (w_ != 16 + kd)).any(): grow.add((k, f))
+        if first is None: first = len(grow)
+        if not grow: break
+        new[:] = False
+        for k, f in grow: B[k, F[f][0]] += F[f][1]; new[k] = True
+    print('surfaces sharing a plane:', first, 'left', len(grow), 'after', turn, 'rounds; most moved', int(np.abs(B - was).max()) if len(B) else 0, {names[k][0] for k in B[np.abs(B - was).max(1) > 3][:, 6]} if len(B) else ''); return [[v / 8 if v % 8 else int(v // 8) for v in d[:6]] + [int(d[6])] for d in B]
+decks = apart(decks, (mat2, hgt2)); inside = rooms.build(kind)
+for r_ in inside.values(): r_['r'] = [v for d in apart([r_['r'][k:k + 7] for k in range(0, len(r_['r']), 7)]) for v in d]
+out = dict(lamps=[round(v, 1) for x, y in lamps for v in ((x - X0) / C, (y - Y0) / C)], mat2=rle(mat2), hgt2=rle(hgt2), rooms=inside, nx=NX, ny=NY, kinds=names, mat=rle(mat), hgt=rle(hgt), decks=[v for t in decks for v in t], trees=[v for t in trees for v in t], places=places, tent=cell(1802, 1040), hall=cell(1549, 964), signs=SIGNS)
 missing = [p[0] for p in geo.PL if p[0] not in places]; print('places', len(places), 'of', len(geo.PL), 'missing', missing); assert not missing
 os.makedirs(ROOT + '/public/home', exist_ok=True)
 json.dump(out, open(ROOT + '/public/home/campus.json', 'w'), separators=(',', ':'), ensure_ascii=False)
