@@ -156,19 +156,21 @@ for k, (pid, n, a, b) in DEPT.items():
             e = mid
             while abs(e - mid) < 28 and not all(g[e + step, w] for w in lanes): e += step
             assert abs(e - mid) < 28, (pid, 'bridge meets no building'); ends.append(e)
-        for e in range(ends[0], ends[1] + 1):
+        for e in range(ends[0] - 1, ends[1] + 2):   # a block into each building: the walls are drawn on a finer grid and can stand half a block back
             for w in lanes:
                 x, y = (w, e) if up else (e, w)
-                if hgt[y, x] == 0: decks.append([x * 4, y * 4, x * 4 + 4, y * 4 + 4, 9, 14, kind('deck')])
+                decks.append([x * 4, y * 4, x * 4 + 4, y * 4 + 4, 9, 14, kind('deck')])
 # The open roofs over their courtyards, from the same tracings as Map 1: Mechanical's diagonal lattice, Chemistry's slots,
 # and the curved slats of Electrical (dark brown) and CS. Drawn a quarter block at a time, so the sky shows through.
 # Pillars hold them up wherever a corner or a long free edge has no building beside it (the user), down to the ground or the lower roof beneath.
 HOLD = dict(chem=[(1138, 712), (1125, 719), (1027, 789), (1032, 752)], mech=[(1231, 779), (1251, 783), (1271, 804), (1277, 776)],
-    ee=[(1909, 744), (1909, 770), (1902, 773), (1880, 756), (1797, 768), (1799, 832), (1793, 831), (1787, 800)], cs=[(1995, 713), (2044, 737)])
+    ee=[(1895, 767), (1880, 756), (1797, 768), (1789, 828), (1788, 811)], cs=[(2001, 704), (2044, 737)])
 for k in DEPT:
     look = 'lattice' if k == 'mech' else 'eeslats' if k == 'ee' else 'slats'; rim_ = set()
     for poly, how in blocks.D[k]['perg']:
-        im = Image.new('L', (NX * 4, NY * 4)); g = [((x - X0) / C * 4, (y - Y0) / C * 4) for x, y in blocks.T(k, poly)]
+        im = Image.new('L', (NX * 4, NY * 4)); q = blocks.T(k, poly)
+        if k == 'ee': q = [(min(x, 1896 if y < 818 else 1790), min(y, 829)) for x, y in q]   # the tracing ran 5 m past the building on the east, and took a shadow for a tip on the south
+        g = [((x - X0) / C * 4, (y - Y0) / C * 4) for x, y in q]
         ImageDraw.Draw(im).polygon(g, fill=1); ImageDraw.Draw(im).line(g + g[:1], fill=2, width=2); m = np.asarray(im); rim_ |= {(int(a), int(b)) for b, a in zip(*np.nonzero(m == 2))}
         for b in range(int(min(y for _, y in g)) - 1, int(max(y for _, y in g)) + 2):
             run = None
