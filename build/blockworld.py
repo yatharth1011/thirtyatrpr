@@ -912,6 +912,22 @@ def apart(boxes, ground=None):
         new[:] = False
         for k, f in grow: B[k, F[f][0]] += F[f][1]; new[k] = True
     print('surfaces sharing a plane:', first, 'left', len(grow), 'after', turn, 'rounds; most moved', int(np.abs(B - was).max()) if len(B) else 0, {names[k][0] for k in B[np.abs(B - was).max(1) > 3][:, 6]} if len(B) else ''); return [[v / 8 if v % 8 else int(v // 8) for v in d[:6]] + [int(d[6])] for d in B]
+# The low wall round the flat roofs, 70 cm high, only on the buildings a daylight drone video shows it on: the three boys' hostels, the four
+# department blocks, Admin and the faculty flats beside CS (filmed while SAB was being built, so its colours are old). The others stay plain.
+def parapet(ids, k):
+    own = np.isin(mat2, [16 + n for n, q in enumerate(names) if ids(q)]) & (hgt2 > 0); H_ = np.pad(hgt2, 1); n_ = 0
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        edge_ = own & (H_[1 + dy:H_.shape[0] - 1 + dy, 1 + dx:H_.shape[1] - 1 + dx] < hgt2); E, H = (edge_.T, hgt2.T) if dx else (edge_, hgt2)
+        for r_ in np.flatnonzero(E.any(1)):
+            c = 0; line = E[r_]
+            while c < len(line):
+                if not line[c]: c += 1; continue
+                e = c
+                while e < len(line) and line[e] and H[r_, e] == H[r_, c]: e += 1
+                far = r_ * 2 + 2 if dx + dy > 0 else r_ * 2; lo, hi = (far - .375, far + .125) if dx + dy > 0 else (far - .125, far + .375); h = int(H[r_, c]) * 4
+                decks.append([lo, c * 2 - .125, hi, e * 2 + .125, h - .125, h + .875, kind(k)] if dx else [c * 2 - .125, lo, e * 2 + .125, hi, h - .125, h + .875, kind(k)]); c = e; n_ += 1
+    print('parapet', k, 'pieces', n_)
+parapet(lambda q: q[0] in ('satluj', 'beas', 'chenab', 'chem', 'me', 'ee', 'cse', 'admin') and q[7] != 1, 'lines'); parapet(lambda q: q[1] == 'Faculty Residences' and q[2] == '#a9685a', 'cream')
 decks = apart(decks, (mat2, hgt2)); inside = rooms.build(kind)
 for r_ in inside.values(): r_['r'] = [v for d in apart([r_['r'][k:k + 7] for k in range(0, len(r_['r']), 7)]) for v in d]
 out = dict(lamps=[round(v, 1) for x, y in lamps for v in ((x - X0) / C, (y - Y0) / C)], mat2=rle(mat2), hgt2=rle(hgt2), rooms=inside, nx=NX, ny=NY, kinds=names, mat=rle(mat), hgt=rle(hgt), decks=[v for t in decks for v in t], trees=[v for t in trees for v in t], places=places, tent=cell(1802, 1040), hall=cell(1549, 964), mess=[round(v, 4) for v in MESS], rise=RISE, fenced=sorted(FENCED), signs=SIGNS)
