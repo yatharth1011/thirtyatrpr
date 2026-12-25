@@ -109,11 +109,21 @@ function freeSpace(){   // the part of the screen nothing covers
   var w = innerWidth, h = innerHeight, l = 0, r = w, t = 56, b = h, box;
   if(openId){ box = $('app').getBoundingClientRect(); if(box.left > w * .3) r = box.left; else b = Math.max(t + 60, Math.min(h, $('panel').offsetTop + $('app').offsetTop)); }
   else if(down) b = h - PEEK;
-  else { box = $('now').getBoundingClientRect(); b = Math.min(h, $('tray').getBoundingClientRect().top); if(box.width < w * .6) l = box.right; else { b = Math.min(b, box.top); t = Math.min(110, b * .58); } }
+  else { box = $('now'); b = Math.min(h, $('tray').offsetTop); if(box.offsetWidth < w * .6) l = box.offsetLeft + box.offsetWidth; else { b = Math.min(b, box.offsetTop);   // where the card rests, even while it is still sliding there
+    t = Math.min(110, b * .58); } }
   return { x: (l + r) / w - 1, y: 1 - (t + b) / h, w: r - l, h: b - t };
 }
 // The side of a building its entrance is on, turned a little so its shape shows.
 function facingDoor(p){ var x = p[3] - p[1], z = p[4] - p[2]; return Math.hypot(x, z) < 2 ? .42 : Math.abs(z) >= Math.abs(x) * .7 ? (z < 0 ? Math.PI - .42 : .42) : x > 0 ? Math.PI / 2 - .42 : -Math.PI / 2 + .42; }
+// mine: the view was chosen by the visitor (moved by hand, or a place they opened), so the menu and the window's size may only reframe it.
+var mine = false, framed = null;
+function ownSpot(){ return places[spot] ? spot : null; }
+// The same middle of the picture, put in the middle of the part of the screen that is free now: further back when there is less room, closer when there is more.
+function reframe(ms){
+  if(!map3 || openId || indoors || !(mine || map3.running())) return lookAt(openId ? openPlace() : ownSpot(), ms);
+  var f = freeSpace(), k = framed && map3.cam.pitch > .12 ? Math.max(.5, Math.min(2, Math.sqrt(framed.h / f.h))) : 1; framed = f;
+  map3.look({ d: Math.max(22, Math.min(900, map3.cam.d * k)), follow: map3.following() }, f, ms);
+}
 function lookAt(id, ms, extra){
   if(indoors && !openId && !extra && indoors === spot && (id === spot || !id)) return fitRoom();   // the card moved or the window changed size
   if(indoors) leaveRoom();
@@ -126,7 +136,7 @@ function lookAt(id, ms, extra){
   if(wide && !tall) f = { x: f.x, y: f.y - .12 };   // room for the sky; a phone's strip is too short for it, so the campus gets the middle
   for(var k in extra) to[k] = extra[k];
   while(to.yaw - map3.cam.yaw > Math.PI) to.yaw -= 2 * Math.PI; while(map3.cam.yaw - to.yaw > Math.PI) to.yaw += 2 * Math.PI;
-  map3.look(to, f, ms);
+  map3.look(to, f, ms); mine = !openId && (extra ? !extra.follow : id !== ownSpot()); framed = f;
 }
 /* ---- where the student probably is: in class, at a meal, on the way, or at their hostel ---- */
 var LIVE_AT = 'thirtyatrpr_hostel', HOSTELS = ['satluj', 'beas', 'chenab', 'brahma', 'raavi', 'chint'], looks = {}, live_ = load(LIVE_AT, null), leaving = false;   // { h: hostel or 'away', m: mess }, only on this device
@@ -164,7 +174,7 @@ function goTo(first){   // the student heads there by the entrances, and the cam
   if(out && b.id === hostel()){ map3.stand(h[3], h[4]); if(!openId) lookAt(b.id, 900); spot = key; setTimeout(function(){ if(spot === key && !map3.running()) map3.inside(); }, 3000); return; }
   if(first || out || !was || was === 'none' || !map3.me.on) map3.stand(s[3], s[4]);
   if(first) lookAt(null, 0);
-  map3.go(d[3], d[4], function(){ map3.inside(); if(!openId) lookAt(b.id, 900); arrived(b.id); });
+  map3.go(d[3], d[4], function(){ map3.inside(); if(!openId && !mine) lookAt(b.id, 900); arrived(b.id); });   // someone looking elsewhere is left there
   if(!openId) lookAt(b.id, 900, map3.running() ? { x: map3.me.x, z: map3.me.z, follow: true, d: innerWidth < innerHeight ? 150 : 120 } : null);
 }
 // The hostel picker: a banner over the campus, the first time and whenever it is asked for.
@@ -200,7 +210,7 @@ function setDown(on){
   down = on; $('home').classList.toggle('down', on); $('home').style.transform = on ? 'translateY(' + dropBy() + 'px)' : '';
   [$('tray'), $('nowText'), $('scrub').parentNode, $('backNow')].forEach(function(el){ el.inert = on; });
   var g = $('grab'); g.setAttribute('aria-expanded', !on); g.setAttribute('aria-label', on ? 'Bring the day card back' : 'Hide this card and see the whole map');
-  if(!openId) lookAt(places[spot] ? spot : null, 500);
+  if(!openId) reframe(500);
 }
 function swipes(){
   var c = $('now'), from = null, dy = 0, moved = false;
@@ -236,7 +246,7 @@ function enterRoom(id){
 }
 function leaveRoom(){ roomGo = 0; if(!indoors) return; indoors = null; $('pin').hidden = !!openId || !places[spot]; map3.room(null); $('world').classList.remove('room', 'dip'); roomUi(); showNames(); }
 function arrived(id){   // give the visitor a moment to see the door before stepping in
-  roomUi(); if(stayOut || !roomHere()) return; setTimeout(function(){ if(roomHere() === id && !indoors && !stayOut && !$('hostels').open) enterRoom(id); }, 1500);
+  roomUi(); if(stayOut || mine || !roomHere()) return; setTimeout(function(){ if(roomHere() === id && !indoors && !stayOut && !mine && !$('hostels').open) enterRoom(id); }, 1500);
 }
 // The sun, moon and stars hang where they really are. Nothing on the page points them out: dragging the view up finds them, and only then
 // does a way back show.
@@ -285,9 +295,9 @@ function startMap(){
     if(!map3) return;
     if(!pts[e.pointerId]){ var h = map3.pick(e.clientX, e.clientY); cv.style.cursor = h && h.name ? 'pointer' : 'grab'; return; }
     pts[e.pointerId] = e; var p = pair();
-    if(p){ if(two){ map3.zoom(two.g / p.g); map3.pan(p.x - two.x, p.y - two.y); } two = p; moved = 99; return; }   // two fingers slide the campus and pinch it
+    if(p){ mine = true; if(two){ map3.zoom(two.g / p.g); map3.pan(p.x - two.x, p.y - two.y); } two = p; moved = 99; return; }   // two fingers slide the campus and pinch it
     var dx = e.clientX - from.x, dy = e.clientY - from.y; moved += Math.abs(dx) + Math.abs(dy); from = { x: e.clientX, y: e.clientY };
-    if(moved > 6){ cv.style.cursor = 'grabbing'; if(e.shiftKey || e.buttons === 2) map3.pan(dx, dy); else map3.turn(-dx * .006, dy * .004); }   // with Shift or the right button a mouse slides it
+    if(moved > 6){ mine = true; cv.style.cursor = 'grabbing'; if(e.shiftKey || e.buttons === 2) map3.pan(dx, dy); else map3.turn(-dx * .006, dy * .004); }   // with Shift or the right button a mouse slides it
   });
   var up = function(e){ delete pts[e.pointerId]; if(moved <= 6 && e.type === 'pointerup' && map3){ var h = map3.pick(e.clientX, e.clientY); if(h && h.name) showSign(h.name, h.x, h.h + 1, h.z); } var l = Object.keys(pts)[0]; if(l) from = { x: pts[l].clientX, y: pts[l].clientY }; two = null; cv.style.cursor = 'grab'; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -295,12 +305,12 @@ function startMap(){
   // touchpad reports as three times its pixels or not at all. The first event of a gesture decides for the rest of it.
   var wheelAt = 0, pad = false;
   cv.addEventListener('wheel', function(e){
-    if(!map3) return; e.preventDefault(); var d = e.wheelDeltaY, y = Math.max(-60, Math.min(60, e.deltaY));
+    if(!map3) return; mine = true; e.preventDefault(); var d = e.wheelDeltaY, y = Math.max(-60, Math.min(60, e.deltaY));
     if(e.ctrlKey || e.metaKey) return map3.zoom(Math.exp(y * .01));
     if(e.timeStamp - wheelAt > 250) pad = e.deltaMode === 0 && (e.deltaX !== 0 || (d ? d % 120 !== 0 || Math.abs(d + 3 * e.deltaY) < .01 : Math.abs(e.deltaY) < 50)); else if(e.deltaX !== 0 && e.deltaMode === 0 && !e.shiftKey) pad = true;
     wheelAt = e.timeStamp; if(pad) map3.pan(-e.deltaX, -e.deltaY); else map3.zoom(Math.exp(y * .002));
   }, { passive: false });
-  var grip = 1; cv.addEventListener('gesturestart', function(e){ e.preventDefault(); grip = 1; }); cv.addEventListener('gesturechange', function(e){ e.preventDefault(); if(map3 && !Object.keys(pts).length){ map3.zoom(grip / e.scale); grip = e.scale; } });   // Safari's own pinch
+  var grip = 1; cv.addEventListener('gesturestart', function(e){ e.preventDefault(); grip = 1; }); cv.addEventListener('gesturechange', function(e){ e.preventDefault(); if(map3 && !Object.keys(pts).length){ mine = true; map3.zoom(grip / e.scale); grip = e.scale; } });   // Safari's own pinch
   cv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 }
 
@@ -320,7 +330,7 @@ function moveTime(){
   $('clock').textContent = T(t); $('dayName').textContent = view.iso === E.todayISO() ? 'Today' : shortDay(view.iso);
   $('backNow').hidden = isLive();
   nowText(); goTo(); skyUi();
-  var n = nazaara(), face = n == null ? '' : n.toFixed(1); if(map3 && !openId && !skyward && spot === 'none' && facing !== face) lookAt(null, facing == null ? 0 : 1600); facing = face;
+  var n = nazaara(), face = n == null ? '' : n.toFixed(1); if(map3 && !openId && !skyward && spot === 'none' && facing !== face && !(mine && isLive())) lookAt(null, facing == null ? 0 : 1600); facing = face;
 }
 var facing = null;
 function setHtml(el, h){ if(el.__h !== h){ el.innerHTML = h; el.__h = h; } }
@@ -610,7 +620,7 @@ var GFX = 'thirtyatrpr_look3d';   // auto, on or off, only on this device
 // Light, dark, or with the campus's own sun. The page's first line (home_template.html) sets it before anything is drawn.
 var LOOK = 'thirtyatrpr_look', sunIn = null;
 function dress(night){
-  if(night != null) sunIn = night; var w = load(LOOK, 'light');
+  if(night != null) sunIn = night; var w = load(LOOK, 'sun');
   if(w === 'sun' && sunIn == null) return; var to = w === 'dark' || (w === 'sun' && sunIn) ? 'dark' : 'light', r = document.documentElement;
   if(r.getAttribute('data-look') !== to) r.setAttribute('data-look', to);
 }
@@ -620,7 +630,7 @@ function gfxNote(){
 }
 function setBody(){
   var x = S.settings, row = function(label, hint, control){ return '<div class="set"><div><b>' + label + '</b><small>' + hint + '</small></div>' + control + '</div>'; }, num = function(k, min, max, step){ return '<input class="input" type="number" data-rhythm="' + k + '" value="' + x[k] + '" min="' + min + '" max="' + max + '" step="' + step + '">'; };
-  var look = '<div class="set"><div><b>Theme</b><small>With the sun turns dark after sunset on campus</small></div><span class="chips" id="look">' + [['light', 'Light'], ['dark', 'Dark'], ['sun', 'With the sun']].map(function(o){ return '<button class="chip" data-look="' + o[0] + '" aria-pressed="' + (load(LOOK, 'light') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span></div>';
+  var look = '<div class="set"><div><b>Theme</b><small>With the sun turns dark after sunset on campus</small></div><span class="chips" id="look">' + [['light', 'Light'], ['dark', 'Dark'], ['sun', 'With the sun']].map(function(o){ return '<button class="chip" data-look="' + o[0] + '" aria-pressed="' + (load(LOOK, 'sun') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span></div>';
   return look + (me ? '<p>You are <a href="#person/' + me.entry + '">' + esc(nameOf(me)) + '</a>, ' + me.entry + '.</p>' +
       row('What to call you', 'Only you see this', '<input class="input" id="alias" maxlength="30" autocomplete="off" aria-label="What to call you" placeholder="' + esc(S.titleCaseFirstName(me.name)) + '" value="' + esc(S.currentNameAliases[me.entry] || '') + '">') +
       row('My hostel', live_ && live_.h === 'away' ? 'You haven\'t picked one' : hostel() ? 'The walk around campus starts here' : 'Pick it and the walk starts there', '<button class="btn" data-act="hostel">' + (hostel() ? esc(places[hostel()][6]) : 'Choose') + '</button>') +
@@ -891,7 +901,7 @@ function init(){
   $('appBody').addEventListener('input', function(e){ appInput(e.target); if(e.target.id === 'find') $('found').innerHTML = foundHtml(e.target.value); });
   $('appBody').addEventListener('keydown', function(e){ if(e.target.id === 'find' && e.key === 'Enter'){ var f = $('found').querySelector('.hit'); e.preventDefault(); if(f && e.target.value.trim()) f.click(); } });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && openId && !$('calPop').open && !e.target.closest('.embed')) location.hash = ''; });
-  var w = 0; addEventListener('resize', function(){ cancelAnimationFrame(w); w = requestAnimationFrame(function(){ if(!map3) return; map3.size(innerWidth, innerHeight); if(down) $('home').style.transform = 'translateY(' + dropBy() + 'px)'; lookAt(openId ? openPlace() : places[spot] ? spot : null, 0); }); });
+  var w = 0; addEventListener('resize', function(){ cancelAnimationFrame(w); w = requestAnimationFrame(function(){ if(!map3) return; map3.size(innerWidth, innerHeight); if(down) $('home').style.transform = 'translateY(' + dropBy() + 'px)'; reframe(0); }); });
   addEventListener('hashchange', function(){ route(); });
   $('mark').addEventListener('click', function(e){ if(!location.hash) e.preventDefault(); });
   SKY.load(moveTime); setInterval(function(){ if(document.hidden) return; SKY.load(moveTime); if(isLive()){ moveTime(); renderTiles(); } }, 30000);
