@@ -5,14 +5,16 @@
 // v2 (2026-10-15): only this site's own files go through here. v1 also intercepted and cached every
 // cross-origin request, Firestore's long-lived listen stream included, which could stall live BR edits.
 // v6 (2026-11-06): full-bleed Clay app icons and cache flush
-const CACHE_NAME = 'thirtyatrpr-v7';
+// v8 (2026-12-25): the @ icons and the waiting page; old cached dashboards go
+const CACHE_NAME = 'thirtyatrpr-v8';
 const OFFLINE_URLS = [
   '/',
+  '/teaser.webp',
   '/manifest.webmanifest',
-  '/icons/v4/icon-192.png',
-  '/icons/v4/icon-512.png',
-  '/icons/v4/icon-maskable-192.png',
-  '/icons/v4/icon-maskable-512.png',
+  '/icons/v5/icon-192.png',
+  '/icons/v5/icon-512.png',
+  '/icons/v5/icon-maskable-192.png',
+  '/icons/v5/icon-maskable-512.png',
   '/icons/v2/icon-192.png',
   '/icons/v2/icon-512.png',
 ];
