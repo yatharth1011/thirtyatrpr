@@ -224,9 +224,9 @@ function setDown(on){
 }
 function swipes(){
   var c = $('now'), from = null, dy = 0, moved = false;
-  c.addEventListener('pointerdown', function(e){ if(e.button || e.target.id === 'scrub') return; from = { y: e.clientY, x: e.clientX, t: e.timeStamp }; dy = 0; moved = false; });
+  c.addEventListener('pointerdown', function(e){ if(e.button || e.target.id === 'scrub') return; from = { y: e.clientY, x: e.clientX, t: e.timeStamp, id: e.pointerId }; dy = 0; moved = false; });
   addEventListener('pointermove', function(e){
-    if(!from) return; dy = e.clientY - from.y;
+    if(!from || e.pointerId !== from.id) return; dy = e.clientY - from.y;
     if(!moved){ if(Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(e.clientX - from.x)) return; moved = true; $('home').classList.add('drag'); try { c.setPointerCapture(e.pointerId); } catch(x){} }
     var m = dropBy(); $('home').style.transform = 'translateY(' + Math.max(0, Math.min(m, (down ? m : 0) + dy)) + 'px)';
   });
@@ -300,7 +300,8 @@ function startMap(){
   // Drag to turn the campus, two fingers to move over it or pinch, tap a building for its name.
   var cv = $('world'), from = null, moved = 0, two = null, pts = {};
   var pair = function(){ var k = Object.keys(pts), a = pts[k[0]], b = pts[k[1]]; return k.length === 2 ? { g: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 } : null; };
-  cv.addEventListener('pointerdown', function(e){ pts[e.pointerId] = e; from = { x: e.clientX, y: e.clientY }; moved = 0; two = pair(); cv.setPointerCapture(e.pointerId); });
+  // A phone doesn't always say when a finger lifts (a system swipe, a switch to another app). The first finger of a new touch clears any left over.
+  cv.addEventListener('pointerdown', function(e){ if(e.isPrimary) pts = {}; pts[e.pointerId] = e; from = { x: e.clientX, y: e.clientY }; moved = 0; two = pair(); try { cv.setPointerCapture(e.pointerId); } catch(x){} });
   cv.addEventListener('pointermove', function(e){
     if(!map3) return;
     if(!pts[e.pointerId]){ var h = map3.pick(e.clientX, e.clientY); cv.style.cursor = h && h.name ? 'pointer' : 'grab'; return; }
@@ -310,7 +311,7 @@ function startMap(){
     if(moved > 6){ mine = true; cv.style.cursor = 'grabbing'; if(e.shiftKey || e.buttons === 2) map3.pan(dx, dy); else map3.turn(-dx * .006, dy * .004); }   // with Shift or the right button a mouse slides it
   });
   var up = function(e){ delete pts[e.pointerId]; if(moved <= 6 && e.type === 'pointerup' && map3){ var h = map3.pick(e.clientX, e.clientY); if(h && h.name) showSign(h.name, h.x, h.h + 1, h.z); } var l = Object.keys(pts)[0]; if(l) from = { x: pts[l].clientX, y: pts[l].clientY }; two = null; cv.style.cursor = 'grab'; };
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); addEventListener('blur', function(){ pts = {}; two = null; });
   // Two fingers on a touchpad slide the campus and pinching zooms it; a mouse wheel zooms. A wheel moves in whole notches (120), which a
   // touchpad reports as three times its pixels or not at all. The first event of a gesture decides for the rest of it.
   var wheelAt = 0, pad = false;
@@ -506,6 +507,16 @@ function sleepLine(day, items){
   var bed = last + x.winddown, n = wake + 1440 - bed; if(n < 0) n += 1440;
   return '<p class="quiet">Lights out by ' + T(bed % 1440) + ' and up at ' + T(wake) + ' gives you ' + left(n) + ' of sleep' + (n < x.sleepTarget * 60 ? ', under your ' + left(x.sleepTarget * 60) : '') + '. <a href="#settings">Change your rhythm</a></p>';
 }
+// A note belongs to one class at one time. If that class is moved or cancelled later, its note still shows, under the day.
+function strayNotes(items){
+  var c = notes().c, here = {}; items.forEach(function(i){ here[noteKey(i, view.iso)] = 1; });
+  return Object.keys(c).filter(function(k){ return k.indexOf(view.iso + '|') === 0 && !here[k]; }).sort(function(a, b){ return a.split('|')[2] - b.split('|')[2]; });
+}
+function strayHtml(items){
+  var l = strayNotes(items), c = notes().c; if(!l.length) return '';
+  return '<h2>Notes from classes no longer at this time</h2>' + l.map(function(k){ var x = k.split('|');
+    return '<div class="stray"><label>' + esc(E.baseCode(x[1]) || x[1]) + ', was at ' + T(+x[2]) + '<textarea class="input" rows="2" maxlength="600" data-note="' + esc(k) + '">' + esc(c[k]) + '</textarea></label></div>'; }).join('');
+}
 function ttBody(){
   var s = who(), own = s === me, head = (seeing ? '<div class="notice see"><b>' + esc(nameOf(s)) + '\'s timetable</b>' + (me ? '<button class="btn" data-act="mine">Back to mine</button>' : '') + '</div>' : noticesHtml() + electiveHtml()) + dayBar();
   if(needsLive(view.iso)) return head + waiting();
@@ -521,6 +532,8 @@ function ttBody(){
   rows.sort(function(a, b){ return a.s - b.s; });
   if(can && extras.length) h += '<div class="set thin"><div>Meals, self-study and my courses</div>' + toggle('extras', !!show, 'Show meals, self-study and personal courses') + '</div>';
   h += rows.map(function(r){ return r.h; }).join('') || (d.note ? '' : TT ? '<p>Nothing scheduled.</p>' : '<p>' + NO_TT + '</p>');
+  if(own && !altOn && rows.length && !Object.keys(notes().c).length) h += '<p class="quiet">Tap a class to write a note on it. Only you can see it.</p>';
+  if(own && !altOn) h += strayHtml(core);
   if(!TT) h += '<h2>Semester 2 dates</h2>' + datesHtml() + '<p class="quiet">From the Academic Section\'s calendar of 19 November 2026. It names no other holidays yet.</p>';
   h += core.filter(function(i){ return i.sMin == null; }).map(function(i){ return '<div class="row2"><time>No time</time><b>' + esc(i.title) + '</b><span class="where">' + esc(i.rawTime || i.venue || '') + '</span></div>'; }).join('');
   if(own && isRep()) h += '<div class="acts"><a class="btn" href="#br">Change a class (BR Tools)</a></div>';

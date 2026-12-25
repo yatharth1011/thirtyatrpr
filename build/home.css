@@ -92,9 +92,9 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 
 /* a class opens to its note and its course's link */
 .cls + .cls{ border-top:1px solid var(--line); } .cls summary{ list-style:none; cursor:pointer;  } .cls summary::-webkit-details-marker{ display:none; } .cls summary:hover b{ text-decoration:underline; text-underline-offset:3px; }
-.note{ margin:0 0 10px !important; white-space:pre-line; overflow-wrap:anywhere; color:var(--ink) !important; } .cls .note{ padding-left:100px; } .now-text .note{ margin:8px 0 0 !important; }
-.edit{ display:grid; gap:12px; padding:4px 0 18px 100px; max-width:620px; } .edit label{ display:grid; gap:5px; font-size:13px; color:var(--ink-soft); } .edit .input{ font-size:16px; resize:vertical; } .edit small{ color:var(--ink-faint); font-size:12px; } .edit a{ color:var(--gold); }
-@media (max-width:760px){ .cls .note, .edit{ padding-left:0; } }
+.note{ margin:0 0 10px !important; white-space:pre-line; overflow-wrap:anywhere; color:var(--ink) !important; } .cls .note{ padding-left:90px; } .cls[open] .note{ display:none; } .stray{ max-width:620px; margin-bottom:14px; } .stray label{ display:grid; gap:5px; font-size:13px; color:var(--ink-soft); } .stray .input{ font-size:16px; resize:vertical; } .now-text .note{ margin:8px 0 0 !important; }
+.edit{ display:grid; gap:12px; padding:4px 0 18px 90px; max-width:620px; } .edit label{ display:grid; gap:5px; font-size:13px; color:var(--ink-soft); } .edit .input{ font-size:16px; resize:vertical; } .edit small{ color:var(--ink-faint); font-size:12px; } .edit a{ color:var(--gold); }
+@media (max-width:760px){ .cls .note{ padding-left:88px; } .edit{ padding-left:0; } }
 
 /* attendance: a calendar to tap, then that day's classes, then each course */
 .att{ display:grid; grid-template-columns:minmax(0, 340px) minmax(0,1fr); gap:32px; }
