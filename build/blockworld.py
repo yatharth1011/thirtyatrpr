@@ -297,7 +297,7 @@ for a, b, d in GATES:
     u, v = sorted((f, f - d * 6)); fine(901.8, u, 904.6, v, 0, .3, 'hedge'); fine(905.4, u, 908.4, v, 0, .38, 'hedge')
 for y in (910, 925, 940, 955, 970, 985, 1000):   # the frames over the roof: a post on the wall, a beam running back, a post behind
     fine(909.2, y, 911, y + 1.5, 1.4, 2.02, 'lines'); fine(909.2, y, 929, y + 1.5, 1.88, 2.02, 'lines'); fine(927.2, y, 929, y + 1.5, 1.4, 2.02, 'lines')
-fine(908.4, 941, 909.2, 977, 1.64, 1.98, 'lines'); sign(908.4, 959, 1.81, 'w', 5.6, .34, ['STUDENTS ACTIVITY CENTRE'], BROWN, 'silver', to=32)
+fine(908.4, 941, 909.2, 977, 1.64, 1.98, 'lines'); sign(908.4, 959, 1.81, 'w', 5.6, .34, ['STUDENTS ACTIVITY CENTRE'], '', 'light', '#59616b', to=32)
 fine(908.4, 917, 909, 931, 1.44, 1.86, 'teal'); sign(908.4, 924, 1.65, 'w', 2.25, .38, ['SBI'], '#2b939b', '#ffffff', to=32)
 fine(908.4, 926, 909, 931, 1.26, 1.43, 'kred'); sign(908.4, 928.5, 1.345, 'w', .78, .15, ['India Post'], '#c8202c', '#ffd23c', to=32)
 for x, y, h in ((903.2, 911, 1.4), (903, 946.6, 1), (902.8, 1002, 1.6), (903.2, 971.6, 1)):   # palms
