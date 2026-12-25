@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-look="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Jersey+15&display=swap" media="print" onload="this.media='all'">
 <link rel="preload" href="/home/campus.json" as="fetch" crossorigin>
+<script>(function(){ var w = 'light'; try { w = JSON.parse(localStorage.getItem('thirtyatrpr_look')) || w; } catch(e){} var h = new Date().getHours(); document.documentElement.setAttribute('data-look', w === 'sun' ? (h < 6 || h > 17 ? 'dark' : 'light') : w === 'dark' ? 'dark' : 'light'); })();</script>
 <script>
 /*__FAST_OVERLAY__*/
 </script>

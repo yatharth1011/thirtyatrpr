@@ -99,6 +99,7 @@ function nazaara(){ return !lit || air.fog > .5 ? null : lit.alt > -6 && lit.alt
 // Which building a room is in. Rooms the college hasn't placed (G12, "LAB") get no pin rather than a guess.
 function placeOf(v){
   v = String(v || '').toUpperCase();
+  if(/TINKER|\bB-?004\b/.test(v)) return 'tink';   // in SAB, but a door of its own, and nobody has shown us its inside
   return /SRC|LHC|\bM[1-6]\b/.test(v) ? 'lhc' : /SENATE/.test(v) ? 'senate' : /AUDI/.test(v) ? 'aud' : /^CS-?(\d|SH|LAB)/.test(v) ? 'cse' : /^EE-?(\d|SH)/.test(v) ? 'ee' : /^ME-?(\d|SH)/.test(v) ? 'me' : /^CY-?(\d|SH)/.test(v) ? 'chem' : /^S-?\d|SAB|KHORANA/.test(v) ? 'sab' : null;
 }
 var KIND = { senate: 'admin' }, TILT = 'ontouchstart' in window ? .72 : .62;
@@ -312,7 +313,7 @@ function drawDay(){
 function moveTime(){
   var t = nowT(), l = lookUp(t, view.iso), s = $('scrub'), k = Math.max(0, Math.min(1, (t - FROM) / (TO - FROM)));
   document.documentElement.style.setProperty('--sky1', l.sky[0]); document.documentElement.style.setProperty('--sky2', l.sky[1]);
-  document.body.classList.toggle('dark', l.night > .5);
+  document.body.classList.toggle('dark', l.night > .5); dress(l.night > .5);
   if(map3) map3.light(l, air);
   $('wx').hidden = !air.live; setHtml($('wx'), (air.temp == null ? '' : air.temp + '\u00b0 ') + air.name + (air.trial ? ' (trying)' : '') + (air.kmh == null ? '' : '<span>' + (air.kmh < 2 ? 'No wind' : 'Wind ' + air.kmh + ' km/h' + (air.gustKmh > air.kmh + 8 ? ', gusts ' + air.gustKmh : '')) + '</span>')); $('wx').title = (air.kmh > 1 ? 'Wind from the ' + air.from + '. ' : '') + 'Tap to try another sky';
   s.value = t; s.setAttribute('aria-valuetext', T(t)); $('thumb').style.left = k * 100 + '%'; setHtml($('thumb'), ICONS(l.up ? 'sun' : 'moon'));
@@ -605,13 +606,21 @@ function did(p){ resErr = ''; return p.then(function(){ renderApp(); }, oops); }
 
 /* ================= settings ================= */
 var GFX = 'thirtyatrpr_look3d';   // auto, on or off, only on this device
+// Light, dark, or with the campus's own sun. The page's first line (home_template.html) sets it before anything is drawn.
+var LOOK = 'thirtyatrpr_look', sunIn = null;
+function dress(night){
+  if(night != null) sunIn = night; var w = load(LOOK, 'light');
+  if(w === 'sun' && sunIn == null) return; var to = w === 'dark' || (w === 'sun' && sunIn) ? 'dark' : 'light', r = document.documentElement;
+  if(r.getAttribute('data-look') !== to) r.setAttribute('data-look', to);
+}
 function gfxNote(){
   var s = map3 ? map3.graphics.state() : '', w = load(GFX, 'auto');
   return s === 'testing' ? 'Trying them on this device\u2026' : s === 'on' ? (w === 'auto' ? 'This device runs them smoothly' : 'Soft shadows, sunbeams and reflections') : s === 'cannot' ? 'This device can\'t draw them' : s === 'plain' ? 'Left off so this device stays smooth' : 'Soft shadows, sunbeams and reflections';
 }
 function setBody(){
   var x = S.settings, row = function(label, hint, control){ return '<div class="set"><div><b>' + label + '</b><small>' + hint + '</small></div>' + control + '</div>'; }, num = function(k, min, max, step){ return '<input class="input" type="number" data-rhythm="' + k + '" value="' + x[k] + '" min="' + min + '" max="' + max + '" step="' + step + '">'; };
-  return (me ? '<p>You are <a href="#person/' + me.entry + '">' + esc(nameOf(me)) + '</a>, ' + me.entry + '.</p>' +
+  var look = '<div class="set"><div><b>Theme</b><small>With the sun turns dark after sunset on campus</small></div><span class="chips" id="look">' + [['light', 'Light'], ['dark', 'Dark'], ['sun', 'With the sun']].map(function(o){ return '<button class="chip" data-look="' + o[0] + '" aria-pressed="' + (load(LOOK, 'light') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span></div>';
+  return look + (me ? '<p>You are <a href="#person/' + me.entry + '">' + esc(nameOf(me)) + '</a>, ' + me.entry + '.</p>' +
       row('What to call you', 'Only you see this', '<input class="input" id="alias" maxlength="30" autocomplete="off" aria-label="What to call you" placeholder="' + esc(S.titleCaseFirstName(me.name)) + '" value="' + esc(S.currentNameAliases[me.entry] || '') + '">') +
       row('My hostel', live_ && live_.h === 'away' ? 'You haven\'t picked one' : hostel() ? 'The walk around campus starts here' : 'Pick it and the walk starts there', '<button class="btn" data-act="hostel">' + (hostel() ? esc(places[hostel()][6]) : 'Choose') + '</button>') +
       (map3 ? row('My mess', 'Where the walk goes at meal times', '<select class="input" id="myMess" aria-label="My mess">' + ['mess1', 'mess2'].map(function(m){ return '<option value="' + m + '"' + (mess() === m ? ' selected' : '') + '>' + esc(places[m][6].replace(' Mess', '')) + '</option>'; }).join('') + '</select>') : '') +
@@ -837,6 +846,7 @@ function init(){
     if(f && f !== b && f.matches('input, textarea, select') && $('appBody').contains(f)) f.blur();   // Safari keeps the field focused after a button is pressed
     if(appClick(b, act)) return;
     if(b.hasAttribute('data-day')) go(+b.getAttribute('data-day'));
+    else if(b.dataset.look){ store(LOOK, b.dataset.look); dress(); b.parentNode.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); }
     else if(b.id === 'roomBtn'){ if(indoors){ stayOut = true; var at = indoors; leaveRoom(); lookAt(at, 0); roomUi(); } else { stayOut = false; enterRoom(roomHere()); } }
     else if(b.id === 'namesBtn'){ namesOn = !namesOn; showNames(); }
     else if(b.id === 'skyBtn') lookDown();

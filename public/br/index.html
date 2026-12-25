@@ -1509,7 +1509,15 @@ var SUBJECT_COLORS_PAPER_DARK = {
   HS110:'#ec8fc0', HS111:'#e0c97a', HS112:'#8ccbe8', HS113:'#b796ea', IK101:'#6fd8ac'
 };
 var FALLBACK_COLORS_PAPER_DARK = ['#ec8f8b','#e6b07c','#e0c97a','#84dcb6','#84dcd8','#8ccbe8','#8fabe6','#b796ea','#ec8fc0'];
+// The campus home page sets data-look: its colours live in its stylesheet (--s-MA, ...), so they follow its light and dark themes.
+var HUES = ['AI111', 'HS110', 'HS111', 'HS112', 'HS113', 'MA', 'CY', 'PH', 'CS', 'AI', 'HS', 'IK', 'NO', 'TL', 'WP', 'NCC', 'LIFE'], HUE_AS = { HS: 'HS110', LIFE: 'NCC' };
 function subjectColor(code){
+  if(typeof document !== 'undefined' && document.documentElement && document.documentElement.hasAttribute && document.documentElement.hasAttribute('data-look')){
+    var id = String(code || '').toUpperCase(), sum = 0;
+    for(var n = 0; n < HUES.length; n++) if(id.indexOf(HUES[n]) === 0) return 'var(--s-' + (HUE_AS[HUES[n]] || HUES[n]) + ')';
+    for(n = 0; n < id.length; n++) sum = (sum * 31 + id.charCodeAt(n)) >>> 0;
+    return 'var(--s-f' + sum % 9 + ')';
+  }
   var isPaper = false;
   try { isPaper = (typeof document !== 'undefined' && document.body && document.body.getAttribute('data-theme') === 'paper') || (typeof localStorage !== 'undefined' && localStorage.getItem('thirtyatrpr_color_theme') === 'paper'); } catch(e){}
   var isPaperDark = (typeof document !== 'undefined' && !!document.body && document.body.getAttribute('data-theme') === 'paper-dark') || (typeof localStorage !== 'undefined' && localStorage.getItem('thirtyatrpr_color_theme') === 'paper-dark');

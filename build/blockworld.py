@@ -85,6 +85,7 @@ def sign(x, y, z, face, w, h, lines, bg, fg, edge='', to=4):   # the board it ha
     snap = lambda v, on: round(v * to) / to if on else round(v, 2)
     SIGNS.append([snap((x - X0) / C, str(face) in 'we'), round(z * Z, 3), snap((y - Y0) / C, str(face) in 'ns'), face, w, h, lines, bg, fg, edge])
 PRESS = dict({k: 2 for k in ('boys', 'girls', 'brahma', 'chint', 'visitor', 'director', 'util', 't4', 't5', 't6', 'misc', 'shop', 'work', 'blue', 'shed', 'drum')}, **{k: 1.333 for k in ('admin', 'chem', 'me', 'ee', 'cse')}, **{k: 1.5 for k in ('aud', 'audp', 'dome', 'rim', 'lib')})
+BROWN = '#6b3d2b'   # silver names stand on brown everywhere but on the Auditorium (Yatharth)
 names, decks = [], []   # names[i] is what mat 16+i is made of; decks are blocks that hang in the air
 def kind(k, pid=None, name=None):
     n = [pid or k, name if name is not None else LOOKS[k][1]] + LOOKS[k][2:7] + [PRESS.get(k, 1)]
@@ -199,7 +200,7 @@ for x in (1523, 1547.5, 1572):
 deck(1528, 712, 1570, 736, 3, 3.25, 'walk'); 
 for x in range(1528, 1570, 6): deck(x, 712, x + 1.5, 736, 3.25, 3.5, 'misc2')
 deck(1526.5, 710.5, 1571.5, 712, 2.75, 3.75, 'misc2'); deck(1531, 709, 1567, 710.5, 2.75, 4.25, 'sign')
-sign(1549, 709, 3.5, 'n', 5.9, 1.4, ['एम. विश्वेश्वरय्या ब्लॉक', 'M. VISVESVARAYA BLOCK'], '#23262c', 'silver')
+sign(1549, 709, 3.5, 'n', 5.9, 1.4, ['एम. विश्वेश्वरय्या ब्लॉक', 'M. VISVESVARAYA BLOCK'], BROWN, 'silver')
 for x in (1530, 1565):
     for y in (713, 731): deck(x, y, x + 3, y + 3, 0, 3, 'misc2')
 Z = 1; LOOKS.update({k: [k] + v for k, v in rooms.NEW.items()})
@@ -251,8 +252,8 @@ for x0, x1, leg in ((1500, 1526, 1500), (1580, 1606, 1601.5)):
         u0, u1 = sorted((i0 + q * out, i0 + (q + 1) * out)); h = .333 * (1 - (q + .5) / 20)
         for t in (.12, .22, .32): fine(u0, 892.45, u1, 892.6, h + t, h + t + .031, 'steel')
 surface_later = [('pband', [R(1494, 884, 1612, 900)])]; ground(PLAZA, polys=[R(1494, 884, 1612, 899)])
-# Two lines of silver letters at the west end of the stage tower. They can't be read in any footage; the name is the one Google Maps gives the hall.
-sign(1539, 914, 7.4, 'n', 2.6, .65, ['SWAMI VIVEKANANDA', 'AUDITORIUM'], '', 'silver', '#59616b')
+# Silver letters at the west end of the stage tower. They can't be read in any footage; the name is the one Google Maps gives the hall, and its Hindi line (there is one: Yatharth) is worked out from it.
+sign(1549, 914, 7.25, 'n', 2.6, .95, ['स्वामी विवेकानंद सभागार', 'SWAMI VIVEKANANDA', 'AUDITORIUM'], '', 'silver', '#59616b')
 for q in range(10): deck(1495.5, 966 + q * 2.25, 1501, 968.25 + q * 2.25, q / 4, q / 4 + .5, 'audp')   # the outside stair on the west wall, up to its landing
 deck(1495.5, 988, 1502.5, 997, 2.25, 3, 'audp'); deck(1501, 989.5, 1502.5, 994, 2.5, 3.5, 'door')
 build('libroof', 5, [R(1578, 1036, 1596, 1076)], pid='lib'); build('misc2', 1, [R(1494, 1062, 1506, 1086)], pid='lib')
@@ -262,7 +263,8 @@ Z = .75
 j = row(1055); e = X0 + (edge(j, col(1490), col(1615))[1] + 1) * C   # the library's own door, on the east
 deck(e, 1046, e + 1.5, 1066, 0, 2.5, 'slate'); deck(e + 1.5, 1050, e + 3, 1062, .5, 2.25, 'door'); deck(e, 1046, e + 7.5, 1066, 2.5, 2.75, 'misc2')
 for q in (0, 1): deck(e, 1045, e + 9 - q * 3, 1067, q / 4, (q + 1) / 4, 'slate')
-j = row(1078); q = X0 + (edge(j, col(1490), col(1615))[1] + 1) * C; sign(q, 1080, 3.6, 'e', 2.8, .6, ['NALANDA LIBRARY'], '', 'silver', '#59616b')
+q = 1597   # the wall steps out here
+sign(q, 1080, 3.62, 'e', 2.8, .6, ['NALANDA LIBRARY'], BROWN, 'silver')
 Z = 1
 # The Utility Block, which is the Student Activity Centre, after a video from September 2026: cream walls with a row of tall narrow slots, two
 # gates set deep in the wall behind yellow frames, the name in silver on a long beam over the wall between them, SBI's teal board and India
@@ -295,7 +297,7 @@ for a, b, d in GATES:
     u, v = sorted((f, f - d * 6)); fine(901.8, u, 904.6, v, 0, .3, 'hedge'); fine(905.4, u, 908.4, v, 0, .38, 'hedge')
 for y in (910, 925, 940, 955, 970, 985, 1000):   # the frames over the roof: a post on the wall, a beam running back, a post behind
     fine(909.2, y, 911, y + 1.5, 1.4, 2.02, 'lines'); fine(909.2, y, 929, y + 1.5, 1.88, 2.02, 'lines'); fine(927.2, y, 929, y + 1.5, 1.4, 2.02, 'lines')
-fine(908.4, 941, 909.2, 977, 1.64, 1.98, 'lines'); sign(908.4, 959, 1.81, 'w', 5.6, .34, ['STUDENTS ACTIVITY CENTRE'], '', 'silver', '#59616b', to=32)
+fine(908.4, 941, 909.2, 977, 1.64, 1.98, 'lines'); sign(908.4, 959, 1.81, 'w', 5.6, .34, ['STUDENTS ACTIVITY CENTRE'], BROWN, 'silver', to=32)
 fine(908.4, 917, 909, 931, 1.44, 1.86, 'teal'); sign(908.4, 924, 1.65, 'w', 2.25, .38, ['SBI'], '#2b939b', '#ffffff', to=32)
 fine(908.4, 926, 909, 931, 1.26, 1.43, 'kred'); sign(908.4, 928.5, 1.345, 'w', .78, .15, ['India Post'], '#c8202c', '#ffd23c', to=32)
 for x, y, h in ((903.2, 911, 1.4), (903, 946.6, 1), (902.8, 1002, 1.6), (903.2, 971.6, 1)):   # palms
@@ -397,10 +399,10 @@ fine(894.5, y - .8, 905.5, y, 1.62, 2.38, 'sign'); sign(900, y - .8, 2, 'n', 1.7
 def painted(pid, x0, x1, lines):   # x0..x1: the stretch of map where that wing's outer front end lies
     cs = range(col(x0), col(x1) + 1); top = {c: next((j for j in range(row(600), row(760)) if hgt[j, c] >= 4), 999) for c in cs}; y_ = min(top.values()); c1 = max(c for c in cs if top[c] <= y_ + 6 / C)
     x = X0 + (c1 + 1) * C; y = Y0 + y_ * C; print('painted', pid, x, y, C, [t - y_ for t in top.values()])
-    fine(x - 7.4, y - 1, x + .2, Y0 + max(top[c1], y_ + 1) * C, 0, 4.12, 'misc2'); sign(x - 3.6, y - 1, 2.8, 'n', 1.22, .86, lines, '#4a2023', 'silver', to=32)
+    fine(x - 7.4, y - 1, x + .2, Y0 + max(top[c1], y_ + 1) * C, 0, 4.12, 'misc2'); sign(x - 3.6, y - 1, 2.8, 'n', 1.22, .86, lines, BROWN, 'silver', to=32)
 painted('chenab', 180, 260, ['चिनाब', 'छात्रावास', 'CHENAB', 'HOSTEL']); painted('beas', 400, 480, ['ब्यास', 'छात्रावास', 'BEAS', 'HOSTEL']); painted('satluj', 700, 780, ['सतलुज', 'छात्रावास', 'SUTLEJ', 'HOSTEL'])
 # Chintpurni's is at the top right of its east face, the one you see behind Nescafe: silver on brown like Chenab's (Yatharth).
-fine(717.5, 919.7, 718.6, 933.5, 1.98, 3.04, 'lines'); sign(718.6, 926.6, 2.5, 'e', 2.1, .6, ['चिंतपूर्णी छात्रावास', 'CHINTPURNI HOSTEL'], '#4a2023', 'silver', to=32)
+fine(717.5, 919.7, 718.6, 933.5, 1.98, 3.04, 'lines'); sign(718.6, 926.6, 2.5, 'e', 2.1, .6, ['चिंतपूर्णी छात्रावास', 'CHINTPURNI HOSTEL'], BROWN, 'silver', to=32)
 # Both of Brahmaputra's wings end, at each end of their road side, in a plain bay: cream, with a brown band at every floor between brown
 # corner columns (the user's photo). The name is on the second panel up of the one beside the tin entrance and faces the way that does, east.
 def bay_(x0, y0, x1, y1):
@@ -409,7 +411,7 @@ def bay_(x0, y0, x1, y1):
     for x in (x0 - .4, x1 - 1.2):
         for y in (y0 - .4, y1 - 1.2): fine(x, y, x + 1.6, y + 1.6, 0, 5.18, 'bronze')
 for q in ((359, 1087, 376.2, 1101.2), (384, 1031.6, 402.8, 1048), (335, 1121.6, 352.2, 1135), (309, 1168.4, 327, 1181.2)): bay_(*q)
-sign(376.2, 1094.1, 1.5, 'e', 1.86, .54, ['ब्रह्मपुत्र छात्रावास', 'BRAHMAPUTRA HOSTEL'], '#4a2023', 'silver', to=32)
+sign(376.2, 1094.1, 1.5, 'e', 1.86, .54, ['ब्रह्मपुत्र छात्रावास', 'BRAHMAPUTRA HOSTEL'], BROWN, 'silver', to=32)
 # On the roofs: a stair head right above the glass strip and the dark panel, with a brown block behind it, a big cream box at the north end,
 # and a brown block at the near end of the south wing.
 fine(361, 1064, 380.4, 1077, 5, 5.94, 'bronze'); fine(360.6, 1063.4, 381, 1077.6, 5.94, 6.03, 'lines')
@@ -471,7 +473,7 @@ for k, cx, half, zc, floors, poly in (('mess2', 1203, 27, 1262.5, 3, [(1176, 126
         for b in range(1 if s < 0 else 0, 3):   # the first bay round the west corner carries the name instead (Yatharth)
             for i in range(5): a = ((b + .05 + .9 * (i + .5) / 5) * 2 + .4) * C; x, z = cx + s * (half + ux * a + uz * .55), zc + uz * a - ux * .55; fine(x - .55, z - .55, x + .55, z + .55, f0, f1, 'misc2')
     a = 8.4; x, z = cx - (half + ux * a + uz * .5), zc + uz * a - ux * .5
-    sign(x, z, 1.75 if floors == 3 else 1.3, [round(-uz, 4), round(-ux, 4)], 2.1, .78, ['शिवालिक भोजनालय', 'SHIVALIK DINING HALL'] if floors == 3 else ['अन्नपूर्णा भोजनालय', 'ANNAPURNA DINING HALL'], '', 'silver', '#59616b')
+    sign(x, z, 1.75 if floors == 3 else 1.3, [round(-uz, 4), round(-ux, 4)], 1.86, .7, ['शिवालिक भोजनालय', 'SHIVALIK DINING HALL'] if floors == 3 else ['अन्नपूर्णा भोजनालय', 'ANNAPURNA DINING HALL'], BROWN, 'silver')
 Z = 1
 # Shivalik's stair towers, canopy, steps, planters and roof panels
 for s in (-1, 1):
