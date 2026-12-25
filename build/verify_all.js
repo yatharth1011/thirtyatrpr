@@ -1834,6 +1834,32 @@ allPass &= (function(){
   } catch (e) { console.log('FAIL', name, '-', e.message.slice(0, 1500)); return false; }
 })();
 
+// Every student, on the days something unusual happened: the draft's rows (engine.js) against the dashboard's (app3.js).
+allPass &= (function(){
+  const name = 'Home draft: classes, rooms, links, teachers and credits match the dashboard for every student on the unusual days';
+  try {
+    const A = makeSandbox(), B = makeSandbox(); vm.runInContext(combinedSrc, A); const dbg = A.__debug, R = dbg.DATA.roster; dbg.bootApp(R[Object.keys(R)[0]]);
+    vm.runInContext(dataJs + '\n' + fs.readFileSync(path.join(BASE, 'engine.js'), 'utf8') + '\n;window.__E = ENGINE;', B); const E = B.__E;
+    const days = Object.keys(dbg.DATA.dateOverrides), row = (t) => [t.sMin, t.eMin, t.venue || '', t.venueMovedFrom || '', t.ta || '', t.materialLink || t.link || '', t.linkLabel || '', t.contributedBy || ''].join('|');
+    let n = 0, quiet = 0;
+    Object.keys(R).forEach((e, i) => {
+      if (i % 5) return; dbg.state.student = R[e]; dbg.state.loginEntry = e;
+      dbg.buildDays(R[e]).filter((d) => days.includes(d.d)).forEach((d) => {
+        const a = d.items.filter((t) => !['group', 'common', 'sport', 'electivePick'].includes(t.type) && !t.selfCourse && !t.kaizenCode && !/^(MESS|SELF-STUDY)$/.test(t.code || '')).map(row).sort();
+        const b = E.studentDay(E.DATA.roster[e], d.d).items.filter((t) => t.source !== 'ismp').map(row).sort();
+        assert(JSON.stringify(a) === JSON.stringify(b), e + ' ' + d.d + '\n' + a + '\n' + b); n += a.length; quiet += !a.length;
+      });
+    });
+    assert(n > 5000, 'compared ' + n + ' classes');
+    assert(E.studentDay(E.DATA.roster['2026MCB1523'], '2026-09-15').items.some((t) => t.subject === 'MA101-TUT' && t.sMin === 1080), 'a tutorial moved to later the same day is lost');
+    E.DATA.term = 'x'; const keep = E.DATA.calendar.rangeStart; E.DATA.calendar.rangeStart = '2026-12-01';
+    assert([{ show: null, hide: { temporal: { type: 'recurring', weekday: 'Monday' } } }, { hide: { temporal: { type: 'date', date: '2026-11-02' } } }].every((o) => !E.thisTerm(o)) && E.thisTerm({ show: { temporal: { type: 'recurring', weekday: 'Monday', from: '2027-01-11' } } }), 'changes from an earlier term');
+    E.DATA.calendar.rangeStart = keep;
+    console.log('PASS', name);
+    return true;
+  } catch (e) { console.log('FAIL', name, '-', e.message.slice(0, 900)); return false; }
+})();
+
 // The home draft holds semester 2 only: no semester 1 classes, exams or personal courses, and its apps cope without a timetable.
 allPass &= (function(){
   const name = 'Home draft: semester 2 data only, with the official dates and nobody\'s personal courses';

@@ -7,9 +7,6 @@ var E = ENGINE, D = E.DATA, esc = E.escapeHtml, T = E.toHHMM;
 // This page shows semester 2 (build/sem2.json). Until its timetable is in, TT is false and the apps that need one say so.
 var TT = Object.keys(D.timetable).some(function(k){ return D.timetable[k].length; }), NO_TT = 'The Semester 2 timetable isn\'t here yet.';
 function inTerm(iso){ var x = D.calendar.examWeeks; return iso >= D.calendar.classesStart && iso <= x[x.length - 1].end; }
-// Reps' changes made for an earlier semester stay out of this one.
-function thisTerm(o){ var t = (o.show || o.hide || {}).temporal, a = D.calendar.rangeStart; return !!t && (t.type === 'date' ? t.date >= a : t.type === 'week' ? t.end >= a : !!t.from && t.from >= a); }
-if(!D.debug && E.setOverlay){ var setAll = E.setOverlay; E.setOverlay = function(l){ setAll((l || []).filter(thisTerm)); }; }
 
 /* ================= attendance (no DOM: tested by verify_all.js) =================
    The UG handbook's rule: at least 75% of the classes actually held, with lectures, tutorials and practicals of a course
@@ -59,6 +56,19 @@ var RHYTHM = 'thirtyatrpr_rhythm', S = SHARED({ paint: function(){ if(started) r
 Object.assign(S.settings, load(RHYTHM, {}));
 S.state.TODAY = E.todayISO(); S.state.loginEntry = me && me.entry;
 function who(){ return seeing || me; }
+// The college's list decides everyone's elective. Someone it doesn't name picks their own, kept on this device for this semester.
+var PICK = 'thirtyatrpr_elective', TERM = D.term || 'Semester 1';
+function myElective(code){
+  if(!me || (me.hsElective && !me.pickedElective)) return;
+  if(code != null) store(PICK, { e: me.entry, term: TERM, code: code });
+  var p = load(PICK, null); p = p && p.e === me.entry && p.term === TERM && D.electives.some(function(x){ return x.code === p.code; }) ? p.code : null;
+  me.hsElective = p; me.pickedElective = !!p;
+  E.setOverlay(D.liveOverlay); S.fresh(); stale = true; sessCache = null;   // days worked out before the pick are wrong now
+}
+function electiveHtml(){
+  return !me || me.hsElective || !D.electives.length ? '' : '<div class="notice"><b>Which elective is yours?</b><p>The college\'s list doesn\'t have yours, so it\'s missing from your days. Pick it here. You can change it in Settings.</p><div class="picks">' +
+    D.electives.map(function(x){ return '<button class="hit" data-elective="' + esc(x.code) + '"><span><b>' + esc(x.code) + '</b> ' + esc(x.title) + (x.instructor ? '<small>' + esc(x.instructor) + '</small>' : '') + '</span></button>'; }).join('') + '</div></div>';
+}
 function daysOf(s){
   if(stale || S.state.student !== s || S.state.loginEntry !== (me && me.entry)){ S.state.student = s; S.state.loginEntry = me && me.entry; S.state.DAYS = S.buildDays(s); stale = false; }
   return S.state.DAYS;
@@ -336,13 +346,18 @@ var facing = null;
 function setHtml(el, h){ if(el.__h !== h){ el.innerHTML = h; el.__h = h; } }
 function left(m){ var h = Math.floor(m / 60); return (h ? h + '\u00a0h' : '') + (h && m % 60 ? ' ' : '') + (m % 60 || !h ? m % 60 + '\u00a0min' : ''); }
 // SRC-0xx rooms are on the ground floor, SRC-1xx on the first.
-function ven(v){ var m = /^SRC-?([01])\d\d/i.exec(v || ''), o = /^M-?([1-6])\b/i.exec(v || ''); if(o) return esc(v) + ' (SRC-00' + o[1] + ', ground floor)'; return esc(v) + (m ? (m[1] === '0' ? ' (ground floor)' : ' (first floor)') : ''); }
+function ven(v){ var m = /^SRC-?([01])\d\d/i.exec(v || ''), o = /^M-?([1-6])\b/i.exec(v || ''); if(o) return esc(v) + ' (SRC-00' + o[1] + ', ground floor)'; if(/^Venue TBC/.test(v || '')) return 'Hall not announced yet' + esc(v.slice(9)); return esc(v) + (m ? (m[1] === '0' ? ' (ground floor)' : ' (first floor)') : ''); }
+// What the college's room list says about a room. A phone shows it only once the class is opened.
+function roomDesc(v){ var l = D.venueLegend[(v || '').replace(/[\s\-()]/g, '').toUpperCase()]; return l ? l.desc : ''; }
+function whoTeaches(it){ return it.ta ? 'TA: ' + it.ta : it.instructor || ''; }
+function linkOf(it, cls){ var l = safeLink(it.link); return l ? '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + esc(l) + '" target="_blank" rel="noopener">' + esc(it.linkLabel || 'Open material') + '</a>' : ''; }
+var NO_HALL = 'The seating sheet doesn\'t name your hall yet. Ask the Academic Section or your branch rep.';
 function whereTill(it){ return (it.venue ? ven(it.venue) + ', ' : '') + 'until ' + T(it.eMin); }
 function nowText(){
   var t = nowT(), items = timed(view.iso), box = $('nowText'), ctx = E.dayContext(view.iso), h;
   var on = items.filter(function(i){ return t >= i.sMin && t < i.eMin; })[0], next = items.filter(function(i){ return i.sMin > t; })[0];
   if(!me) h = '<h2>Where\'s your next class?</h2><p>Add your entry number, and the student on the map will run there.</p><a class="btn" href="#timetable">Add entry number</a>';
-  else if(needsLive(view.iso)) h = live === 'fail' ? '<h2>Can\'t check for changes</h2><p>Your timetable is hidden because a class may have moved. Check your connection.</p><button class="btn" data-act="reload">Try again</button> <a class="more" href="/">Classic dashboard</a>'
+  else if(needsLive(view.iso)) h = live === 'fail' ? '<h2>Can\'t check for changes</h2><p>Your timetable is hidden because a class may have moved. Check your connection.</p><button class="btn" data-act="reload">Try again</button> <a class="more" href="__CLASSIC__">Classic dashboard</a>'
     : '<h2>Checking for changes</h2><p>Getting the latest room and time changes from your branch reps.</p>';
   else if(on) h = '<h2>' + esc(on.title) + '</h2><p>' + whereTill(on) + '. ' + left(on.eMin - t) + ' left.' + (next ? '<br>Next: ' + esc(next.code || next.title) + ' at ' + T(next.sMin) + (next.venue ? ', ' + ven(next.venue) : '') : '<br>Nothing after this.') + '</p>';
   else if(next) h = '<h2>Free for ' + left(next.sMin - t) + '</h2><p>Next: ' + esc(next.title.length > 34 ? E.baseCode(next.subject) || next.title : next.title) + ' at ' + T(next.sMin) + (next.venue ? ', ' + ven(next.venue) : '') + '</p>';
@@ -352,6 +367,8 @@ function nowText(){
     (TT && (D.debug || view.iso < D.calendar.classesStart) ? '<button class="btn" data-act="classday">Try it on a class day</button>' : '');
   var show = on || next, note = me && show && !needsLive(view.iso) && notes().c[noteKey(show, view.iso)];
   if(note) h += '<p class="note">' + esc(note) + '</p>';
+  if(show && !needsLive(view.iso) && linkOf(show)) h += '<p>' + linkOf(show, 'btn') + '</p>';
+  if(me && !needsLive(view.iso) && electiveHtml()) h += '<p class="note"><a href="#timetable">Which elective is yours? Pick it</a></p>';
   if(live === 'saved' && !needsLive(view.iso) && show) h += '<p class="note">' + savedLine() + '</p>';
   notices().forEach(function(n){ h += '<p class="note"><a href="#timetable">' + esc(n.title) + '</a></p>'; });
   setHtml(box, h);
@@ -388,14 +405,14 @@ function squadNow(g){
 }
 function classRow(it, past){
   var n = notes(), k = noteKey(it, view.iso), code = E.baseCode(it.subject) || it.subject || it.title, link = safeLink(n.l[code]);
-  return '<details class="cls" data-k="' + esc(k) + '"' + (openNote === k ? ' open' : '') + '><summary>' + listRow(it, past) + (n.c[k] ? '<p class="note">' + esc(n.c[k]) + '</p>' : '') + '</summary><div class="edit">' +
+  return '<details class="cls" data-k="' + esc(k) + '"' + (openNote === k ? ' open' : '') + '><summary>' + listRow(it, past) + (n.c[k] ? '<p class="note">' + esc(n.c[k]) + '</p>' : '') + '</summary><div class="edit">' + (roomDesc(it.venue) ? '<small class="desc-in">' + esc(it.venue + ': ' + roomDesc(it.venue)) + '</small>' : '') +
     '<label>Note for this class<textarea class="input" rows="2" maxlength="600" data-note="' + esc(k) + '" placeholder="What was taught, or what to bring">' + esc(n.c[k] || '') + '</textarea></label>' +
     '<label>' + esc(code) + ' material<input class="input" type="url" inputmode="url" data-link="' + esc(code) + '" placeholder="Paste a Drive link" value="' + esc(n.l[code] || '') + '"></label>' +
     (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">Open ' + esc(code) + ' material</a>' : '') + '<small>Only you can see these. They stay on this device.</small></div></details>';
 }
-function listRow(it, past){ return '<div class="row2' + (past ? ' past' : '') + '" style="--c:' + it.color + '"><time>' + T(it.sMin) + '</time><b class="sub">' + esc(it.title) + '</b><span class="where">' + (it.venue ? ven(it.venue) + ', ' : '') + 'till ' + T(it.eMin) + (it.venueMovedFrom ? '<small>moved from ' + esc(it.venueMovedFrom) + '</small>' : '') + '</span></div>'; }
+function listRow(it, past){ return '<div class="row2' + (past ? ' past' : '') + '" style="--c:' + it.color + '"><time>' + T(it.sMin) + '</time><div><b class="sub">' + esc(it.title) + '</b>' + (whoTeaches(it) ? '<small class="by">' + esc(whoTeaches(it)) + '</small>' : '') + (linkOf(it) ? '<div class="under">' + linkOf(it) + '</div>' : '') + '</div><span class="where">' + (it.venue ? ven(it.venue) + ', ' : '') + 'till ' + T(it.eMin) + (roomDesc(it.venue) ? '<small class="desc">' + esc(roomDesc(it.venue)) + '</small>' : '') + (/^Venue TBC/.test(it.venue || '') ? '<small>' + NO_HALL + '</small>' : '') + (it.venueMovedFrom ? '<small>moved from ' + esc(it.venueMovedFrom) + '</small>' : '') + '</span></div>'; }
 function dayBar(){ return '<div class="days"><button class="icon-btn" data-day="-1" aria-label="Previous day">&#8249;</button><button class="date" data-act="cal" aria-expanded="' + calOpen + '" title="Pick a date">' + longDay(view.iso) + '</button><button class="icon-btn" data-day="1" aria-label="Next day">&#8250;</button>' + (view.iso === E.todayISO() ? '' : '<button class="chip" data-pick="' + E.todayISO() + '">Today</button>') + '</div>' + (calOpen ? calHtml() : ''); }
-function waiting(){ return '<p>' + (live === 'fail' ? 'Can\'t check for live changes right now, so the timetable stays hidden. Check your connection and reload, or try the <a href="/">classic dashboard</a>.' : 'Checking for live changes…') + '</p>'; }
+function waiting(){ return '<p>' + (live === 'fail' ? 'Can\'t check for live changes right now, so the timetable stays hidden. Check your connection and reload, or try the <a href="__CLASSIC__">classic dashboard</a>.' : 'Checking for live changes…') + '</p>'; }
 
 var APPS = [
   { id: 'timetable', c: '#2f86e0', badge: function(){ if(needsLive(view.iso)) return ''; var t = nowT(), n = timed(view.iso).filter(function(i){ return i.eMin > t; }).length; return n ? n + ' left' : ''; }, hint: 'Your classes, rooms and notes', name: 'Timetable', me: true, words: 'class classes schedule day week lecture lab tutorial today tomorrow note notes material slides drive',
@@ -413,7 +430,7 @@ var APPS = [
   { id: 'exams', c: '#ea3f2e', badge: function(){ var n = exams().filter(function(x){ return x.iso >= view.iso; })[0]; if(!n) return ''; var d = Math.round((E.isoToDate(n.iso) - E.isoToDate(view.iso)) / 864e5); return d > 30 ? '' : d > 1 ? d + ' days' : d ? 'Tomorrow' : 'Today'; }, hint: 'Dates, halls and your seat', name: 'Exams', me: true, words: 'exam seat seating hall midsem endsem quiz date datesheet',
     body: function(){
       var all = exams(), today = E.todayISO(), up = all.filter(function(x){ return x.iso >= today; }), past = all.filter(function(x){ return x.iso < today; }).reverse();
-      var row = function(x){ return '<div class="row2"><time>' + shortDay(x.iso).replace(/^\w+,? /, '') + '</time><b>' + esc(x.it.title) + '</b><span class="where">' + (x.it.sMin != null ? T(x.it.sMin) : '') + (x.it.venue ? ', ' + ven(x.it.venue) : '') + '</span></div>'; };
+      var row = function(x){ return '<div class="row2"><time>' + shortDay(x.iso).replace(/^\w+,? /, '') + '</time><b>' + esc(x.it.title) + '</b><span class="where">' + (x.it.sMin != null ? T(x.it.sMin) + (x.it.eMin != null ? ' to ' + T(x.it.eMin) : '') : '') + (x.it.venue ? (x.it.sMin != null ? ', ' : '') + ven(x.it.venue) : '') + (/^Venue TBC/.test(x.it.venue || '') && x.iso >= today ? '<small>' + NO_HALL + '</small>' : '') + '</span></div>'; };
       return '<h2>Coming up</h2>' + (up.map(row).join('') || (D.dates ? datesHtml(true) + '<p class="quiet">The datesheet and seating aren\'t out yet.</p>' : '<p>Nothing scheduled yet.</p>')) + (past.length ? '<h2>Done</h2>' + past.map(row).join('') : ''); } },
   { id: 'squads', c: '#f0559b', badge: function(){ var g = squads(); if(!TT || !g.length || needsLive(view.iso)) return ''; return squadNow(g[0]).filter(function(x){ return !x.on; }).length + ' free'; }, hint: 'When your friends are free', name: 'Squads', me: true, words: 'squad friends group free together',
     body: squadBody },
@@ -454,7 +471,7 @@ function notices(){ var now = Date.now(); return (D.notices || []).filter(functi
 function noticesHtml(){
   return notices().map(function(n){
     var seat = n.seatDate && me && D.examSeating[n.seatDate] && D.examSeating[n.seatDate][me.entry];
-    return '<div class="notice"><b>' + esc(n.title) + '</b><p>' + esc(n.text) + '</p>' + (n.seatDate && me ? '<p><b>' + (seat ? 'Your hall: ' + esc(seat.room) + (seat.seat ? ', seat ' + esc(seat.seat) : '') : 'The official sheet has no seat for you. Ask the Academic Section.') + '</b></p>' : '') + '</div>'; }).join('');
+    return '<div class="notice"><b>' + esc(n.title) + '</b><p>' + esc(n.text) + '</p>' + (n.seatDate && me ? '<p><b>' + (seat && seat.room === 'Venue TBC' ? NO_HALL + (seat.seat ? ' It gives you seat ' + esc(seat.seat) + '.' : '') : seat ? 'Your hall: ' + esc(seat.room) + (seat.seat ? ', seat ' + esc(seat.seat) : '') : 'The official sheet has no seat for you. Ask the Academic Section.') + '</b></p>' : '') + '</div>'; }).join('');
 }
 // A month to pick a day from, shaded by how busy each day is, and the whole semester under it.
 function calHtml(){
@@ -490,7 +507,7 @@ function sleepLine(day, items){
   return '<p class="quiet">Lights out by ' + T(bed % 1440) + ' and up at ' + T(wake) + ' gives you ' + left(n) + ' of sleep' + (n < x.sleepTarget * 60 ? ', under your ' + left(x.sleepTarget * 60) : '') + '. <a href="#settings">Change your rhythm</a></p>';
 }
 function ttBody(){
-  var s = who(), own = s === me, head = (seeing ? '<div class="notice see"><b>' + esc(nameOf(s)) + '\'s timetable</b>' + (me ? '<button class="btn" data-act="mine">Back to mine</button>' : '') + '</div>' : noticesHtml()) + dayBar();
+  var s = who(), own = s === me, head = (seeing ? '<div class="notice see"><b>' + esc(nameOf(s)) + '\'s timetable</b>' + (me ? '<button class="btn" data-act="mine">Back to mine</button>' : '') + '</div>' : noticesHtml() + electiveHtml()) + dayBar();
   if(needsLive(view.iso)) return head + waiting();
   var d = E.studentDay(s, view.iso), day = dayOf(s, view.iso), t = nowT(), today = view.iso === E.todayISO(), alt = day && day.altSchedule, h = '';
   if(live === 'saved') h += '<p class="note">' + savedLine() + '</p>';
@@ -636,6 +653,7 @@ function setBody(){
       row('My hostel', live_ && live_.h === 'away' ? 'You haven\'t picked one' : hostel() ? 'The walk around campus starts here' : 'Pick it and the walk starts there', '<button class="btn" data-act="hostel">' + (hostel() ? esc(places[hostel()][6]) : 'Choose') + '</button>') +
       (map3 ? row('My mess', 'Where the walk goes at meal times', '<select class="input" id="myMess" aria-label="My mess">' + ['mess1', 'mess2'].map(function(m){ return '<option value="' + m + '"' + (mess() === m ? ' selected' : '') + '>' + esc(places[m][6].replace(' Mess', '')) + '</option>'; }).join('') + '</select>') : '') +
       (map3 ? row('High graphics', '<span id="gfxNote">' + gfxNote() + '</span>', '<select class="input" id="gfx" aria-label="High graphics">' + [['auto', 'If it runs smoothly'], ['on', 'Always'], ['off', 'Never']].map(function(o){ return '<option value="' + o[0] + '"' + (load(GFX, 'auto') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>') : '') +
+      (me.pickedElective ? row('My elective', 'You picked this. The college\'s list will replace it', '<select class="input" id="myElective" aria-label="My elective">' + D.electives.map(function(x){ return '<option' + (x.code === me.hsElective ? ' selected' : '') + ' value="' + esc(x.code) + '">' + esc(x.code) + '</option>'; }).join('') + '</select>') : '') +
       row('Meals in my timetable', '30 min to eat and 15 to wind down, fitted between classes', '<button class="switch" id="messSwitch" data-flip="mess" role="switch" aria-label="Meals in my timetable"><i></i></button>') +
       row('Kaizen self-study', 'Fits study blocks into your free time every day. Uses your IIT Ropar Google account', '<button class="switch" id="kaizenSwitch" data-flip="kaizen" role="switch" aria-label="Kaizen self-study"><i></i></button>') + '<div class="kz-note err" style="display:none"></div>' +
       '<div id="kaizenMore" class="more-set">' + row('Minutes a day', 'From 15 to 480', '<input class="input" type="number" id="selfStudyMins" min="15" max="480" step="15">') + row('Start from', 'Which end of the day fills first', '<span class="chips" id="selfStudyFrom"><button class="chip" data-from="morning">Morning</button><button class="chip" data-from="evening">Evening</button></span>') + '</div>' +
@@ -643,7 +661,7 @@ function setBody(){
     '<h2>Your rhythm</h2><p class="quiet">Used to work out when to sleep, and to keep study blocks out of your night.</p>' +
       row('At breakfast by', 'When you like to reach the mess', '<input class="input" type="time" data-rhythm="arrive" value="' + esc(x.arrive) + '">') + row('Getting ready', 'Minutes from waking to leaving', num('prep', 15, 180, 5)) + row('Extra time before that', 'Minutes for slow mornings', num('buffer', 0, 60, 5)) + row('Sleep you want', 'Hours a night', num('sleepTarget', 5, 10, .5)) + row('Winding down', 'Minutes after the day\'s last thing', num('winddown', 0, 90, 5)) +
       '<div class="acts"><button class="btn" data-act="rhythm">Reset my rhythm</button></div>' +
-    '<h2>Having trouble with this page?</h2><p>The <a href="/">classic dashboard</a> is lighter and shows the same timetable with the same live changes, so you can use either one.</p>' +
+    '<h2>Having trouble with this page?</h2><p>The <a href="__CLASSIC__">classic dashboard</a> is lighter and shows the same timetable with the same live changes, so you can use either one.</p>' +
     '<h2>Where this comes from</h2><p>The Academic Section\'s timetable, division and group lists, exam datesheets and seating plans, the NSO schedule, self-study hall notices and department emails, checked against the Handbook of Information and corrected by students from every branch. The <a href="#team">Team</a> app names them.</p><p>This is a student project. It isn\'t run or endorsed by IIT Ropar, and it can be wrong, so check official notices for anything that matters.</p>' +
     (me ? '<div class="acts"><button class="btn red" data-act="logout">Log out</button></div>' : '');
 }
@@ -677,6 +695,7 @@ function walkHtml(){
 function appClick(b, act){
   var v = function(n){ return b.getAttribute('data-' + n); }, has = function(n){ return b.hasAttribute('data-' + n); }, g;
   if(act === 'hostel') askHostel();
+  else if(has('elective')){ myElective(v('elective')); renderAll(); $('appTitle').focus({ preventScroll: true }); }
   else if(has('pick')) toDay(v('pick'));
   else if(act === 'cal'){ calOpen = !calOpen; calMonth = view.iso.slice(0, 7); renderApp(); }
   else if(has('calm')){ g = E.isoToDate(calMonth + '-15'); g.setMonth(g.getMonth() + +v('calm')); calMonth = g.getFullYear() + '-' + String(g.getMonth() + 1).padStart(2, '0'); renderApp(); }
@@ -732,6 +751,7 @@ function appChange(el){
   var k = el.getAttribute('data-rhythm'), n;
   if(k){ n = k === 'arrive' ? el.value : +el.value; if(n === '' || (k !== 'arrive' && !(n >= +el.min && n <= +el.max))){ el.value = S.settings[k]; return; } S.settings[k] = n; store(RHYTHM, S.settings); stale = true; }
   else if(el.hasAttribute('data-tick')) el.hasAttribute('data-n') ? window.__toggleCourseItem(el.getAttribute('data-tick'), +el.getAttribute('data-n')) : window.__toggleKaizen(el.getAttribute('data-tick'));
+  else if(el.id === 'myElective'){ myElective(el.value); el.blur(); renderAll(); }
   else if(el.id === 'myMess'){ live_ = { h: live_ ? live_.h : 'away', m: el.value }; store(LIVE_AT, live_); el.blur(); goTo(false); }
   else if(el.id === 'gfx'){ store(GFX, el.value); el.blur(); map3.graphics(el.value); $('gfxNote').textContent = gfxNote(); }
   else if(el.id === 'selfStudyMins') S.ssSetPrefs({ min: Math.max(15, Math.min(480, +el.value || 120)) });
@@ -881,7 +901,7 @@ function init(){
     e.preventDefault(); if(e.target.id !== 'login') return appSubmit(e.target);
     var v = $('entry').value.trim().toUpperCase();
     if(!D.roster[v]){ $('loginErr').textContent = 'That entry number isn\'t in the 2026 batch list. It looks like 2026AIB1001.'; return; }
-    me = D.roster[v]; stale = true; document.activeElement.blur(); renderTiles(); try { localStorage.setItem('thirtyatrpr_entry', v); } catch(err){}
+    me = D.roster[v]; myElective(); stale = true; document.activeElement.blur(); renderTiles(); try { localStorage.setItem('thirtyatrpr_entry', v); } catch(err){}
     daysOf(me); renderAll(); S.kzStart(); S.kpStart(); setTimeout(firstAsk, 400);
   });
   $('calPop').addEventListener('click', function(e){
@@ -910,14 +930,22 @@ function init(){
   $('app').classList.toggle('wide', load('thirtyatrpr_home_wide', false)); sizeName();
   $('gear').innerHTML = ICONS('settings'); swipes(); if(D.debug) document.querySelector('.draft').textContent = 'Sem 1 data';
   started = true; document.body.classList.add('ready');
-  if(me){ daysOf(me); S.kzStart(); S.kpStart(); }
+  myElective(); if(me){ daysOf(me); S.kzStart(); S.kpStart(); }
   setInterval(function(){ if(!document.hidden && openId === 'timetable' && $('kaizenPanel')) S.kzWidget(); if(!document.hidden && openId === 'rooms') halls(); }, 60000);
-  route(true); startMap();
+  route(true); startMap(); keepOffline();
   setTimeout(function(){ if(live === 'wait') noLive(); }, 12000);
 }
 // Live changes, with the dashboard's own safety net: the copy this device last received, if it is under a day old, and labelled.
 var sig = null, savedAt = 0;
 function savedLine(){ var d = new Date(savedAt); return 'Can\'t check for changes right now. Showing the ones from ' + T(d.getHours() * 60 + d.getMinutes()) + (d.toDateString() === new Date().toDateString() ? '' : ' yesterday') + '.'; }
+// Opens without a connection too. The site's worker (sw.js) keeps what it fetches, but it isn't in charge on a first visit, so that visit's files are saved here.
+function keepOffline(){
+  if(!('serviceWorker' in navigator) || !window.caches || D.debug) return;
+  navigator.serviceWorker.register('/sw.js').then(function(){ return navigator.serviceWorker.ready; }).then(function(){ return caches.keys(); }).then(function(k){
+    k = k.filter(function(x){ return /^thirtyatrpr-v\d+$/.test(x); }).sort(function(a, b){ return a.slice(13) - b.slice(13); }).pop(); if(!k) return;
+    return caches.open(k).then(function(c){ return Promise.all([location.pathname, '/home/campus.json', '/home/around.json'].map(function(u){ return c.match(u).then(function(hit){ return hit || c.add(u); }); })); });
+  }).catch(function(){});
+}
 function useOverlay(docs, how){ E.setOverlay(docs); S.fresh(); stale = true; live = how; if(started) renderAll(); }
 function noLive(){
   if(live === 'ok' || live === 'saved') return;

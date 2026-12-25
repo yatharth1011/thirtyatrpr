@@ -1,0 +1,30 @@
+{
+  "name": "THIRTY@RPR Campus",
+  "short_name": "THIRTY Campus",
+  "description": "2026-2030 batch portal: your days, classes & mess timings in one place.",
+  "start_url": "/home-draft-1",
+  "id": "/home-draft-1",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#2f86e0",
+  "theme_color": "#2f86e0",
+  "icons": [
+    {
+      "src": "/icons/v4/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/v4/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

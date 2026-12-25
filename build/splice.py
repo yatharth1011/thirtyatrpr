@@ -3,6 +3,17 @@ import re
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# ---- the launch switch ----
+# False: / is the dashboard and the new home page is the unlisted /home-draft-1.
+# True:  / is the new home page, the dashboard moves to /classic, and /classic, /spectate and /br get semester 2's data too.
+#        It refuses to build until build/sem2.json has a timetable, so nobody is told they have a free day.
+# ?data=sem1 opens semester 1 on the new page either way. To rehearse, without touching public/:
+#   LAUNCH_TO=<a folder> LAUNCH_SEM2=<a filled-in copy of sem2.json> python3 build/splice.py
+LAUNCH = False
+PUB = os.environ.get('LAUNCH_TO') or BASE + '/public'
+if os.environ.get('LAUNCH_TO'): LAUNCH = True
+SEM2 = os.environ.get('LAUNCH_SEM2') or BASE + '/build/sem2.json'
+
 template = open(BASE + '/build/index_template_dashboard.html', 'r', encoding='utf-8').read()
 data_js = open(BASE + '/build/thirty_data.js', 'r', encoding='utf-8').read()
 app_js = open(BASE + '/build/app3.js', 'r', encoding='utf-8').read()
@@ -15,6 +26,14 @@ kaizen_bridge_js = open(BASE + '/build/kaizen_bridge.js', 'r', encoding='utf-8')
 # Shared by the two sub-pages only (/spectate, /br) — the schedule/cohort/room engine, the cohort
 # picker built on it, and the themed look (same colour themes + Theme A/B as the dashboard).
 engine_js = open(BASE + '/build/engine.js', 'r', encoding='utf-8').read()
+import json as _json
+_sem2 = {k: v for k, v in _json.load(open(SEM2, 'r', encoding='utf-8')).items() if k[0] != '_'}
+if LAUNCH:
+    if not any(_sem2['timetable'].values()): raise SystemExit('splice.py: LAUNCH is on, but sem2.json has no timetable yet')
+    _all = _json.load(open(BASE + '/build/thirty_data.json', 'r', encoding='utf-8')); _el = _sem2.get('hsElectives') or {}
+    _all.update({k: v for k, v in _sem2.items() if k not in ('hsElectives', 'courseNames')}); _all['courseNames'].update(_sem2['courseNames'])
+    for _e, _s in _all['roster'].items(): _s.pop('hs113Group', None); _s['hsElective'] = _el.get(_e)
+    data_js = 'var THIRTY_DATA = ' + _json.dumps(_all, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';\n'
 picker_js = open(BASE + '/build/picker.js', 'r', encoding='utf-8').read()
 monthpick_js = open(BASE + '/build/monthpick.js', 'r', encoding='utf-8').read()
 monthpick_css = open(BASE + '/build/monthpick.css', 'r', encoding='utf-8').read()
@@ -216,7 +235,8 @@ out = out.replace('__DEV_BUILD_TOKEN__', str(int(_time.time())))
 if '/*__THIRTY_DATA__*/' in out or '/*__APP_JS__*/' in out or '/*__LIVE_OVERLAY_JS__*/' in out or '/*__KAIZEN_BRIDGE_JS__*/' in out or '/*__MONTHPICK_JS__*/' in out or '/*__MONTHPICK_CSS__*/' in out:
     raise SystemExit('splice.py: a placeholder was not replaced — aborting')
 
-for target in [BASE + '/public/index.html', BASE + '/public/dashboard-app-preview.html']:
+if LAUNCH: out = out.replace('<title>', '<meta name="robots" content="noindex">\n<title>', 1)
+for target in ([PUB + '/classic.html'] if LAUNCH else [PUB + '/index.html', PUB + '/dashboard-app-preview.html']):
     with open(target, 'w', encoding='utf-8') as f:
         f.write(out)
     print('wrote', target, 'size:', len(out))
@@ -235,12 +255,12 @@ if '/*__THIRTY_DATA__*/' in spectate_out or '/*__SPECTATE_JS__*/' in spectate_ou
 spectate_out = spectate_out.replace('/*__LIVE_OVERLAY_JS__*/', live_overlay_js)
 if '/*__LIVE_OVERLAY_JS__*/' in spectate_out:
     raise SystemExit('splice.py: spectate\'s live-overlay placeholder was not replaced — aborting')
-spectate_target = BASE + '/public/spectate.html'
+spectate_target = PUB + '/spectate.html'
 with open(spectate_target, 'w', encoding='utf-8') as f:
     f.write(spectate_out)
 print('wrote', spectate_target, 'size:', len(spectate_out))
-os.makedirs(BASE + '/public/spectate', exist_ok=True)
-with open(BASE + '/public/spectate/index.html', 'w', encoding='utf-8') as f:
+os.makedirs(PUB + '/spectate', exist_ok=True)
+with open(PUB + '/spectate/index.html', 'w', encoding='utf-8') as f:
     f.write(spectate_out)
 
 # /br — Branch Rep live schedule-overlay tool. Its own template/script, own Firestore write access
@@ -256,8 +276,8 @@ br_out = with_splash(inject_shared(br_template, '/br'), BR_LABEL).replace('/*__T
 br_out = br_out.replace('/*__BR_JS__*/', br_js)
 if '/*__THIRTY_DATA__*/' in br_out or '/*__BR_JS__*/' in br_out:
     raise SystemExit('splice.py: a /br placeholder was not replaced — aborting')
-os.makedirs(BASE + '/public/br', exist_ok=True)
-br_target = BASE + '/public/br/index.html'
+os.makedirs(PUB + '/br', exist_ok=True)
+br_target = PUB + '/br/index.html'
 with open(br_target, 'w', encoding='utf-8') as f:
     f.write(br_out)
 print('wrote', br_target, 'size:', len(br_out))
@@ -275,10 +295,10 @@ kz_out = inject_shared(kz_template, '/kaizen') if '/*__ENGINE_JS__*/' in kz_temp
 kz_out = kz_out.replace('/*__KAIZEN_ROSTER__*/', json.dumps({'students': _students, 'members': _members}, ensure_ascii=False, separators=(',', ':')))
 if '/*__' in kz_out:
     raise SystemExit('splice.py: a /kaizen placeholder was not replaced — aborting')
-os.makedirs(BASE + '/public/kaizen', exist_ok=True)
-with open(BASE + '/public/kaizen/index.html', 'w', encoding='utf-8') as f:
+os.makedirs(PUB + '/kaizen', exist_ok=True)
+with open(PUB + '/kaizen/index.html', 'w', encoding='utf-8') as f:
     f.write(kz_out)
-print('wrote', BASE + '/public/kaizen/index.html', 'size:', len(kz_out))
+print('wrote', PUB + '/kaizen/index.html', 'size:', len(kz_out))
 
 # /home-draft-1 — the team's draft of a new home page (every feature as its own app). Not linked from the dashboard yet.
 # The people in build/team.json are shown in its Team app and written to CONTRIBUTORS.md, so the two always agree.
@@ -289,14 +309,16 @@ import share
 _read = lambda f: open(BASE + '/build/' + f, 'r', encoding='utf-8').read()
 _dash = _read('index_template_dashboard.html')
 # Its data is semester 2 only (build/sem2.json over what doesn't change by semester). Semester 1 goes to a file of its own, read only with ?data=sem1.
-_new = {k: v for k, v in json.load(open(BASE + '/build/sem2.json', 'r', encoding='utf-8')).items() if k[0] != '_'}
+_new = {k: v for k, v in _sem2.items() if k != 'hsElectives'}
 _old = json.load(open(BASE + '/build/thirty_data.json', 'r', encoding='utf-8'))
 _old['sequentialCourses'] = []; _old['debug'] = True   # nobody's personal courses, in either semester
 _js = lambda d: 'var THIRTY_DATA = ' + json.dumps(d, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';\n'
-open(BASE + '/public/home/sem1.js', 'w', encoding='utf-8').write(_js(_old))
+os.makedirs(PUB + '/home', exist_ok=True)
+open(PUB + '/home/sem1.js', 'w', encoding='utf-8').write(_js(_old))
 _keep = {k: _old[k] for k in ('meta', 'branchNames', 'venueLegend', 'batchReps')}
 _keep['roster'] = {e: {k: v for k, v in s.items() if k not in ('hsElective', 'hs113Group')} for e, s in _old['roster'].items()}
 _keep['mess'] = dict(_old['mess'], menus=[m for m in _old['mess']['menus'] if m['validTo'] >= _new['calendar']['rangeStart']])
+for _e, _c in (_sem2.get('hsElectives') or {}).items(): _keep['roster'][_e]['hsElective'] = _c
 home_data_js = _js({**_keep, **_new})
 for _ph, _val in [('/*__HOME_CSS__*/', open(BASE + '/build/home.css', 'r', encoding='utf-8').read()),
                   ('/*__THIRTY_DATA__*/', home_data_js), ('/*__ENGINE_JS__*/', engine_js), ('/*__HOME_JS__*/', _read('native.js') + _read('home.js')),
@@ -308,9 +330,17 @@ for _ph, _val in [('/*__HOME_CSS__*/', open(BASE + '/build/home.css', 'r', encod
     if _ph not in home_out:
         raise SystemExit('splice.py: the home draft is missing ' + _ph + ' — aborting')
     home_out = home_out.replace(_ph, _val)
-with open(BASE + '/public/home-draft-1.html', 'w', encoding='utf-8') as f:
-    f.write(home_out)
-print('wrote', BASE + '/public/home-draft-1.html', 'size:', len(home_out))
+home_out = home_out.replace('__CLASSIC__', '/classic' if LAUNCH else '/').replace('__MANIFEST__', '/manifest.webmanifest' if LAUNCH else '/manifest-campus.webmanifest')
+if LAUNCH:
+    for _a, _b in [('<meta name="robots" content="noindex">\n', ''), ('<title>THIRTY@RPR — Home (draft)</title>', '<title>THIRTY@RPR</title>'), ("document.title = 'Home (draft) — THIRTY@RPR'", "document.title = 'THIRTY@RPR'"),
+                   ('<span class="draft">draft</span>', '<span class="draft" hidden></span>'), ("document.querySelector('.draft').textContent = 'Sem 1 data'", "{ var _d = document.querySelector('.draft'); _d.hidden = false; _d.textContent = 'Sem 1 data'; }"),
+                   ('A draft of the new THIRTY@RPR home page: the campus', 'Your classes at IIT Ropar: the campus')]:
+        if home_out.count(_a) != 1: raise SystemExit('splice.py: launching, but the page has no single ' + _a)
+        home_out = home_out.replace(_a, _b)
+for target in [PUB + '/home-draft-1.html'] + ([PUB + '/index.html'] if LAUNCH else []):   # the draft's address keeps working
+    with open(target, 'w', encoding='utf-8') as f:
+        f.write(home_out)
+    print('wrote', target, 'size:', len(home_out))
 _md = ['# Contributors', '', 'Everyone whose idea, design, data or code is in THIRTY@RPR. Written by `build/splice.py` from `build/team.json`, so add new people there.', '']
 for _p in _team['people']:
     _md += ['## ' + _p['name'] + (' ([@%s](https://github.com/%s))' % (_p['github'], _p['github']) if _p.get('github') else ''), ''] + ['- ' + d for d in _p['did']] + ['']

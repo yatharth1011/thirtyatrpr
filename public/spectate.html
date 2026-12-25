@@ -1731,7 +1731,13 @@ function overlayHideFor(subject, iso, student, sMin, exclude){
   }
   return null;
 }
-function setOverlay(list){ DATA.liveOverlay = list || []; dayCache = {}; occCache = {}; overlayVersion++; }
+// Data that names its term (build/sem2.json) leaves out the reps' changes made for an earlier one. App3.js has the same rule.
+function thisTerm(o){
+  if(!DATA.term) return true;
+  var t = (o.show || o.hide || {}).temporal, a = DATA.calendar.rangeStart;
+  return !!t && (t.type === 'date' ? t.date >= a : t.type === 'week' ? t.end >= a : !!t.from && t.from >= a);
+}
+function setOverlay(list){ DATA.liveOverlay = (list || []).filter(thisTerm); dayCache = {}; occCache = {}; overlayVersion++; }
 var overlayVersion = 0;
 
 /* ================= one student's day ================= */
@@ -1746,7 +1752,7 @@ function itemFromEntry(e, iso, source, student){
     subject: e.subject, title: name || e.subject, code: name ? e.subject : null,
     sMin: sMin !== undefined ? sMin : null, eMin: sMin !== undefined ? sMin + dur : null,
     venue: e.venue || null, category: e.category || null, color: subjectColor(e.subject),
-    source: source, contributedBy: e.contributedBy || null, link: e.link || null
+    source: source, contributedBy: e.contributedBy || null, link: e.link || null, linkLabel: e.linkLabel || null, ta: e.ta || null
   };
   if(source === 'override' && (it.category === 'Exam' || it.category === 'Quiz') && student){
     var seat = DATA.examSeating && DATA.examSeating[iso] && DATA.examSeating[iso][student.entry];
@@ -1754,6 +1760,7 @@ function itemFromEntry(e, iso, source, student){
       it.baseVenue = it.venue;
       it.venue = seat.room + (seat.seat ? ' · Seat ' + seat.seat : '');
       it.seatRoom = seat.room; it.seat = seat.seat || null;
+      if(seat.contributedBy) it.contributedBy = seat.contributedBy;
     }
   }
   return it;
@@ -1834,16 +1841,17 @@ function studentDay(student, iso, opts){
         el.sessions.forEach(function(s){
           if(s.day !== ctx.classWd) return;
           var sMin = TIME_ORDER[s.time];
-          keep({ subject: el.code, title: el.code + ' — ' + el.title + (hpGroup ? ' · progress session, Group ' + student.hs113Group : ''), code: el.code,
+          keep({ subject: el.code, title: el.code + ' — ' + el.title + (hpGroup ? ' · project progress session, Group ' + student.hs113Group : ''), code: el.code,
             sMin: sMin !== undefined ? sMin : null, eMin: sMin !== undefined ? sMin + 50 : null,
             venue: (s.venueByBranch && s.venueByBranch[student.branch]) || s.venue || null,
-            category: 'HS/IKS', color: subjectColor(el.code), source: 'elective', contributedBy: hpGroup ? hp.contributedBy : (el.contributedBy || null) });
+            category: 'HS/IKS', color: subjectColor(el.code), source: 'elective', instructor: el.instructor || null, contributedBy: hpGroup ? hp.contributedBy : (el.contributedBy || null) });
         });
       });
     }
   }
   overrideRaw.forEach(function(e){
-    if(!ttMatches(e, student) || labOccupiedByExam(e, iso) || isCancelledOn(e.subject, iso, e.group, e.division, e.branch)) return;
+    // A cancellation is of the weekly class. It must not take its own replacement, moved to later that day, along with it.
+    if(!ttMatches(e, student) || labOccupiedByExam(e, iso)) return;
     keep(itemFromEntry(e, iso, 'override', student));
   });
   if(classesStarted){
@@ -2778,7 +2786,7 @@ return {
   isoToDate: isoToDate, addDaysISO: addDaysISO, weekdayNameOf: weekdayNameOf, todayISO: todayISO, nowMinutes: nowMinutes,
   dateLabel: dateLabel, toHHMM: toHHMM, weekRange: weekRange, titleCase: titleCase, escapeHtml: escapeHtml, WEEKDAYS: WEEKDAYS,
   courseName: courseName, subjectColor: subjectColor, classDuration: classDuration, ttMatches: ttMatches,
-  setOverlay: setOverlay, overlayScopeMatches: overlayScopeMatches, overlayAppliesOnDate: overlayAppliesOnDate,
+  setOverlay: setOverlay, thisTerm: thisTerm, overlayScopeMatches: overlayScopeMatches, overlayAppliesOnDate: overlayAppliesOnDate,
   studentDay: studentDay, busyIntervals: busyIntervals, overlaps: overlaps, dayContext: dayContext,
   maskOf: maskOf, sameSet: sameSet, intersect: intersect, describe: describe, describeStructural: describeStructural,
   evalSelection: evalSelection, queryEval: queryEval, queryText: queryText, supersetsOf: supersetsOf, subsetsOf: subsetsOf, atomsIn: atomsIn,

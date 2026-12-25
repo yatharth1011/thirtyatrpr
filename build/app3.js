@@ -468,6 +468,12 @@ function isCancelledOn(subject, iso, group, division, branch){
    always carries `branch` alongside it, so it can never fall into the "bare group label collides
    across branches" bug class this app has hit repeatedly (WP101-LAB, LS101, MA101-TUT). */
 DATA.liveOverlay = DATA.liveOverlay || [];
+// Data that names its term leaves out the reps' changes made for an earlier one (engine.js has the same rule).
+function thisTerm(o){
+  if(!DATA.term) return true;
+  var t = (o.show || o.hide || {}).temporal, a = DATA.calendar.rangeStart;
+  return !!t && (t.type === 'date' ? t.date >= a : t.type === 'week' ? t.end >= a : !!t.from && t.from >= a);
+}
 // 'entries' is /br's general-purpose scope: an explicit entry-number list compiled from whatever
 // students the BR picked (a division, an HS/IKS section, an entry range, a mix) — the roster is
 // static, so the list never drifts. all/branch/group stay for older docs and the common cases.
@@ -2157,7 +2163,7 @@ function overlayUnavailable(why){
   if(OVERLAY_SYNC.ready) return;
   var c = kzLoad(OVERLAY_CACHE_KEY, null);
   if(c && c.docs && c.t && Date.now() - c.t < 864e5){
-    DATA.liveOverlay = c.docs;
+    DATA.liveOverlay = c.docs.filter(thisTerm);
     OVERLAY_SYNC.ready = true; OVERLAY_SYNC.cachedAt = c.t;
     var d = new Date(c.t);
     overlayBootLine('<br><span class="warn">[!!]</span> br edits offline ('+why+') &mdash; saved copy from '+
@@ -2265,7 +2271,7 @@ function renderTodayPanel(){
   var html = '';
   html += '<div class="panel-head'+(hasSwitch ? ' with-switch' : '')+'">'+
     '<div class="panel-head-line"><span class="prompt">$</span> '+(isToday?'today':fullDow(day.dow).toLowerCase())+' &mdash; '+
-      '<button class="date-open-cal" id="dayDateBtn" title="Open month view">'+dateLabel(day.d).toLowerCase()+', 2026</button>'+
+      '<button class="date-open-cal" id="dayDateBtn" title="Open month view">'+dateLabel(day.d).toLowerCase()+', '+day.d.slice(0, 4)+'</button>'+
       '</div>'+
       (hasSwitch ? '<button class="kz-switch'+(plainSwitch?' plain':'')+(showExtras?' on':'')+'" role="switch" aria-checked="'+showExtras+'"'+
         ' aria-label="'+(plainSwitch?'Show mess items':'Show mess and kaizen items')+'" title="'+(showExtras?'Hide':'Show')+(plainSwitch?' mess items':' mess &amp; kaizen items')+'" onclick="window.__toggleExtras()"><i></i></button>' : '')+
@@ -4043,7 +4049,7 @@ document.addEventListener('thirty:overlay', function(){
   try { localStorage.setItem(OVERLAY_CACHE_KEY, JSON.stringify({ t: Date.now(), docs: docs })); } catch(e){}
   if(OVERLAY_SYNC.ready && sig === OVERLAY_SIG) return;
   OVERLAY_SIG = sig;
-  DATA.liveOverlay = docs;
+  DATA.liveOverlay = docs.filter(thisTerm);
   groupDaysCache = {};
   overlayArrived();
 });

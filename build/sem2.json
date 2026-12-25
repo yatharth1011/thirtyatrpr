@@ -30,6 +30,6 @@
     "MA102": "Maths II", "CY101": "Chemistry for Engineers", "PH101": "Physics for Engineers", "CS100": "Introduction to Computing and Data Structures", "AI101": "Data Science and AI Essentials with Python", "AI111": "Mathematical Foundation for AI and DE",
     "HS110": "Speak, Think, Pitch: English Communication through Stories, Films and Ideas", "HS111": "English Communication and Personality Development", "HS112": "Professional Communication", "HS113": "Self, Society & Technology", "IK101": "Indian Knowledge Systems: Insights for Modern Science and Living"
   },
-  "timetable": {}, "electives": [], "hs113Progress": null, "ismpSchedule": [], "dateOverrides": {}, "personalCourses": [], "weeklyCourses": [], "sequentialCourses": [], "selfStudy": null,
+  "hsElectives": {}, "timetable": {}, "electives": [], "hs113Progress": null, "ismpSchedule": [], "dateOverrides": {}, "personalCourses": [], "weeklyCourses": [], "sequentialCourses": [], "selfStudy": null,
   "examSeating": {}, "notices": [], "cancellations": [], "venueRelocations": [], "scheduleVerifications": [], "instituteTimetable": {}, "instituteCalendar": {}, "courseCatalog": {}
 }

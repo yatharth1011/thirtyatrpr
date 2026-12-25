@@ -92,6 +92,10 @@ def no_tdx(js):
     return js
 def home_shared(app_js):
     app_js = no_tdx(app_js)
+    # Your own elective, when no official list has it, is put on the student by home.js (myElective), one per semester.
+    pick = "var currentHsElective = localStorage.getItem(HS_KEY) || '';"
+    if app_js.count(pick) != 1: raise SystemExit('share.py: the elective line of app3.js has changed')
+    app_js = app_js.replace(pick, "var currentHsElective = '';")
     return ('var SHARED = function(HOOK){\n\'use strict\';\n'
             'var state = { student: null, loginEntry: null, DAYS: [], TODAY: null, activeIdx: 0 }, calState = { open: false }, els = {};\n'
             "var settings = { arrive: '07:45', prep: 75, buffer: 10, sleepTarget: 7.5, winddown: 30 };\n"

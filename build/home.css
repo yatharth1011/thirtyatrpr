@@ -198,3 +198,7 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 .book:not(.empty){ background:color-mix(in srgb, var(--c) 78%, #ffe9a8); }
 .book:not(.empty)::before{ background:inherit; }
 @media (max-width:600px){ .set:has(#look){ grid-template-columns:minmax(0,1fr); gap:9px; } }
+
+/* what else a class row says: who teaches it, and what the room is */
+.row2 .by{ display:block; font-size:12.5px; font-weight:500; color:var(--ink-soft); } .where .desc{ max-width:250px; } .desc-in{ display:none; } .picks{ display:grid; gap:6px; margin-top:8px; }
+@media (max-width:760px){ .where .desc{ display:none; } .edit .desc-in{ display:block; } }

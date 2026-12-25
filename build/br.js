@@ -104,7 +104,7 @@ function summarizeDoc(d){
 var overlay = [];
 var COL = collection(db, 'scheduleOverlay');
 onSnapshot(COL, function(snap){
-  overlay = snap.docs.map(function(d){ return Object.assign({ id: d.id }, d.data()); });
+  overlay = snap.docs.map(function(d){ return Object.assign({ id: d.id }, d.data()); }).filter(E.thisTerm);
   E.setOverlay(overlay);
   if(me){ renderView(); if(state.tab === 'changes') renderChanges(); }
 }, function(err){ toast('Live data unavailable: ' + (err && err.message ? err.message : err)); });

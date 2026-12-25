@@ -16,6 +16,10 @@
 </script>
 <link rel="icon" type="image/png" sizes="64x64" href="/icons/v4/favicon-64.png">
 <link rel="apple-touch-icon" href="/icons/v4/apple-touch-180.png">
+<link rel="manifest" href="__MANIFEST__">
+<script>if(/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints < 2){ var _m = document.querySelector('link[rel=manifest]'); _m.href = _m.getAttribute('href').replace('.webmanifest', '-mac.webmanifest'); }   // Macs need the icon drawn on Apple's grid</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="THIRTY@RPR">
 <meta name="description" content="A draft of the new THIRTY@RPR home page: the campus as a block world, your next class on it, and every feature as its own app.">
 <meta name="theme-color" content="#2f86e0">
 <meta name="robots" content="noindex">
@@ -32,7 +36,7 @@
 <div id="sign" class="sign" role="status" hidden></div>
 
 <noscript><p class="trouble">This page needs JavaScript.</p></noscript>
-<a class="trouble late" href="/">Page not loading? Open the classic dashboard</a>
+<a class="trouble late" href="__CLASSIC__">Page not loading? Open the classic dashboard</a>
 
 <header class="top">
   <a class="mark" href="#" id="mark">THIRTY<i>@</i>RPR</a><span class="draft">draft</span>
