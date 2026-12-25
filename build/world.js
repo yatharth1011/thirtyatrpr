@@ -5,7 +5,7 @@ var WORLD = (function(){
 'use strict';
 var gl, cv, cam = { x: 399, z: 140, d: 330, yaw: .42, pitch: .74 }, off = { x: 0, y: 0 }, W = 1, H = 1, dpr = 1, D = null, ready = false;
 var prog, U = {}, vao, count = 0, cube, texH, texS, H0, HT, M0, H2, M2, kinds = [], EX = {}, light = null, glow = -1, dirty = false, raf = 0, last = 0;
-var room = null, inner = {}, outside = null, fly = null, run = null, resting = false, me = { x: 0, z: 0, a: 0, step: 0, on: false }, coins = [], onframe = function(){}, calm = false;
+var room = null, inner = {}, sheets = [0, 0], outside = null, fly = null, run = null, resting = false, me = { x: 0, z: 0, a: 0, step: 0, on: false }, coins = [], onframe = function(){}, calm = false;
 var tick = 0, wx = { cloud: 0, rain: 0, fog: 0, wind: [0, 0], gust: 0, storm: false }, blow = [0, 0], blown = [0, 0], drift = [0, 0], flash = 0, nextFlash = 0, pace = 40, slow = 0, timer = 0, skyP, rainP, landP, signP, board = {}, bare, rings = [], around = null, lens, fast = true;
 var SKYF = 'uniform vec3 uS1,uS2,uHalo,uSd;uniform float uCl;' +
 'vec3 base(vec3 d){float e=clamp(d.y,0.,1.);vec3 c=mix(uS2,uS1,pow(min(1.,e*2.1),.62));float a=max(dot(normalize(d.xz+1e-5),normalize(uSd.xz+1e-5)),0.);return c+uHalo*(pow(a,5.)*exp(-e*4.5)*.42+pow(max(dot(d,uSd),0.),60.)*.32);}' +
@@ -46,7 +46,7 @@ var VS = '#version 300 es\nprecision highp float;layout(location=0) in vec3 p;la
 'const vec3 N[6]=vec3[6](vec3(0,1,0),vec3(1,0,0),vec3(-1,0,0),vec3(0,0,1),vec3(0,0,-1),vec3(0,-1,0));' +
 'void main(){vec4 q=uM*vec4(p*.03125,1);w=q.xyz;n=normalize(mat3(uM)*N[k.x]);m=uMat<0?int(k.y):uMat;if(m>=8&&m<15){float a=length(uWind),L=min(.4,.008*a+.001*a*a);vec2 dr=uWind/max(a,.01),g=q.xz-uBlow;float ph=q.x*.1+q.z*.07;q.xz+=(dr*(.5+.32*sin(dot(g,dr)*.09)+.22*sin(uTime*1.7+ph))+vec2(dr.y,-dr.x)*.3*sin(uTime*2.3+ph*1.3))*L*q.y;}gl_Position=uVP*q;gl_Position.xy+=uOff*gl_Position.w;}';
 var FS = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;in vec3 w;flat in vec3 n;flat in int m;out vec4 o;' +
-'uniform sampler2D uH,uS;uniform vec3 uSun,uSunC,uAmb;uniform sampler2D uL;uniform vec2 uTent;uniform int uGlow,uMat;uniform float uNight,uTime;uniform vec3 uEye;uniform vec2 uDrift;uniform float uRoom;uniform sampler2D uLm;uniform vec2 uHall;uniform vec4 uMs[2];' + SKYF + HAZE +
+'uniform sampler2D uH,uS;uniform vec3 uSun,uSunC,uAmb;uniform sampler2D uL;uniform vec2 uTent;uniform int uGlow,uMat;uniform float uNight,uTime;uniform vec3 uEye;uniform vec2 uDrift;uniform float uRoom;uniform sampler2D uLm;uniform vec2 uHall;uniform vec4 uMs[2];uniform vec2 uSl[5];' + SKYF + HAZE +
 'float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}' +
 'float ht(ivec2 c){ivec2 s=textureSize(uH,0);if(c.x<0||c.y<0||c.x>=s.x||c.y>=s.y)return 0.;return texelFetch(uH,c,0).r*255.;}' +
 // SAB's front: square blocks that each lean out by their own amount, four rows to a floor. Beside the corner entrance they are red, grey, beige
@@ -58,7 +58,7 @@ var FS = '#version 300 es\nprecision highp float;precision highp int;precision h
 'const vec3 SL=vec3(.29,.3,.32);void main(){vec3 q=w-n*.02;ivec2 c=ivec2(floor(q.xz*2.));bool dyn=uMat>=0;vec3 px=floor(q*8.);float grain=clamp(1.3-length(fwidth(w*16.))*.62,0.,1.);float far=clamp(1.3-length(fwidth(w*8.))*.62,0.,1.);' +
 'float r=mix((h1(px)-.5)*far*.8,h1(floor(q*16.)+31.)-.5,grain*.65),rb=h1(floor(q)+7.);vec3 col;float em=0.,gs=0.,pj=0.;vec3 nn=n;float ao=1.;' +
 'if(m>=16){int k=m-16;vec4 K=texelFetch(uL,ivec2(k,0),0);vec3 A=texelFetch(uL,ivec2(k,2),0).rgb,B2=texelFetch(uL,ivec2(k,3),0).rgb,RF=texelFetch(uL,ivec2(k,1),0).rgb;int st=int(K.a*255.+.5);col=K.rgb;float ys=texelFetch(uL,ivec2(k,1),0).a*4.,top=uRoom>.5?0.:ht(c)*ys;bool air=top<.5;if(uRoom>.5)ys=1.;' +
-' if(dyn){}else if(st==23){col=K.rgb;em=max(uRoom,uNight);}else if(n.y>.5){col=RF;if(st>=25&&st<=28||st>=33){vec2 g=w.xz;float sm=clamp(1.4-length(fwidth(g))*3.2,0.,1.),t=0.,av=.4;' +
+' if(dyn){}else if(st==23){col=K.rgb;em=max(uRoom,uNight);}else if(n.y>.5){col=RF;if(st>=25&&st<=28||st==33||st==34){vec2 g=w.xz;float sm=clamp(1.4-length(fwidth(g))*3.2,0.,1.),t=0.,av=.4;' +
 '   if(st==25){t=step(.5,fract(g.y*1.9+abs(fract(g.x*1.25)-.5)*1.4));av=.5;}else if(st==26){float b=max(step(fract(g.x*.25),.12),step(fract(g.y*.25),.12));t=b;av=.23;col*=1.-.1*sm*max(step(fract(g.x),.06),step(fract(g.y),.06));}' +
 '   else if(st==27){vec2 e=abs(fract(g*.8)-.5);t=step(e.x+e.y,.14);av=.05;col*=1.-.09*sm*max(step(fract(g.x*1.6),.08),step(fract(g.y*1.6),.08));}else if(st>=33){vec2 e=st==33?g.yx:g;float b=fract(e.x/.85);t=step(b,.14);av=.14;col*=1.-.13*sm*(1.-t)*max(step(fract(e.y*1.1+.5*step(.57,b)),.045),step(abs(b-.57),.022));t*=1.-.55*step(fract(e.y*5.),.14)-.4*step(abs(b-.07),.012);}else{t=step(.5,fract(g.y*1.));av=.5;}' +
 '   col=mix(col,A,mix(av,t,sm)*(st==25?.85:1.));}if(st==8){vec2 d=w.xz-uTent;float rr=length(d),an=atan(d.y,d.x)*2.546+.5;float rib=abs(fract(an)-.5)*rr*.785/2.;float ring=abs(fract(rr/3.6)-.5);col=mix(col,A,step(rib,.16)*step(1.6,rr)*.85);col=mix(col,A,step(ring,.045)*step(3.,rr)*.7);if(rr<1.7)col=B2;}' +
@@ -66,7 +66,7 @@ var FS = '#version 300 es\nprecision highp float;precision highp int;precision h
 '  if(!air&&st!=1){vec2 f=fract(q.xz*2.);float tp=top/ys-.1;if((f.x<.25&&ht(c-ivec2(1,0))<tp)||(f.x>.75&&ht(c+ivec2(1,0))<tp)||(f.y<.25&&ht(c-ivec2(0,1))<tp)||(f.y>.75&&ht(c+ivec2(0,1))<tp))col=mix(K.rgb,vec3(1),.35);}col*=1.+r*.09;}' +
 ' else if(n.y>-.5){float u=abs(n.x)>.5?q.z:q.x,y=q.y*ys,iu=floor(u),fu=u-iu,s=floor(y/2.),fs=y/2.-s,sd=n.x*3.+n.z*5.;vec3 gl=vec3(.24,.34,.44);bool win=false;float pane=iu;' +
 '  if(st==0){win=fu>.28&&fu<.74&&fs>.38&&fs<.8;gl=A;}' +
-'  else if(st==2){float b=floor(iu/3.),k3=iu-b*3.;if(k3<2.){pane=b;if(fs<.4)col=h1(vec3(b,s,sd))<.55?A:B2;else if(fs<.9){win=true;gl=vec3(.3,.36,.42);if(u-b*3.>.95&&u-b*3.<1.08)win=false;}if(fs<.06)col*=.8;}else win=fu>.3&&fu<.7&&fs>.45&&fs<.78;}' +
+'  else if(st==2){float b=floor(iu/3.),k3=iu-b*3.;if(k3<2.){pane=b;if(fs<.4)col=s<1.?K.rgb:K.rgb*.8;else if(fs<.9){win=true;gl=vec3(.3,.36,.42);if(u-b*3.>.95&&u-b*3.<1.08)win=false;}if(fs<.06)col*=.8;}else win=fu>.3&&fu<.7&&fs>.45&&fs<.78;}' +
 '  else if(st==3){float su=floor(u*3.),t=h1(vec3(su,s,sd));col=t<.42?K.rgb:t<.72?vec3(.7,.73,.76):t<.86?vec3(.46,.5,.56):B2;float wu=fract(u*.5);if(h1(vec3(floor(iu/2.),s,sd+9.))<.36&&fs>.18&&fs<.88&&wu>.1&&wu<.9){if(fs>.28&&fs<.78&&wu>.2&&wu<.8){win=true;gl=vec3(.24,.31,.39);pane=floor(iu/2.);}else col=A;}else if(fs<.07)col=vec3(.55,.58,.62);if(y<.45){col=SL;win=false;}}' +
 '  else if(st==4){if(y<2.){col=A;win=mod(iu,3.)<1.&&fu>.2&&fu<.7&&y>.7&&y<1.6;gl=B2;if(y<.35)col=SL;}else{float su=u*2.,b=mod(iu,9.);col=K.rgb*(fract(su*.5)<.5?1.:.9);if(b<1.){float X=fu-.5,Y=fs-.5;col=min(abs(X-Y),abs(X+Y))<.1||abs(X)>.42?vec3(.95,.94,.9):B2*1.15;}else{win=fract(su)>.3&&fract(su)<.74&&fs>.16&&fs<.84&&h1(vec3(floor(su),s,sd))<.74;gl=B2;pane=floor(su);}if(fs<.06)col*=.84;}}' +
 '  else if(st==5){if(fs>.26&&mod(u,4.)>.35){win=true;gl=A;pane=floor(u*.5);if(fract(u*.5)<.06)gl*=.6;}if(fs>.22&&fs<.27)col*=.8;}' +
@@ -96,16 +96,18 @@ var FS = '#version 300 es\nprecision highp float;precision highp int;precision h
 '  else if(st==20){if(fract(u*1.4)<.16||fract(y*1.1)<.14)col=A;}' +
 '  else if(st==30){vec2 e=w.xz-uHall;nn=normalize(vec3(e.x,0.,e.y));float a=atan(e.x,e.y)*6.2,rw=floor(y*1.7);col*=(1.-.2*far*max(step(fract(y*1.7),.07),step(fract(a*.7+.5*mod(rw,2.)),.03)))*(.97+.05*h1(vec3(floor(a*.7+.5*mod(rw,2.)),rw,3.)));}' +
 '  else if(st==32){float v=y-1.12,m3=mod(iu,3.);bool sab=n.x>.5||n.z<-.5;if(y<.1)col=SL;' +   // the Lecture Halls: smooth plaster below, ribbed grey sheeting above; toward SAB only a few narrow windows, in pairs
-'   else if(v<0.){if(sab){if(mod(iu,6.)<1.&&fu>.2&&fu<.62&&y<.88){if(fu<.25||fu>.57||y>.83)col=A;else{win=true;gl=B2*.6;pane=iu;}}}else if(fu>.24&&fu<.76&&y>.44&&y<.86){if(fu<.29||fu>.71||y<.48||y>.82)col=A;else{win=true;gl=B2;pane=iu;}}}' +
+'   else if(v<0.){if(sab){if(mod(iu,6.)<1.&&fu>.2&&fu<.62&&y>.24&&y<1.02){if(fu<.25||fu>.57||y<.28||y>.98||abs(y-.74)<.016)col=A;else{win=true;gl=B2*.6;pane=iu;}}}else if(fu>.25&&fu<.75&&y>.24&&y<1.02){if(fu<.3||fu>.7||y<.28||y>.98||abs(y-.74)<.016)col=A;else{win=true;gl=B2;pane=iu;}}}' +
 '   else if(v<.05)col*=.8;else{float f=fu<.5?fu-.12:fu-.55;col=mix(K.rgb,vec3(.7,.73,.78),.5)*(fract(y*11.)<.3?1.-.16*far:1.);if((!sab||(m3>.5&&m3<1.5))&&v>.3&&v<.9&&f>0.&&f<.33){if(f<.045||f>.285||v<.35||v>.85||abs(v-.52)<.022)col=vec3(.93,.94,.95);else{win=true;gl=B2;pane=iu*2.+step(.5,fu)+61.;}}else if(sab&&m3<.5&&fu<.07)col*=.7;}}' +
 '  else if(st==31){vec4 M=uMs[A.r>.5?1:0];float dx=w.x-M.x,ax=abs(dx),fl=M.w,tp=fl+.1,v=-9.,bn=3.,e=ax-M.z;bool two=fl>2.5,fr=e<=0.;if(fr){if(n.z<-.5){v=(-e-.4)/2.;bn=two?2.:5.;}}else if(n.z<.5&&n.x*dx>-.1&&abs(e-w.z+M.y)<1.){nn=normalize(vec3(sign(dx),0.,-1.));v=((e+w.z-M.y)*.707-.4)/2.;}' +
 '   float g=two?floor(y/1.5):0.,yy=two?y/1.5-g:y*.5,lo=two?.14:.26,hi=two?.84:.8,f=(fract(v)-.05)/.9;vec3 Y=vec3(.93,.68,.12);if(y<.1)col=SL;else if(y>tp-.2)col=vec3(.21,.21,.23);' +
 '   else if(!two&&fr&&ax<1.65&&n.z<-.5){if(y<1.4){float c=fract(ax*1.5);if(c<.07||c>.93||y>1.32||abs(y-.95)<.03)col=Y;else{win=true;gl=vec3(.5,.56,.58);pane=floor(ax*1.5);}}}' +
 '   else if(v>=0.&&v<bn&&f>0.&&f<1.&&yy>lo&&yy<hi){float c=fract(f*3.),h=(yy-lo)/(hi-lo);if(c<.05||c>.95||h<.05||h>.95||abs(h-.68)<.025||abs(h-.34)<.018)col=Y;else{win=true;gl=vec3(.17,.38,.58);pane=floor(v)*3.+floor(f*3.)+(fr?0.:40.);}}' +
 '   else if(two&&!fr&&v>4.1&&v<4.7&&yy>.4&&yy<.62){float c=fract((v-4.1)*5.);if(c<.12||yy<.44||yy>.58)col=Y;else{win=true;gl=vec3(.17,.38,.58);pane=floor(v*5.);}}}' +
+'  else if(st==35){vec2 e=w.xz-uSl[4];if(dot(e,e)<6.)nn=normalize(vec3(e.x,0.,e.y))*(dot(e,n.xz)<0.?-1.:1.);else{float bd=9.;int bi=0;vec2 bt=vec2(1,0);float bu=0.;for(int i=0;i<4;i++){vec2 a=uSl[i],t=uSl[(i+1)%4]-a;float L=length(t);t/=L;float ds=abs(dot(w.xz-a,vec2(t.y,-t.x)));if(ds<bd){bd=ds;bi=i;bt=t;bu=dot(w.xz-a,t);}}nn=vec3(bt.y,0.,-bt.x);' +   // the west block of the Lecture Halls and its circle
+'   if(y<.1&&y>=0.)col=SL;if((bi==0||bi==3)&&bu>.35){float a=fract((bu-.35)/.66)*.66;pane=floor((bu-.35)/.66);if(a>.1&&a<.44&&y>.84&&y<1.2){if(a<.14||a>.4||y<.88||y>1.16)col=A;else{win=true;gl=B2;}}}}}' +
 '  else if(st==9){win=fu>.3&&fu<.72&&y>.7&&y<top-.9;gl=A;}' +
 '  else if(st==10){float cr=floor(q.y*2.4);if(fract(q.y*2.4)<.16||fract(u*1.2+cr*.5)<.07)col=A;else col*=.93+.14*h1(vec3(floor(u*1.2+cr*.5),cr,sd));}' +
-'  if(st==8)col=mix(col,A,.15);if(!air&&st!=1&&st!=12&&st!=31&&y>top-.14*ys&&y<top){col=mix(K.rgb,vec3(1),.5);win=false;}col*=1.+r*.1;' +
+'  if(st==8)col=mix(col,A,.15);if(!air&&st!=1&&st!=12&&st!=31&&st!=35&&y>top-.14*ys&&y<top){col=mix(K.rgb,vec3(1),.5);win=false;}col*=1.+r*.1;' +
 '  if(win){pj=h1(vec3(pane,s,sd));float on=step(h1(vec3(pane,s,sd+3.)),k==uGlow?1.:.6)*uNight;gs=1.-on;col=mix(gl*(uRoom>.5?1.+.35*step(.62,fract(fs+fu*.4)):.85),(pj>.7?vec3(.93,.94,.9):vec3(1.,.8,.45))*(.78+.3*fs+.12*fract(pj*9.)),on);col=mix(col,gl*.35,uNight*(1.-on)*.7);em=on;}}' +
 ' else col*=.7;if(!dyn&&em<.5&&k==uGlow)col=mix(col,vec3(1.,.93,.5),.16);}' +
 'else if(m==0||m==1){vec3 a=m==0?vec3(.45,.58,.27):vec3(.43,.61,.27);float dr=ns(w.xz*.11)*.6+ns(w.xz*.43+7.)*.4;a=mix(a,vec3(.6,.58,.33),smoothstep(.42,.72,dr)*.6);a=mix(a,vec3(.56,.46,.33),smoothstep(.68,.8,dr)*.6);col=a*(1.+r*.24+(rb-.5)*.07);if(n.y>.5&&far>.3){float fl=h1(px+91.);if(fl>.994)col=mix(col,fl>.9994?vec3(1.,.42,.62):fl>.9988?vec3(1.,.93,.45):fl>.997?vec3(.5,.33,.18):vec3(.66,.47,.24),far*.9);}' +
@@ -296,6 +298,7 @@ function mesh(){
   for(k = 0; k < D.decks.length; k += 7){ var d = D.decks.slice(k, k + 7).map(function(v, q){ return q < 6 ? v / 4 : v; }); box(d[0], d[4], d[1], d[2], d[5], d[3], 16 + d[6]); if(d[5] > .3 && !/lattice|slats/.test(D.kinds[d[6]][0])) tall(d[0], d[1], d[2], d[3], d[5]); }
   // The person: round-numbered little boxes are drawn one by one from this unit cube.
   var cubeAt = nv / 4; box(-.5, 0, -.5, .5, 1, .5, 0);
+  sheets = [0, nv / 4 * 24]; for(k = 0; k < (D.clear || []).length; k += 6){ var g = D.clear, gk = D.kinds.findIndex(function(q){ return q[0] === 'glass'; }); box(g[k], g[k + 4], g[k + 1], g[k + 2], g[k + 5], g[k + 3], 16 + Math.max(0, gk)); face(5, 16 + Math.max(0, gk), [g[k],g[k + 4],g[k + 1], g[k + 2],g[k + 4],g[k + 1], g[k + 2],g[k + 4],g[k + 3], g[k],g[k + 4],g[k + 3]]); sheets[0] += 36; }   // see-through roofs
   inner = {}; Object.keys(D.rooms || {}).forEach(function(id){ var R = D.rooms[id].r, a = nv / 4; for(var q = 0; q < R.length; q += 7) box(R[q] / 4, R[q + 4] / 4, R[q + 1] / 4, R[q + 2] / 4, R[q + 5] / 4, R[q + 3] / 4, 16 + R[q + 6]); inner[id] = [(nv / 4 - a) * 6, a * 24]; });
   var faces = nv / 4;
   var idx = new Uint32Array(faces * 6); for(i = 0; i < faces; i++) idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
@@ -430,6 +433,11 @@ function setLand(list){
   var L = list || [[4, 768], [16, 3072], [64, 12288]].map(function(r){ var n = 2 * r[1] / r[0]; return { s: r[0], n: n, x: 384 - r[1], z: 256 - r[1], u: 1, k: [3, n * n], h: [20, n * n] }; });
   rings.forEach(function(r){ gl.deleteVertexArray(r.vao); }); rings = L.map(function(r, i){ return ringMesh(r, L[i - 1]); }); touch();
 }
+// Translucent roofs go over everything solid, at one even strength.
+function drawSheets(){
+  if(!sheets[0]) return; gl.useProgram(prog); gl.bindVertexArray(vao); gl.uniformMatrix4fv(U.uM, false, new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1])); gl.uniform1i(U.uMat, -1);
+  gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, .46); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); gl.depthMask(false); gl.drawElements(gl.TRIANGLES, sheets[0], gl.UNSIGNED_INT, sheets[1]); gl.depthMask(true); gl.disable(gl.BLEND);
+}
 function drawRain(){
   if(!wx.rain || calm) return; var u = rainP.u, k = 30;
   gl.useProgram(rainP.p); gl.bindVertexArray(bare); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); shared(rainP.p, u);
@@ -448,7 +456,7 @@ function draw(quiet){
   gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
   var cs = Math.max(.24, Math.min(.42, cam.d * .004)); coins.forEach(function(c){ if(c.got) return; var P = place(c.x, .16, c.z, last / 260 + c.x, cs); boxAt(EX.coin, .8, 1, .22, 0, 0, 0, P); boxAt(EX.coin2, .3, .55, .26, 0, .22, 0, P); });
   if(me.on) person();
-  drawSigns();
+  drawSigns(); drawSheets();
   drawRain(); if(!quiet) onframe();
 }
 // The inside of a place, in its own even light, over whatever the page puts behind the canvas.
@@ -524,12 +532,12 @@ return {
     kinds = new Uint8Array(256 * 4 * 4);
     var put = function(i, row, c, a){ kinds.set(c.map(function(v){ return Math.round(v * 255); }).concat(a), (row * 256 + i) * 4); };
     D.kinds.forEach(function(k, i){ put(i, 0, rgb(k[2]), k[4]); put(i, 1, rgb(k[3]), Math.round((k[7] || 1) * 255 / 4)); put(i, 2, rgb(k[5]), 255); put(i, 3, rgb(k[6]), 255); });
-    Object.keys(extra).forEach(function(k, i){ EX[k] = 16 + 128 + i; put(128 + i, 0, rgb(extra[k]), 1); });
+    Object.keys(extra).forEach(function(k, i){ EX[k] = 16 + 184 + i; put(184 + i, 0, rgb(extra[k]), 1); });
     var setup = function(){
       var link = function(v, f){ var p = gl.createProgram(), u = {}; gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
         for(var i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--){ var n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p: p, u: u }; };
       var main = link(VS, FS); prog = main.p; U = main.u; skyP = link(QV, QS); rainP = link(RV, RF); landP = link(LV, LF); signP = link(GV, GF); starP = link(TV, TF); bare = gl.createVertexArray();
-      gl.useProgram(prog); gl.uniform1i(gl.getUniformLocation(prog, 'uL'), 2); gl.uniform2fv(gl.getUniformLocation(prog, 'uTent'), D.tent); gl.uniform2fv(gl.getUniformLocation(prog, 'uHall'), D.hall || [0, 0]); gl.uniform4fv(gl.getUniformLocation(prog, 'uMs'), D.mess || [0, 0, 0, 0, 0, 0, 0, 0]);
+      gl.useProgram(prog); gl.uniform1i(gl.getUniformLocation(prog, 'uL'), 2); gl.uniform2fv(gl.getUniformLocation(prog, 'uTent'), D.tent); gl.uniform2fv(gl.getUniformLocation(prog, 'uHall'), D.hall || [0, 0]); gl.uniform2fv(gl.getUniformLocation(prog, 'uSl'), D.slant || new Array(10).fill(0)); gl.uniform4fv(gl.getUniformLocation(prog, 'uMs'), D.mess || [0, 0, 0, 0, 0, 0, 0, 0]);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, kinds); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.uniform1i(U.uH, 0); gl.uniform1i(U.uS, 1); gl.uniform1i(U.uLm, 4); lampMap(); if(starList){ night.pts = points(starList.pts, 5); night.lines = points(starList.lines, 5); }
       mesh(); signs(); texH = tex(0, H2); texS = tex(1, new Uint8Array(D.nx * D.ny * 4)); peak = HT.reduce(function(a, b){ return Math.max(a, b); }, 1); shadeKey = '';
       gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);

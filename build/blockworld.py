@@ -57,8 +57,10 @@ LOOKS = {k: [k] + v for k, v in dict(
   boys=['', '#f3f1ea', '#d5d0c4', 2, '#38b13c', '#d3e02c'], girls=['', '#f4efe6', '#d8d3c8', 17, '#f0a63a', '#e9c94a'],
   brahma=['Brahmaputra Hostel', '#efece4', '#e6e2d8', 16, '#978673', '#7d6d5d'], chint=['Chintpurni Hostel', '#f4f1ea', '#d8d3c8', 24, '#5d86a5', '#5d86a5'],
   admin=['Admin Block', '#dedcd3', '#2f3c56', 4, '#b9b4a4', '#3a4a5a'], mess1=['Annapurna Mess', '#ece7db', '#b9b4a8', 31, '#ff0000', '#7fa3bd'], mess2=['Shivalik Mess', '#ece7db', '#c4beb0', 31, '#000000', '#5f8fc0'],
-  lhc=['Lecture Hall Complex', '#f0ead9', '#92a3c0', 32, '#4c5f58', '#47555c'], aud=['Auditorium', '#cdc6b8', '#d6cbb2', 14, '#2f74c8', '#3c6f92'], audp=['Auditorium', '#cdc6b8', '#d6cbb2', 13, '#2f74c8', '#3c6f92'], dome=['Auditorium', '#d6d1c6', '#2383e8', 13, '#2f74c8', '#3c6f92'], hallroof=['Auditorium', '#2383e8', '#2383e8', 1, '#fff', '#fff'], rim=['Auditorium', '#d6d1c6', '#e4e0d6', 30, '#2f74c8', '#3c6f92'], lib=['Nalanda Library', '#cdc6b8', '#c4bca9', 15, '#2f74c8', '#3c6f92'], libroof=['Nalanda Library', '#cdc6b8', '#3f8fd0', 1, '#2f74c8', '#3c6f92'],
+  lhc=['Lecture Hall Complex', '#f0ead9', '#92a3c0', 32, '#3f8f52', '#47555c'], aud=['Auditorium', '#cdc6b8', '#d6cbb2', 14, '#2f74c8', '#3c6f92'], audp=['Auditorium', '#cdc6b8', '#d6cbb2', 13, '#2f74c8', '#3c6f92'], dome=['Auditorium', '#d6d1c6', '#2383e8', 13, '#2f74c8', '#3c6f92'], hallroof=['Auditorium', '#2383e8', '#2383e8', 1, '#fff', '#fff'], rim=['Auditorium', '#d6d1c6', '#e4e0d6', 30, '#2f74c8', '#3c6f92'], lib=['Nalanda Library', '#cdc6b8', '#c4bca9', 15, '#2f74c8', '#3c6f92'], libroof=['Nalanda Library', '#cdc6b8', '#3f8fd0', 1, '#2f74c8', '#3c6f92'],
   slate=['', '#4b4d52', '#5f6166', 1, '#fff', '#fff'], door=['', '#9cc3d6', '#2f74c8', 20, '#2f74c8', '#fff'], sign=['', '#23262c', '#23262c', 1, '#fff', '#fff'], tank=['', '#8fc79a', '#a9d8b0', 1, '#fff', '#fff'], yellow=['', '#f0c12c', '#f0c12c', 1, '#fff', '#fff'],
+  slant=['Lecture Hall Complex', '#f4f2ec', '#fbfaf5', 35, '#3f8f52', '#5d7f96'],   # walls that run at a slant: see SLANT
+  balg=['', '#2f9e48', '#2f9e48', 1, '#fff', '#fff'], baly=['', '#d9dc4a', '#d9dc4a', 1, '#fff', '#fff'],
   sab=['Super Academic Block', '#efede6', '#648a93', 18, '#4f7186', '#c23b34'], sabw=['Super Academic Block', '#ebe9e2', '#d4d0c6', 29, '#4f7186', '#c23b34'], sabx=['Super Academic Block', '#f1efe8', '#dcd8cd', 9, '#4a5a66', '#4a5a66'], sabin=['Super Academic Block', '#ece3d2', '#cdbfa6', 5, '#33424e', '#c23b34'], tent=['Super Academic Block', '#fdf9ef', '#fdf9ef', 8, '#4c5148', '#b5382f'], red=['Super Academic Block', '#b8433a', '#b8433a', 1, '#fff', '#fff'],
   tin=['Brahmaputra Hostel', '#b4c0bd', '#a6b4af', 12, '#fff', '#fff'],
   drum=['', '#c6beaf', '#dcd8cd', 5, '#33424e', '#33424e'],
@@ -310,7 +312,7 @@ def lp(x, y): return 1287 + (x - 525) / 3.48, 893 + (y - 265) / 3.48
 def quad(q): return [lp(*p) for p in q]
 HALLS = [([(537, 330), (433, 392), (682, 655), (772, 600)], 2.25, 3), ([(540, 315), (600, 265), (700, 385), (640, 420)][::-1], 2.25, 2.8), ([(655, 440), (752, 378), (910, 555), (795, 635)], 2.25, 2.95), ([(420, 540), (487, 497), (548, 545), (480, 603)], 2.25, 2.75), ([(497, 625), (567, 562), (635, 628), (553, 688)], 2.25, 2.75)]
 for q, lo, hi in HALLS: m = (cover(polys=[quad(q)]) > .55) & (hgt < 3); mat[m] = 16 + kind('lhc'); hgt[m] = np.maximum(hgt[m], int(lo))
-build('misc2', 2, [quad([(380, 430), (432, 393), (487, 480), (420, 505)])], pid='lhc', name='Lecture Hall Complex'); build('misc2', 2, [quad([(690, 640), (745, 597), (775, 622), (718, 678)])], pid='lhc', name='Lecture Hall Complex')
+build('misc2', 1, [(lambda q: [tuple(np.mean(q, 0) + (np.array(p) - np.mean(q, 0)) * .8) for p in q])(quad([(380, 430), (432, 393), (487, 480), (420, 505)]))], .99, pid='lhc', name='Lecture Hall Complex'); build('misc2', 2, [quad([(690, 640), (745, 597), (775, 622), (718, 678)])], pid='lhc', name='Lecture Hall Complex')
 def slope(q, lo, hi, k, edge, wall=None, thin=False):   # a pitched roof over four corners, ridge from the middle of the first side to the middle of the third
     a, b, c, d = [np.array([(x - X0) / C * 4, (y - Y0) / C * 4]) for x, y in q]; f = np.array([a, b, c, d]); got = {}
     M = np.array([b - a, (d - a + c - b) / 2]).T; inv = np.linalg.inv(M)
@@ -346,9 +348,36 @@ def slab_(a0, a1, o0, o1, lo, hi, k):   # a turned slab: a along the front, o ou
         if run: deck(run[0], z, run[-1] + 1.5, z + 1.5, lo, hi, k)
 slab_(-half, half, 0, 11, 2.4, 3.1, 'misc2'); slab_(-half, half, 9.5, 12, 2.4, 3.6, 'misc2'); slab_(-half + 3, half - 3, 0, 1.5, .25, 2.2, 'door'); slab_(-half, half, 0, 9, 0, .25, 'slate')
 for a in (-half + 1, half - 1): slab_(a - .8, a + .8, 8.5, 10.5, 0, 2.4, 'misc2')
+# The block west of the porch, after the 2024 campus tour (YouTube HvesOdK6T34, 4:24): a plain cream wall with a row of small dark-framed windows,
+# a slightly higher roof set back behind it, hedges in front. It holds the washrooms (Yatharth).
+RX, RY = 1289, 896   # the middle of the circle
+def turned(q, lo, hi, k, st=.375):   # a box over any four corners, in thin rows, for walls that run at a slant
+    q = [np.array(p, float) for p in q]; ys = [p[1] for p in q]
+    for z in np.arange(math.floor(min(ys) / st) * st, max(ys), st):
+        m_ = z + st / 2; hit = [u[0] + (m_ - u[1]) / (v[1] - u[1]) * (v[0] - u[0]) for u, v in zip(q, q[1:] + q[:1]) if (u[1] <= m_) != (v[1] <= m_)]
+        if len(hit) > 1 and max(hit) - min(hit) > .05: fine(min(hit), z, max(hit), z + st, lo, hi, k)
+def strip(a, b, t0, t1, o0, o1, lo, hi, k, st=.1875):   # along the line a to b: t along it, o out to its left
+    a, b = np.array(a, float), np.array(b, float); d_ = (b - a) / np.linalg.norm(b - a); l_ = np.array([d_[1], -d_[0]]); turned([a + d_ * t + l_ * o for t, o in ((t0, o0), (t1, o0), (t1, o1), (t0, o1))], lo, hi, k, st)
+WQ = quad([(380, 430), (432, 393), (487, 480), (420, 505)]); wa, wb, wc, wd = WQ; mid_ = np.mean(WQ, 0)
+turned(WQ, 0, 1.8, 'slant'); SLANT = [round(v, 4) for x, y in WQ + [(RX, RY)] for v in ((x - X0) / C, (y - Y0) / C)]   # thin rows make these walls, so world.js lights them by the true line of the wall and paints the windows on it
+turned([mid_ + (np.array(p) - mid_) * 1.03 for p in WQ], 1.8, 1.88, 'slab'); turned([mid_ + (np.array(p) - mid_) * .7 + (1.2, .6) for p in WQ], 1.88, 2.2, 'misc2')
+for t0, t1, h in ((3.5, 9.5, .42), (11, 16.5, .38)): strip(wa, wb, t0, t1, 1.6, 4.2, 0, h, 'hedge', .375); strip(wa, wb, t0 + 1.6, t1 - 1.8, 2, 3.8, h, h + .2, 'hedge', .375)
+# The way up to the first floor (Yatharth), in the gap between that block and the small hall: open to the sky for the first half, up to a
+# landing with the washroom's door on its left, then straight on under a roof. How long and wide it is comes from the gap; the rest is a guess.
+sa, sb = (1254, 967.5), (1281, 956.5); FL = 1.0
+def flight(t0, z0):
+    for q in range(8): strip(sa, sb, t0 + q * 1.05, t0 + (q + 1) * 1.05, -.6, 3.8, 0, z0 + FL / 2 * (q + 1) / 8, 'slab')
+flight(2, 0); strip(sa, sb, 10.4, 15.4, -.6, 4.2, 0, FL / 2, 'slab', .375); flight(15.4, FL / 2); strip(sa, sb, 23.8, 31, -.6, 4, 0, FL, 'slab', .375)
+for o in (-.6, 3.6):
+    for q in range(8):
+        z = FL / 2 * (q + 1) / 8; strip(sa, sb, 2 + q * 1.05, 3.05 + q * 1.05, o, o + .2, z + .28, z + .32, 'steel')
+        if q % 3 == 0: strip(sa, sb, 2.2 + q * 1.05, 2.45 + q * 1.05, o, o + .2, z, z + .28, 'steel')
+strip(sa, sb, 10.4, 15.4, -.6, -.4, FL / 2 + .28, FL / 2 + .32, 'steel')
+strip(sa, sb, 15.4, 31, -1, 4.4, 1.92, 2.02, 'misc2', .375); strip(sa, sb, 30, 30.6, -.6, 4, FL, 1.92, 'kdark'); strip(sa, sb, 15.7, 16.3, -1.3, -.75, 0, 1.92, 'misc2', .28125)
+strip(sa, sb, 11.6, 14, 3.75, 4.2, FL / 2, FL / 2 + .72, 'door')
 # The circle: a low wall, posts and a white band above a long opening. Both ends run into the buildings: one into the wall of the hall beside
 # it, the other into the porch (Yatharth: they are joined). The only gap is the way in between those two. Its place is from the satellite view.
-RX, RY = 1289, 896; h2 = np.array(lp(540, 315)); n2 = np.array(lp(600, 265)) - h2; n2 = np.array([-n2[1], n2[0]]) / np.linalg.norm(n2); n2 = n2 if n2[1] > 0 else -n2
+h2 = np.array(lp(540, 315)); n2 = np.array(lp(600, 265)) - h2; n2 = np.array([-n2[1], n2[0]]) / np.linalg.norm(n2); n2 = n2 if n2[1] > 0 else -n2
 def arc(r0, r1, lo, hi, posts=False):
     st = .375
     for z in np.arange(RY - r1, RY + r1, st):
@@ -357,7 +386,7 @@ def arc(r0, r1, lo, hi, posts=False):
             c = np.array([x + st / 2, z + st / 2]); r = math.hypot(c[0] - RX, c[1] - RY); a_, o_ = (c - pm) @ pw, (c - pm) @ po; g = math.degrees(math.atan2(c[1] - RY, c[0] - RX))
             on = r0 <= r <= r1 and (c - h2) @ n2 < 4 and not (abs(a_) < half - 1.2 and o_ < 10.5) and not 80 < g < 125 and (not posts or g % 45 < 7)
             if on and run is None: run = x
-            if not on and run is not None: fine(run, z, x, z + st, lo, hi, 'misc2'); run = None
+            if not on and run is not None: fine(run, z, x, z + st, lo, hi, 'slant'); run = None
 arc(11, 12.4, 0, .34); arc(11, 12.4, .34, 1, True); arc(10.8, 12.6, 1, 1.62)   # 12.7 m across
 sx, sy = pm + po * 13.6; SIGNS.append([round((sx - X0) / C, 2), 1.95, round((sy - Y0) / C, 2), [round(float(v), 4) for v in po], 2.6, .66, ['एस. राधाकृष्णन परिसर', 'S. RADHAKRISHNAN COMPLEX'], '#7b4636', 'silver', ''])
 Z = 1   # Raavi's board, on the link between two wings.
@@ -781,11 +810,26 @@ def way_in(x, y, w, road, h=1.25, out=9):
 for x, y, w, road in ((1070, 679, 26, 664), (1240, 724, 26, 710), (1826, 717, 26, 702), (2010, 666, 26, 650)): way_in(x, y, w, road)      # Chemistry, Mechanical, Electrical, CS
 hole([R(652, 632, 704, 676)], PLAZA)
 hole([R(346, 664, 412, 698), R(130, 662, 186, 698)], PLAZA)
+CLEAR = []   # see-through sheets, drawn after everything solid
 # Chenab, Beas and Satluj: a gate between the two wings on the north, then a paved forecourt up to the round common block.
-for x0, x1, y, end in ((130, 186, 664, 698), (346, 412, 666, 698), (652, 704, 648, 676)):
-    ground(PLAZA, polys=[R(x0, y, x1, end)]); m = (x0 + x1) / 2
-    for a, b in ((x0, m - 13), (m + 13, x1)): deck(a, y, b, y + 3, 0, .75, 'lines')
-    way_in(m, y, 26, 636, 1.25, 5); ground(PATH, polys=[R(m - 7, y, m + 7, end + 4)])
+# The front is a plain white wall one storey high with a doorway and barred windows, after the 2024 campus tour (YouTube HvesOdK6T34, 5:15 and
+# 5:38). The doorway and the round block's own door stand on the middle of that block (Yatharth: the entrances line up).
+for x0, x1, y, end, m in ((130, 188, 664, 698, 160), (346, 414, 666, 698, 393), (652, 708, 648, 676, 681)):
+    ground(PLAZA, polys=[R(x0, y, x1, end)])
+    for a, b in ((x0, m - 4.5), (m + 4.5, x1)):
+        fine(a, y, b, y + 1.6, 0, 1, 'cream'); n = int((b - a) // 9)
+        for q in range(n):
+            v = a + (b - a) * (q + .5) / n; fine(v - 1.7, y - .2, v + 1.7, y, .42, .74, 'kdark')
+            for g in range(5): fine(v - 1.5 + g * .7, y - .4, v - 1.3 + g * .7, y - .2, .42, .74, 'cream')
+    fine(m - 4.5, y, m + 4.5, y + 1.6, .8, 1, 'cream'); fine(m - 5.6, y - .8, m - 4.3, y + 2.2, 0, 1.08, 'cream'); fine(m + 4.3, y - .8, m + 5.6, y + 2.2, 0, 1.08, 'cream'); fine(m - 5.6, y - .8, m + 5.6, y + 2.2, 1.08, 1.16, 'cream')
+    fine(m - 3.6, end - 5.4, m + 3.6, end + 4, 0, .74, 'kdark'); fine(m - 4.6, end - 6, m + 4.6, end + 4, .74, .84, 'cream')   # the round block's door
+    ground(PATH, polys=[R(m - 6, 636, m + 6, y)]); ground(PATH, polys=[R(m - 7, y, m + 7, end + 4)])
+    # Yatharth: both courts beside the walkway have a translucent shed. Its height and frame are guesses; Beas's shows blue-grey from above.
+    for a, b in ((x0 + 1, m - 7.5), (m + 7.5, x1 - 1)):
+        t, e = y + 4, end; CLEAR.append([a, t, b, e, 1.4, 1.43]); n = round((e - t) / 7)
+        for q in range(n + 1): v = t + (e - t - .5) * q / n; fine(a, v, b, v + .5, 1.32, 1.39, 'steel')
+        for q in (a, b - .5): fine(q, t + .6, q + .5, e - .6, 1.26, 1.33, 'steel')
+        for q in range(0, n + 1, 2): v = t + (e - t - .8) * q / n; g = b - .8 if a < m - 8 else a; fine(g, v, g + .8, v + .8, 0, 1.26, 'steel')
 # Rose Garden benches, the Fest Ground stage, the Kids Play Area
 for x, y in ((1035, 938), (1105, 938), (1175, 938), (1220, 958), (1246, 1004), (1268, 1050), (1200, 1070), (1130, 1072), (1088, 1020), (1000, 1022)): (fine(x - 3.6, y - 1.6, x + 3.6, y + 3.4, 0, .0625, 'slab'), fine(x - 1.8, y, x + 1.8, y + .9, .12, .16, 'wood'), fine(x - 1.8, y - .2, x + 1.8, y, .12, .3, 'wood'), fine(x - 1.5, y, x - 1.2, y + .9, 0, .12, 'kdark'), fine(x + 1.2, y, x + 1.5, y + .9, 0, .12, 'kdark'))
 surface('pitch', circles=[(1155, 445, 74)])
@@ -941,7 +985,7 @@ def rle(a):
         if out and out[-2] == v: out[-1] += 1
         else: out += [int(v), 1]
     return out
-NORTH = dict(chem=(1070, 672), me=(1240, 716), ee=(1826, 709), cse=(2010, 658), chenab=(158, 655), beas=(379, 655), satluj=(678, 640), aud=(1513, 898), lib=(1610, 1056))   # where a walk to the place ends
+NORTH = dict(chem=(1070, 672), me=(1240, 716), ee=(1826, 709), cse=(2010, 658), chenab=(160, 655), beas=(393, 655), satluj=(681, 640), aud=(1513, 898), lib=(1610, 1056))   # where a walk to the place ends
 cell = lambda x, y: [round((x - X0) / C, 1), round((y - Y0) / C, 1)]
 places = {p[0]: [p[1]] + cell(p[4], p[5]) + cell(*NORTH.get(p[0], (p[6], p[7]))) + [p[8], p[9] or p[1]] for p in pl.values() if X0 < p[6] < X1 and Y0 < p[7] < Y1 and X0 < p[4] < X1 and Y0 < p[5] < Y1}
 assert fine_run.wait() == 0, 'the fine layout failed'
@@ -981,6 +1025,7 @@ def apart(boxes, ground=None):
         if not grow: break
         new[:] = False
         for k, f in grow: B[k, F[f][0]] += F[f][1]; new[k] = True
+    if grow: print('STUCK', [(names[was[k][6]][0], [round(v / 32, 2) for v in was[k][:6]], f) for k, f in sorted(grow)][:8])
     print('surfaces sharing a plane:', first, 'left', len(grow), 'after', turn, 'rounds; most moved', int(np.abs(B - was).max()) if len(B) else 0, {names[k][0] for k in B[np.abs(B - was).max(1) > 3][:, 6]} if len(B) else ''); return [[v / 8 if v % 8 else int(v // 8) for v in d[:6]] + [int(d[6])] for d in B]
 # The low wall round the flat roofs, 70 cm high, only on the buildings a daylight drone video shows it on: the three boys' hostels, the four
 # department blocks, Admin and the faculty flats beside CS (filmed while SAB was being built, so its colours are old). The others stay plain.
@@ -1003,11 +1048,32 @@ def parapet(ids, k, rail=False):
     print('parapet', k, 'pieces', n_)
 parapet(lambda q: q[0] in ('satluj', 'beas', 'chenab', 'chem', 'me', 'ee', 'cse', 'admin') and q[7] != 1, 'lines'); parapet(lambda q: q[1] == 'Faculty Residences' and q[2] == '#a9685a', 'cream')
 parapet(lambda q: q[0] == 'brahma', 'steel', True)
+# Balconies on Chenab, Beas and Satluj: small separate ones on the three upper floors, green or yellow in turn, as the same tour shows. Each
+# covers the pair of windows that world.js paints there, so the two follow the same count along the wall.
+def balconies(ids, d=.3):
+    own = np.isin(mat2, [16 + n for n, q in enumerate(names) if q[0] in ids and q[4] == 2]) & (hgt2 >= 4); H_ = np.pad(hgt2, 2); n_ = 0; g_, y_ = kind('balg'), kind('baly')
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        near = lambda k: H_[2 + dy * k:H_.shape[0] - 2 + dy * k, 2 + dx * k:H_.shape[1] - 2 + dx * k] == 0
+        E = own & near(1) & near(2); E = E.T if dx else E
+        for i in range(E.shape[0]):
+            v = np.flatnonzero(np.diff(np.concatenate(([0], E[i].astype(int), [0]))))
+            for a, b in zip(v[::2] / 2, v[1::2] / 2):
+                for p in range(int(a // 3), int(b // 3) + 1):
+                    lo, hi = max(a, p * 3) + .1, min(b, p * 3 + 2) - .02
+                    if hi - lo < 1.5: continue
+                    c = (i + 1) / 2 if dx + dy > 0 else i / 2; s_ = dx + dy; n_ += 1
+                    def put(u0, u1, o0, o1, y0, y1, k):
+                        w0, w1 = sorted((c + s_ * o0, c + s_ * o1)); q = (w0, u0, w1, u1) if dx else (u0, w0, u1, w1); decks.append([round(t * 32) / 8 for t in q + (y0, y1)] + [k])
+                    for f in (1, 2, 3):
+                        k = g_ if (p + f) % 2 else y_; put(lo, hi, 0, d, f, f + .06, kind('cream')); put(lo, hi, d - .06, d, f + .06, f + .36, k)
+                        put(lo, lo + .06, 0, d - .06, f + .06, f + .36, k); put(hi - .06, hi, 0, d - .06, f + .06, f + .36, k)
+    print('balconies', n_ * 3)
+balconies(('satluj', 'beas', 'chenab'))
 decks = apart(decks, (mat2, hgt2)); inside = rooms.build(kind)
 for r_ in inside.values(): r_['r'] = [v for d in apart([r_['r'][k:k + 7] for k in range(0, len(r_['r']), 7)]) for v in d]
-out = dict(lamps=[round(v, 1) for x, y in lamps for v in ((x - X0) / C, (y - Y0) / C)], mat2=rle(mat2), hgt2=rle(hgt2), rooms=inside, nx=NX, ny=NY, kinds=names, mat=rle(mat), hgt=rle(hgt), decks=[v for t in decks for v in t], trees=[v for t in trees for v in t], places=places, tent=cell(1802, 1040), hall=cell(1549, 964), mess=[round(v, 4) for v in MESS], rise=RISE, fenced=sorted(FENCED), signs=SIGNS)
+out = dict(lamps=[round(v, 1) for x, y in lamps for v in ((x - X0) / C, (y - Y0) / C)], mat2=rle(mat2), hgt2=rle(hgt2), rooms=inside, nx=NX, ny=NY, kinds=names, mat=rle(mat), hgt=rle(hgt), decks=[v for t in decks for v in t], trees=[v for t in trees for v in t], places=places, tent=cell(1802, 1040), hall=cell(1549, 964), mess=[round(v, 4) for v in MESS], rise=RISE, fenced=sorted(FENCED), clear=[round(v, 3) for a, b, c, d, lo, hi in CLEAR for v in ((a - X0) / C, (b - Y0) / C, (c - X0) / C, (d - Y0) / C, lo, hi)], slant=SLANT, signs=SIGNS)
 missing = [p[0] for p in geo.PL if p[0] not in places]; print('places', len(places), 'of', len(geo.PL), 'missing', missing); assert not missing
 os.makedirs(ROOT + '/public/home', exist_ok=True)
 json.dump(out, open(ROOT + '/public/home/campus.json', 'w'), separators=(',', ':'), ensure_ascii=False)
-assert len(names) <= 128, 'the shader holds 128 looks'
+assert len(names) <= 180, 'the shader holds 180 looks'
 print(NX, NY, 'looks', len(names), 'decks', len(decks), 'trees', len(trees), 'bytes', os.path.getsize(ROOT + '/public/home/campus.json'), [n[0] for n in names])
