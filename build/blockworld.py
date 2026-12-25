@@ -83,7 +83,7 @@ LOOKS = {k: [k] + v for k, v in dict(
 SIGNS = []   # real lettering: where, which way it faces, its size in blocks, its lines, board and letter colours. Only boards that could be read in the footage.
 def sign(x, y, z, face, w, h, lines, bg, fg, edge='', to=4):   # the board it hangs on is a deck, so its face is on a quarter block
     snap = lambda v, on: round(v * to) / to if on else round(v, 2)
-    SIGNS.append([snap((x - X0) / C, face in 'we'), round(z * Z, 3), snap((y - Y0) / C, face in 'ns'), face, w, h, lines, bg, fg, edge])
+    SIGNS.append([snap((x - X0) / C, str(face) in 'we'), round(z * Z, 3), snap((y - Y0) / C, str(face) in 'ns'), face, w, h, lines, bg, fg, edge])
 PRESS = dict({k: 2 for k in ('boys', 'girls', 'brahma', 'chint', 'visitor', 'director', 'util', 't4', 't5', 't6', 'misc', 'shop', 'work', 'blue', 'shed', 'drum')}, **{k: 1.333 for k in ('admin', 'chem', 'me', 'ee', 'cse')}, **{k: 1.5 for k in ('aud', 'audp', 'dome', 'rim', 'lib')})
 names, decks = [], []   # names[i] is what mat 16+i is made of; decks are blocks that hang in the air
 def kind(k, pid=None, name=None):
@@ -458,7 +458,8 @@ def prism(poly, lo, hi, k, step=.75):
             if (y0 <= c) != (y1 <= c): xs.append(x0 + (c - y0) * (x1 - x0) / (y1 - y0))
         xs.sort()
         for a, b in zip(xs[::2], xs[1::2]): fine(a, y, b, y + step, lo, hi, k)
-def inner(poly, d=5): c = cover(polys=[poly]) > .99; return c
+def inner(poly):   # the solid core stays a cell inside where it is drawn, or its corners poke through the slanted walls
+    c = cover(polys=[poly]) > .99; return cv2.erode(c.astype(np.uint8), np.ones((3, 3), np.uint8), borderValue=0) > 0 if FINE else c
 MESS = []
 for k, cx, half, zc, floors, poly in (('mess2', 1203, 27, 1262.5, 3, [(1176, 1262.5), (1230, 1262.5), (1277, 1306), (1254, 1328), (1250, 1329), (1230, 1317), (1217, 1317), (1217, 1329), (1258, 1329), (1258, 1346), (1148, 1346), (1148, 1329), (1189, 1329), (1189, 1317), (1176, 1317), (1156, 1329), (1152, 1328), (1129, 1306)]),
                                      ('mess1', 556, 76, 1111.6, 2, [(480, 1111.6), (546, 1104), (546, 1122), (566, 1122), (566, 1104), (632, 1111.6), (691.5, 1174), (674, 1182), (632, 1178), (483, 1178), (446, 1186), (425, 1178)])):
@@ -467,8 +468,10 @@ for k, cx, half, zc, floors, poly in (('mess2', 1203, 27, 1262.5, 3, [(1176, 126
     for s in (-1, 1):
         for b in range(2 if floors == 3 else 5):
             for i in range(5): a = half - ((b + .05 + .9 * (i + .5) / 5) * 2 + .4) * C; x = cx + s * a; z = zc if floors == 3 else 1104 + 7.6 * (a - 10) / 66; fine(x - .45, z - 1.1, x + .45, z + .3, f0, f1, 'misc2')
-        for b in range(3):
+        for b in range(1 if s < 0 else 0, 3):   # the first bay round the west corner carries the name instead (Yatharth)
             for i in range(5): a = ((b + .05 + .9 * (i + .5) / 5) * 2 + .4) * C; x, z = cx + s * (half + ux * a + uz * .55), zc + uz * a - ux * .55; fine(x - .55, z - .55, x + .55, z + .55, f0, f1, 'misc2')
+    a = 8.4; x, z = cx - (half + ux * a + uz * .5), zc + uz * a - ux * .5
+    sign(x, z, 1.75 if floors == 3 else 1.3, [round(-uz, 4), round(-ux, 4)], 2.1, .78, ['शिवालिक भोजनालय', 'SHIVALIK DINING HALL'] if floors == 3 else ['अन्नपूर्णा भोजनालय', 'ANNAPURNA DINING HALL'], '', 'silver', '#59616b')
 Z = 1
 # Shivalik's stair towers, canopy, steps, planters and roof panels
 for s in (-1, 1):

@@ -56,25 +56,34 @@ def build(kind):
                 if (q * 3 + n * 5 + int(x0)) % 5 in (0, 2) and not (n == 2 and x0 == 15.5 and abs(q - 2) < 2): pupil(x0 + 1.25 + q * 2, 1, z + 1.75, shirts[(q + n * 3 + int(x0)) % 7])
     done('lhc1', 'Inside a first-floor lecture room', [20.75, 0, 17.8, 3.14], [20, 14, 92, .5, .62])
 
-    # The Auditorium: maroon seats, wood on the walls, a wooden stage between red and blue curtains, cream bands of ceiling with spotlights.
-    shell(48, 40, 13, 'rwood', 'rseat'); b(5, 0, 43, 9, 0, 1.25, 'rfloor'); b(5, 9, 43, 9.25, 0, 1.25, 'wood')
+    # The Auditorium: maroon seats in rows that bend round the stage and step down to it, wood on walls that curve with them, a bow-fronted
+    # wooden stage between red and blue curtains, curved cream bands of ceiling with spotlights (Yatharth: it is curved inside).
+    shell(48, 40, 13, 'rwood', 'rseat'); CZ = -20
+    lip = lambda x: 9 + 2.5 * (1 - ((x - 24) / 19) ** 2)          # the stage's front edge
+    side = lambda z: 5 * ((z - 27) / 27) ** 2                       # how far the side walls come in
+    row = lambda n, x: CZ + math.sqrt((33 + n * 3) ** 2 - (x - 24) ** 2)
+    for x in range(5, 43): z = round(lip(x + .5) * 4) / 4; b(x, 0, x + 1, z, 0, 1.25, 'rfloor'); b(x, z, x + 1, z + .25, 0, 1.25, 'wood')
+    for z in range(40):
+        w = round(side(z + .5) * 4) / 4
+        if w >= .25: b(0, z, w, z + 1, 0, 13, 'rwood')
     b(9, 0, 39, .5, 1.25, 11, 'rblue')
     for x0, x1 in ((5, 9), (39, 43)): b(x0, 0, x1, 1.5, 1.25, 11.5, 'rred')
     b(5, 1.5, 43, 2, 10, 12, 'rred'); b(18, .5, 30, .75, 3, 9.5, 'lines'); b(10, 5, 11.75, 6.5, 1.25, 3.5, 'wood')
     for n in range(4):
-        for q in range(12): x = q * 4; b(x, 2.5 + n * 2.5, x + 4, 4 + n * 2.5, 12.5 - abs(q - 5.5) * .2 + n * .5, 13 - abs(q - 5.5) * .2 + n * .5, 'cream')
-        for q in (1, 4, 7, 10): b(q * 4 + 1.5, 4 + n * 2.5, q * 4 + 2.25, 4.25 + n * 2.5, 12 + n * .5, 12.5 + n * .5, 'bulb')
+        for q in range(24):
+            x = q * 2; z = 4 + n * 2.5 - ((x + 1 - 24) / 24) ** 2 * 3; h = 12.5 - abs(q - 11.5) * .1 + n * .5
+            b(x, z, x + 2, z + 1.5, h, h + .5, 'cream')
+            if q in (3, 9, 14, 20): b(x + .5, z + 1.5, x + 1.25, z + 1.75, h - .25, h + .25, 'bulb')
+    for n in range(1, 9):
+        for x in range(0, 48, 2): b(x, max(lip(x + 1) + 1, row(n, x + 1) - .5), x + 2, 40, n * .5 - .5, n * .5, 'rseat')
     for n in range(9):
-        y, z = n * .5, 13 + n * 3
-        if n: b(0, z - .5, 48, 40, y - .5, y, 'rseat')
-    for n in range(9):
-        y, z = n * .5, 13 + n * 3
-        for q in range(23):
-            x = 1.5 + q * 2
-            if q in (6, 16): continue
-            b(x, z, x + 1.5, z + 1.25, y, y + .75, 'rseat'); b(x, z + 1.25, x + 1.5, z + 1.75, y, y + 2, 'rseat')
-            if (q * 5 + n * 7) % 9 in (0, 4) and not (n == 3 and abs(q - 13) < 2): pupil(x + .75, y + .75, z + .5, shirts[(q + n) % 7])
-    done('aud', 'Inside the Auditorium', [28.25, 2.2, 22.6, 3.14], [24, 17, 112, .46, .6])
+        y = n * .5
+        for q in range(-11, 12):
+            x = 24 + q * 2 - .75; z = row(n, x + .75)
+            if abs(q) == 5 or z < lip(x + .75) + 1.5 or x < side(z) + .5 or x + 1.5 > 47.5 - side(z): continue   # two aisles, and room by the walls
+            b(x, z, x + 1.5, z + 1.25, y, y + .75, 'rseat'); b(x, z + 1.25, x + 1.5, z + 1.75, y, y + 2, 'maroon')
+            if ((q + 11) * 5 + n * 7) % 9 in (0, 4) and not (n == 3 and abs(q - 2) < 2): pupil(x + .75, y + .75, z + .5, shirts[(q + n) % 7])
+    done('aud', 'Inside the Auditorium', [28, 2.2, row(3, 28) + .6, 3.14], [24, 17, 112, .46, .6])
 
     # Nalanda Library: shelves of books along the walls and in short rows, blue study cubicles, long tables.
     shell(40, 30, 8, 'rwall', 'cream')
@@ -101,25 +110,7 @@ def build(kind):
             b(x + 5, z + .75, x + 6, z + 1.5, 1.5, 1.75, 'kred')
     done('lib', 'Inside Nalanda Library', [26.4, 0, 22.6, 3.14], [20, 14, 88, .48, .66])
 
-    # A mess: steel counters along the back, long tables with red chairs, yellow window frames.
-    for i, name in (('mess1', 'Inside Annapurna Mess'), ('mess2', 'Inside Shivalik Mess')):
-        shell(42, 32, 8, 'rwall', 'rtile')
-        for z in range(3, 30, 6): b(0, z, .25, z + 4.5, 2, 7, 'kyellow'); b(0, z + .5, .5, z + 4, 2.5, 6.5, 'glass')
-        b(5, 2.5, 37, 5, 0, 1.75, 'steel'); b(5, 5, 37, 5.25, 0, 1.75, 'lines')
-        for q in range(9): b(6 + q * 3.5, 3, 8 + q * 3.5, 4.5, 1.75, 2, ('kyellow', 'maroon', 'cream', 'kgreen', 'lines')[q % 5])
-        for q in (1, 4, 7): b(6.5 + q * 3.5, 1, 7.5 + q * 3.5, 1.75, 0, 2.5, 'lines'); b(6.6 + q * 3.5, 1, 7.4 + q * 3.5, 1.75, 2.5, 3.25, 'rskin')
-        for x in (13, 21, 29): b(x - 1.5, 9, x + 1.5, 9.5, 8.25, 8.5, 'bulb')
-        for z in (10, 17, 24):
-            for x in (4, 17, 30):
-                w = 10 if x < 30 else 10
-                b(x, z, x + w, z + 2.5, 1.25, 1.5, 'lines'); b(x + .5, z + 1, x + 1, z + 1.5, 0, 1.25, 'steel'); b(x + w - 1, z + 1, x + w - .5, z + 1.5, 0, 1.25, 'steel')
-                for q in range(4):
-                    a = x + .75 + q * 2.25
-                    b(a, z - 1.5, a + 1.25, z - .5, 0, .75, 'kred'); b(a, z - 1.75, a + 1.25, z - 1.5, 0, 2, 'kred'); b(a, z + 3, a + 1.25, z + 4, 0, .75, 'kred'); b(a, z + 4, a + 1.25, z + 4.25, 0, 2, 'kred')
-                    n = (q * 5 + x + z * 3) % 7
-                    if n in (0, 3, 5) and not (x == 17 and z == 17): pupil(a + .6, .75, z - 1, shirts[(n + q) % 7]); b(a + .1, z + .25, a + 1.1, z + 1, 1.5, 1.75, 'steel')
-                    if n in (1, 3) and not (x == 17 and z == 17): pupil(a + .6, .75, z + 3.25, shirts[(n + q + 2) % 7]); b(a + .1, z + 1.5, a + 1.1, z + 2.25, 1.5, 1.75, 'steel')
-        done(i, name, [21.7, .2, 15.9, 0], [21, 15, 94, .48, .62])
+    # The messes have no inside here: what was drawn didn't look like them, so the student just goes in at the door (Yatharth).
 
     # SAB's courtyard: an oval pond edged in blue mosaic, round white columns, glass floors around it, the red ring over the middle.
     b(0, 0, 44, 34, -.5, 0, 'strips'); b(-1, -1, 44, 0, -.5, 15, 'sabin'); b(-1, 0, 0, 34, -.5, 15, 'sabin')
