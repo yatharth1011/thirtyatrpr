@@ -1657,8 +1657,9 @@ allPass &= runSpectateScenario('loader numbers on /spectate and /br (students, g
   const reps = {}; (D.batchReps || []).forEach((r) => r.reps.forEach((e) => { reps[e] = 1; }));
   const want = { students: E.N, groups: units.filter((u) => u.level === 'group').length, rooms: E.ALL_VENUES.length, reps: Object.keys(reps).length,
     branches: units.filter((u) => u.level === 'branch').map((u) => u.label) };
-  const spec = fs.readFileSync(path.join(BASE, '..', 'public', 'spectate.html'), 'utf8');
-  const br = fs.readFileSync(path.join(BASE, '..', 'public', 'br', 'index.html'), 'utf8');
+  const shut = fs.readFileSync(path.join(BASE, '../public/spectate.html'), 'utf8').length < 600;   // behind the waiting page: the real pages are in .built/
+  const spec = fs.readFileSync(path.join(BASE, shut ? '../.built/spectate.html' : '../public/spectate.html'), 'utf8');
+  const br = fs.readFileSync(path.join(BASE, shut ? '../.built/br.html' : '../public/br/index.html'), 'utf8');
   const num = (html, re) => { const m = html.match(re); assert(m, 'found in built page: ' + re); return Number(m[1]); };
   assert(num(spec, /--to:(\d+)"><\/b> students/) === want.students, 'students ' + want.students);
   assert(num(spec, /--to:(\d+);--d:\.4s"><\/b> groups/) === want.groups, 'groups ' + want.groups);
@@ -1671,7 +1672,7 @@ allPass &= runSpectateScenario('loader numbers on /spectate and /br (students, g
   assert(want.students === Object.keys(D.roster).length && want.groups === 12 && want.branches.length === 12, 'sanity: 698-style roster, 12 groups, 12 branches');
 });
 allPass &= (function(){
-  const html = fs.readFileSync(path.join(BASE, '..', 'public', 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(BASE, fs.readFileSync(path.join(BASE, '../public/spectate.html'), 'utf8').length < 600 ? '../.built/index.html' : '../public/index.html'), 'utf8');
   const m = html.match(/var __QUOTES = (\[[\s\S]*?\]);/);
   let ok = !!m, why = 'quotes table present';
   if (ok) {
@@ -1858,6 +1859,23 @@ allPass &= (function(){
     console.log('PASS', name);
     return true;
   } catch (e) { console.log('FAIL', name, '-', e.message.slice(0, 900)); return false; }
+})();
+
+// While / is the waiting page, nobody may take semester 1 for semester 2.
+allPass &= (function(){
+  const name = 'Waiting page: / holds no timetable and names no draft; the old pages lead to it; the team pages stay open';
+  try {
+    const pub = (f) => fs.readFileSync(path.join(BASE, '../public/' + f), 'utf8'), src = fs.readFileSync(path.join(BASE, 'splice.py'), 'utf8');
+    if (!/^TEASER = True/m.test(src) || /^LAUNCH = True/m.test(src)) { console.log('PASS', name, '(off)'); return true; }
+    const t = pub('index.html');
+    assert(!t.includes('THIRTY_DATA') && !/20\d\d[A-Z]{3}\d{4}/.test(t), 'the waiting page holds student data');
+    assert(t.includes('/teaser.webp') && fs.existsSync(path.join(BASE, '../public/teaser.webp')) && !/draft-1|campus|WORLD|__START__/i.test(t), 'it gives the new page away');
+    [...t.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach((m) => new vm.Script(m[1]));
+    ['classic.html', 'dashboard-app-preview.html', 'spectate.html', 'spectate/index.html', 'br/index.html'].forEach((f) => { const h = pub(f); assert(h.length < 600 && h.includes("location.replace('/')"), f + ' does not lead to the waiting page'); });
+    ['home-draft-1.html', 'map-draft-1.html'].forEach((f) => assert(pub(f).length > 1e4 && !pub(f).includes("location.replace('/')"), f + ' is closed'));
+    console.log('PASS', name);
+    return true;
+  } catch (e) { console.log('FAIL', name, '-', e.message); return false; }
 })();
 
 // The home draft holds semester 2 only: no semester 1 classes, exams or personal courses, and its apps cope without a timetable.

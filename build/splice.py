@@ -10,8 +10,14 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # ?data=sem1 opens semester 1 on the new page either way. To rehearse, without touching public/:
 #   LAUNCH_TO=<a folder> LAUNCH_SEM2=<a filled-in copy of sem2.json> python3 build/splice.py
 LAUNCH = False
+# ---- the waiting page ----
+# True: / is build/teaser_template.html (one picture, public/teaser.webp, and a countdown; no words) and /classic, /spectate, /br and /dashboard-app-preview lead to it,
+#       so nobody takes Semester 1's classes for Semester 2's. The team's /home-draft-1 and /map-draft-1 stay open, and the waiting
+#       page never mentions them. Turning LAUNCH on ends this by itself.
+TEASER = True
 PUB = os.environ.get('LAUNCH_TO') or BASE + '/public'
 if os.environ.get('LAUNCH_TO'): LAUNCH = True
+TEASER = TEASER and not LAUNCH
 SEM2 = os.environ.get('LAUNCH_SEM2') or BASE + '/build/sem2.json'
 
 template = open(BASE + '/build/index_template_dashboard.html', 'r', encoding='utf-8').read()
@@ -236,7 +242,21 @@ if '/*__THIRTY_DATA__*/' in out or '/*__APP_JS__*/' in out or '/*__LIVE_OVERLAY_
     raise SystemExit('splice.py: a placeholder was not replaced — aborting')
 
 if LAUNCH: out = out.replace('<title>', '<meta name="robots" content="noindex">\n<title>', 1)
-for target in ([PUB + '/classic.html'] if LAUNCH else [PUB + '/index.html', PUB + '/dashboard-app-preview.html']):
+if TEASER:
+    _start = _sem2['calendar']['classesStart']
+    _t = open(BASE + '/build/teaser_template.html', 'r', encoding='utf-8').read()
+    _t = _t.replace('__START__', _start)
+    # It must not give the new page away: no campus, no 3D code, no drafts.
+    if re.search(r'draft-1|campus|WORLD|__START__', _t, re.I): raise SystemExit('splice.py: the waiting page gives something away: ' + re.search(r'draft-1|campus|WORLD|__\w+__', _t, re.I).group(0))
+    with open(PUB + '/index.html', 'w', encoding='utf-8') as f: f.write(_t)
+    print('wrote', PUB + '/index.html', 'size:', len(_t))
+TO_TEASER = '<!DOCTYPE html>\n<html lang="en">\n<meta charset="UTF-8">\n<meta name="robots" content="noindex">\n<title>THIRTY@RPR</title>\n<meta http-equiv="refresh" content="0; url=/">\n<script>location.replace(\'/\');</script>\n<p><a href="/">THIRTY@RPR</a></p>\n</html>\n'
+def closed(html, name):   # the page as it was is kept in .built/ (never published) so the tests still check it
+    os.makedirs(BASE + '/.built', exist_ok=True)
+    with open(BASE + '/.built/' + name, 'w', encoding='utf-8') as f: f.write(html)
+    return TO_TEASER
+if TEASER: out = closed(out, 'index.html')
+for target in ([PUB + '/classic.html'] if LAUNCH else [PUB + '/classic.html', PUB + '/dashboard-app-preview.html'] if TEASER else [PUB + '/index.html', PUB + '/dashboard-app-preview.html']):
     with open(target, 'w', encoding='utf-8') as f:
         f.write(out)
     print('wrote', target, 'size:', len(out))
@@ -255,6 +275,7 @@ if '/*__THIRTY_DATA__*/' in spectate_out or '/*__SPECTATE_JS__*/' in spectate_ou
 spectate_out = spectate_out.replace('/*__LIVE_OVERLAY_JS__*/', live_overlay_js)
 if '/*__LIVE_OVERLAY_JS__*/' in spectate_out:
     raise SystemExit('splice.py: spectate\'s live-overlay placeholder was not replaced — aborting')
+if TEASER: spectate_out = closed(spectate_out, 'spectate.html')
 spectate_target = PUB + '/spectate.html'
 with open(spectate_target, 'w', encoding='utf-8') as f:
     f.write(spectate_out)
@@ -277,6 +298,7 @@ br_out = br_out.replace('/*__BR_JS__*/', br_js)
 if '/*__THIRTY_DATA__*/' in br_out or '/*__BR_JS__*/' in br_out:
     raise SystemExit('splice.py: a /br placeholder was not replaced — aborting')
 os.makedirs(PUB + '/br', exist_ok=True)
+if TEASER: br_out = closed(br_out, 'br.html')
 br_target = PUB + '/br/index.html'
 with open(br_target, 'w', encoding='utf-8') as f:
     f.write(br_out)
@@ -330,6 +352,12 @@ for _ph, _val in [('/*__HOME_CSS__*/', open(BASE + '/build/home.css', 'r', encod
     if _ph not in home_out:
         raise SystemExit('splice.py: the home draft is missing ' + _ph + ' — aborting')
     home_out = home_out.replace(_ph, _val)
+if TEASER:   # no old dashboard to fall back on while the waiting page is up
+    for _a, _b in [(' <a class="more" href="__CLASSIC__">Classic dashboard</a>', ''), (' and reload, or try the <a href="__CLASSIC__">classic dashboard</a>.', ' and reload.'),
+                   ('<h2>Having trouble with this page?</h2><p>The <a href="__CLASSIC__">classic dashboard</a> is lighter and shows the same timetable with the same live changes, so you can use either one.</p>', ''),
+                   ('<a class="trouble late" href="__CLASSIC__">Page not loading? Open the classic dashboard</a>', '<a class="trouble late" href="/home-draft-1">Page not loading? Tap to try again</a>')]:
+        if home_out.count(_a) != 1: raise SystemExit('splice.py: the home draft has no single ' + _a)
+        home_out = home_out.replace(_a, _b)
 home_out = home_out.replace('__CLASSIC__', '/classic' if LAUNCH else '/').replace('__MANIFEST__', '/manifest.webmanifest' if LAUNCH else '/manifest-campus.webmanifest')
 if LAUNCH:
     for _a, _b in [('<meta name="robots" content="noindex">\n', ''), ('<title>THIRTY@RPR — Home (draft)</title>', '<title>THIRTY@RPR</title>'), ("document.title = 'Home (draft) — THIRTY@RPR'", "document.title = 'THIRTY@RPR'"),

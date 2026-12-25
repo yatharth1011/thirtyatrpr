@@ -268,7 +268,7 @@ a{ color:inherit; } button, input, textarea{ font:inherit; }
 <div id="sign" class="sign" role="status" hidden></div>
 
 <noscript><p class="trouble">This page needs JavaScript.</p></noscript>
-<a class="trouble late" href="/">Page not loading? Open the classic dashboard</a>
+<a class="trouble late" href="/home-draft-1">Page not loading? Tap to try again</a>
 
 <header class="top">
   <a class="mark" href="#" id="mark">THIRTY<i>@</i>RPR</a><span class="draft">draft</span>
@@ -7509,7 +7509,7 @@ function nowText(){
   var t = nowT(), items = timed(view.iso), box = $('nowText'), ctx = E.dayContext(view.iso), h;
   var on = items.filter(function(i){ return t >= i.sMin && t < i.eMin; })[0], next = items.filter(function(i){ return i.sMin > t; })[0];
   if(!me) h = '<h2>Where\'s your next class?</h2><p>Add your entry number, and the student on the map will run there.</p><a class="btn" href="#timetable">Add entry number</a>';
-  else if(needsLive(view.iso)) h = live === 'fail' ? '<h2>Can\'t check for changes</h2><p>Your timetable is hidden because a class may have moved. Check your connection.</p><button class="btn" data-act="reload">Try again</button> <a class="more" href="/">Classic dashboard</a>'
+  else if(needsLive(view.iso)) h = live === 'fail' ? '<h2>Can\'t check for changes</h2><p>Your timetable is hidden because a class may have moved. Check your connection.</p><button class="btn" data-act="reload">Try again</button>'
     : '<h2>Checking for changes</h2><p>Getting the latest room and time changes from your branch reps.</p>';
   else if(on) h = '<h2>' + esc(on.title) + '</h2><p>' + whereTill(on) + '. ' + left(on.eMin - t) + ' left.' + (next ? '<br>Next: ' + esc(next.code || next.title) + ' at ' + T(next.sMin) + (next.venue ? ', ' + ven(next.venue) : '') : '<br>Nothing after this.') + '</p>';
   else if(next) h = '<h2>Free for ' + left(next.sMin - t) + '</h2><p>Next: ' + esc(next.title.length > 34 ? E.baseCode(next.subject) || next.title : next.title) + ' at ' + T(next.sMin) + (next.venue ? ', ' + ven(next.venue) : '') + '</p>';
@@ -7564,7 +7564,7 @@ function classRow(it, past){
 }
 function listRow(it, past){ return '<div class="row2' + (past ? ' past' : '') + '" style="--c:' + it.color + '"><time>' + T(it.sMin) + '</time><div><b class="sub">' + esc(it.title) + '</b>' + (whoTeaches(it) ? '<small class="by">' + esc(whoTeaches(it)) + '</small>' : '') + (linkOf(it) ? '<div class="under">' + linkOf(it) + '</div>' : '') + '</div><span class="where">' + (it.venue ? ven(it.venue) + ', ' : '') + 'till ' + T(it.eMin) + (roomDesc(it.venue) ? '<small class="desc">' + esc(roomDesc(it.venue)) + '</small>' : '') + (/^Venue TBC/.test(it.venue || '') ? '<small>' + NO_HALL + '</small>' : '') + (it.venueMovedFrom ? '<small>moved from ' + esc(it.venueMovedFrom) + '</small>' : '') + '</span></div>'; }
 function dayBar(){ return '<div class="days"><button class="icon-btn" data-day="-1" aria-label="Previous day">&#8249;</button><button class="date" data-act="cal" aria-expanded="' + calOpen + '" title="Pick a date">' + longDay(view.iso) + '</button><button class="icon-btn" data-day="1" aria-label="Next day">&#8250;</button>' + (view.iso === E.todayISO() ? '' : '<button class="chip" data-pick="' + E.todayISO() + '">Today</button>') + '</div>' + (calOpen ? calHtml() : ''); }
-function waiting(){ return '<p>' + (live === 'fail' ? 'Can\'t check for live changes right now, so the timetable stays hidden. Check your connection and reload, or try the <a href="/">classic dashboard</a>.' : 'Checking for live changes…') + '</p>'; }
+function waiting(){ return '<p>' + (live === 'fail' ? 'Can\'t check for live changes right now, so the timetable stays hidden. Check your connection and reload.' : 'Checking for live changes…') + '</p>'; }
 
 var APPS = [
   { id: 'timetable', c: '#2f86e0', badge: function(){ if(needsLive(view.iso)) return ''; var t = nowT(), n = timed(view.iso).filter(function(i){ return i.eMin > t; }).length; return n ? n + ' left' : ''; }, hint: 'Your classes, rooms and notes', name: 'Timetable', me: true, words: 'class classes schedule day week lecture lab tutorial today tomorrow note notes material slides drive',
@@ -7813,7 +7813,7 @@ function setBody(){
     '<h2>Your rhythm</h2><p class="quiet">Used to work out when to sleep, and to keep study blocks out of your night.</p>' +
       row('At breakfast by', 'When you like to reach the mess', '<input class="input" type="time" data-rhythm="arrive" value="' + esc(x.arrive) + '">') + row('Getting ready', 'Minutes from waking to leaving', num('prep', 15, 180, 5)) + row('Extra time before that', 'Minutes for slow mornings', num('buffer', 0, 60, 5)) + row('Sleep you want', 'Hours a night', num('sleepTarget', 5, 10, .5)) + row('Winding down', 'Minutes after the day\'s last thing', num('winddown', 0, 90, 5)) +
       '<div class="acts"><button class="btn" data-act="rhythm">Reset my rhythm</button></div>' +
-    '<h2>Having trouble with this page?</h2><p>The <a href="/">classic dashboard</a> is lighter and shows the same timetable with the same live changes, so you can use either one.</p>' +
+    '' +
     '<h2>Where this comes from</h2><p>The Academic Section\'s timetable, division and group lists, exam datesheets and seating plans, the NSO schedule, self-study hall notices and department emails, checked against the Handbook of Information and corrected by students from every branch. The <a href="#team">Team</a> app names them.</p><p>This is a student project. It isn\'t run or endorsed by IIT Ropar, and it can be wrong, so check official notices for anything that matters.</p>' +
     (me ? '<div class="acts"><button class="btn red" data-act="logout">Log out</button></div>' : '');
 }
