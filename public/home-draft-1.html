@@ -1213,7 +1213,8 @@ function diversifySlots(sorted, maxResults, perDay){
 var VENUE_ALIAS = { 'SENATE': 'SENATEHALL', 'AUDI': 'AUDITORIUM', 'SCR107': 'SRC107' };
 function venueKey(raw){
   var k = String(raw || '').trim().toUpperCase().replace(/[\s-]+/g, '');
-  return VENUE_ALIAS[k] || k;
+  var m = /^M0?([1-6])$/.exec(k);   // the lecture halls' other names: M1 to M6 are SRC-001 to SRC-006 (DATA.venueLegend says so too)
+  return m ? 'SRC00' + m[1] : VENUE_ALIAS[k] || k;
 }
 // Not bookable single rooms: 'LAB' is a generic placeholder, 'G12' a data artifact (see merge.py),
 // 'L/P' the institute sheet's "lab/practical" marker, exam seating strings are per-student seats.
@@ -1225,7 +1226,7 @@ function venueUsable(raw){
 // A venue string can name several real rooms ("SRC-003 (TA Group 1) or SRC-004 (TA Group 2), LHC",
 // "SRC-003 / SRC-004, LHC") — book each room it names. Strings that name no standard room code
 // ("CSE Building", "Lab A-237", "B004, Har Gobind Khorana Block…") are kept whole as their own room.
-var ROOM_CODE_RE = /\b(SRC|SCR|EE|CS|CY|ME|S)-?(\d{1,3}|SH)\b/gi;
+var ROOM_CODE_RE = /\b((?:SRC|SCR|EE|CS|CY|ME|S)-?(?:\d{1,3}|SH)|M-?[1-6])\b/gi;
 function venueParts(raw){
   if(!raw) return [];
   var found = String(raw).match(ROOM_CODE_RE);
@@ -7462,7 +7463,7 @@ var facing = null;
 function setHtml(el, h){ if(el.__h !== h){ el.innerHTML = h; el.__h = h; } }
 function left(m){ var h = Math.floor(m / 60); return (h ? h + '\u00a0h' : '') + (h && m % 60 ? ' ' : '') + (m % 60 || !h ? m % 60 + '\u00a0min' : ''); }
 // SRC-0xx rooms are on the ground floor, SRC-1xx on the first.
-function ven(v){ var m = /^SRC-?([01])\d\d/i.exec(v || ''); return esc(v) + (m ? (m[1] === '0' ? ' (ground floor)' : ' (first floor)') : ''); }
+function ven(v){ var m = /^SRC-?([01])\d\d/i.exec(v || ''), o = /^M-?([1-6])\b/i.exec(v || ''); if(o) return esc(v) + ' (SRC-00' + o[1] + ', ground floor)'; return esc(v) + (m ? (m[1] === '0' ? ' (ground floor)' : ' (first floor)') : ''); }
 function whereTill(it){ return (it.venue ? ven(it.venue) + ', ' : '') + 'until ' + T(it.eMin); }
 function nowText(){
   var t = nowT(), items = timed(view.iso), box = $('nowText'), ctx = E.dayContext(view.iso), h;
@@ -7539,7 +7540,7 @@ var APPS = [
   { id: 'exams', c: '#ea3f2e', badge: function(){ var n = exams().filter(function(x){ return x.iso >= view.iso; })[0]; if(!n) return ''; var d = Math.round((E.isoToDate(n.iso) - E.isoToDate(view.iso)) / 864e5); return d > 30 ? '' : d > 1 ? d + ' days' : d ? 'Tomorrow' : 'Today'; }, hint: 'Dates, halls and your seat', name: 'Exams', me: true, words: 'exam seat seating hall midsem endsem quiz date datesheet',
     body: function(){
       var all = exams(), today = E.todayISO(), up = all.filter(function(x){ return x.iso >= today; }), past = all.filter(function(x){ return x.iso < today; }).reverse();
-      var row = function(x){ return '<div class="row2"><time>' + shortDay(x.iso).replace(/^\w+,? /, '') + '</time><b>' + esc(x.it.title) + '</b><span class="where">' + (x.it.sMin != null ? T(x.it.sMin) : '') + (x.it.venue ? ', ' + esc(x.it.venue) : '') + '</span></div>'; };
+      var row = function(x){ return '<div class="row2"><time>' + shortDay(x.iso).replace(/^\w+,? /, '') + '</time><b>' + esc(x.it.title) + '</b><span class="where">' + (x.it.sMin != null ? T(x.it.sMin) : '') + (x.it.venue ? ', ' + ven(x.it.venue) : '') + '</span></div>'; };
       return '<h2>Coming up</h2>' + (up.map(row).join('') || (D.dates ? datesHtml(true) + '<p class="quiet">The datesheet and seating aren\'t out yet.</p>' : '<p>Nothing scheduled yet.</p>')) + (past.length ? '<h2>Done</h2>' + past.map(row).join('') : ''); } },
   { id: 'squads', c: '#f0559b', badge: function(){ var g = squads(); if(!TT || !g.length || needsLive(view.iso)) return ''; return squadNow(g[0]).filter(function(x){ return !x.on; }).length + ' free'; }, hint: 'When your friends are free', name: 'Squads', me: true, words: 'squad friends group free together',
     body: squadBody },
@@ -7559,17 +7560,18 @@ var APPS = [
   { id: 'settings', c: '#c9d0e4', name: 'Settings', off: true, words: 'settings hostel mess room live log out switch account name sleep rhythm kaizen self study classic old dashboard disclaimer sources', body: setBody },
   { id: 'find', c: '#fff0cc', name: 'Find', words: 'find search', body: function(){ return '<label><span class="sr">Find a feature, person, course, room or place</span><input class="input" id="find" type="search" placeholder="A friend, MA101, SRC-107, library" autocomplete="off"></label><div id="found">' + foundHtml('') + '</div>'; } }
 ];
+function hallName(v){ var m = /^SRC-?00([1-6])$/i.exec(v); return m ? 'M' + m[1] : ''; }   // SRC-001 is M1, and so on to 6
 // Features by what they do, and places on the map by name.
 function foundHtml(q){
   var words = q.toLowerCase().trim().split(/\s+/).filter(Boolean), hit = function(hay){ hay = hay.toLowerCase().split(/[^a-z0-9]+/); return words.every(function(w){ return hay.some(function(x){ return x.indexOf(w) === 0; }); }); };
   var a = APPS.filter(function(x){ return x.id !== 'find' && x.id !== 'person' && (!x.rep || isRep()) && hit(x.name + ' ' + x.words); }), p = words.length && map3 ? Object.keys(places).filter(function(k){ return hit(places[k][0]); }) : [];
-  var long = q.trim().length > 1, ppl = long ? S.searchRoster(q).slice(0, 8) : [], crs = long ? (TT ? E.COURSES : courseList()).filter(function(c){ return hit(c.code + ' ' + (c.title || '')); }).slice(0, 6) : [], rms = long ? E.ALL_VENUES.filter(function(v){ return hit(v.name) || v.name.toLowerCase().replace(/[^a-z0-9]/g, '').indexOf(q.toLowerCase().replace(/[^a-z0-9]/g, '') || '?') === 0; }).slice(0, 6) : [];
+  var long = q.trim().length > 1, ppl = long ? S.searchRoster(q).slice(0, 8) : [], crs = long ? (TT ? E.COURSES : courseList()).filter(function(c){ return hit(c.code + ' ' + (c.title || '')); }).slice(0, 6) : [], rms = long ? E.ALL_VENUES.filter(function(v){ return hit(v.name + ' ' + hallName(v.name)) || (q.replace(/[\s-]/g, '').toUpperCase() === hallName(v.name)) || v.name.toLowerCase().replace(/[^a-z0-9]/g, '').indexOf(q.toLowerCase().replace(/[^a-z0-9]/g, '') || '?') === 0; }).sort(function(a, b){ var x = q.replace(/[\s-]/g, '').toUpperCase(); return (hallName(b.name) === x) - (hallName(a.name) === x); }).slice(0, 6) : [];
   if(!a.length && !p.length && !ppl.length && !crs.length && !rms.length) return '<p>Nothing here by that name.</p>';
   var row = function(href, c, icon, name, sub){ return '<a class="hit" href="' + href + '"><span class="mini" style="--c:' + c + '">' + ICONS(icon) + '</span><span>' + esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></a>'; };
   return a.map(function(x){ return row('#' + x.id, x.c, x.id, x.name); }).join('') +
     ppl.map(function(s){ return row('#person/' + s.entry, '#f0559b', 'squads', nameOf(s), s.entry); }).join('') +
     crs.map(function(c){ return row((TT ? '#courses/' : '#resources/') + encodeURIComponent(c.code), '#2f86e0', TT ? 'courses' : 'resources', c.code, c.title); }).join('') +
-    rms.map(function(v){ return row('#rooms/' + encodeURIComponent(v.name), '#12a5a0', 'rooms', v.name); }).join('') +
+    rms.map(function(v){ return row('#rooms/' + encodeURIComponent(v.name), '#12a5a0', 'rooms', v.name, hallName(v.name) && 'Also called ' + hallName(v.name)); }).join('') +
     p.slice(0, 12).map(function(k){ return '<button class="hit" data-place="' + k + '"><span class="mini" style="--c:#35b44a">' + ICONS('map') + '</span>' + esc(places[k][0]) + '</button>'; }).join('');
 }
 /* ================= the timetable app ================= */

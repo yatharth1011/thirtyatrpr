@@ -2397,7 +2397,8 @@ function diversifySlots(sorted, maxResults, perDay){
 var VENUE_ALIAS = { 'SENATE': 'SENATEHALL', 'AUDI': 'AUDITORIUM', 'SCR107': 'SRC107' };
 function venueKey(raw){
   var k = String(raw || '').trim().toUpperCase().replace(/[\s-]+/g, '');
-  return VENUE_ALIAS[k] || k;
+  var m = /^M0?([1-6])$/.exec(k);   // the lecture halls' other names: M1 to M6 are SRC-001 to SRC-006 (DATA.venueLegend says so too)
+  return m ? 'SRC00' + m[1] : VENUE_ALIAS[k] || k;
 }
 // Not bookable single rooms: 'LAB' is a generic placeholder, 'G12' a data artifact (see merge.py),
 // 'L/P' the institute sheet's "lab/practical" marker, exam seating strings are per-student seats.
@@ -2409,7 +2410,7 @@ function venueUsable(raw){
 // A venue string can name several real rooms ("SRC-003 (TA Group 1) or SRC-004 (TA Group 2), LHC",
 // "SRC-003 / SRC-004, LHC") — book each room it names. Strings that name no standard room code
 // ("CSE Building", "Lab A-237", "B004, Har Gobind Khorana Block…") are kept whole as their own room.
-var ROOM_CODE_RE = /\b(SRC|SCR|EE|CS|CY|ME|S)-?(\d{1,3}|SH)\b/gi;
+var ROOM_CODE_RE = /\b((?:SRC|SCR|EE|CS|CY|ME|S)-?(?:\d{1,3}|SH)|M-?[1-6])\b/gi;
 function venueParts(raw){
   if(!raw) return [];
   var found = String(raw).match(ROOM_CODE_RE);

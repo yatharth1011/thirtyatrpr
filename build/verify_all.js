@@ -861,6 +861,10 @@ allPass &= runSpectateScenario('venueOccupancyForDate marks SENATE HALL busy dur
   const freeEarlier = sp.freeVenuesAt(iso, 480, 530); // 8:00-8:50 AM
   assert(freeEarlier.some((v) => v.key === sp.venueKey('SENATE HALL')), 'SENATE HALL is free an hour earlier, outside the class: ' + JSON.stringify(freeEarlier.map((v) => v.name)));
 });
+allPass &= runSpectateScenario('M1 to M6 and SRC-001 to SRC-006 are the same six rooms', (sp) => {
+  for (const n of [1, 2, 3, 4, 5, 6]) for (const v of ['M' + n, 'm-' + n, 'SRC-00' + n]) assert(sp.venueKey(v) === 'SRC00' + n, v + ' -> ' + sp.venueKey(v));
+  assert(sp.venueKey('ME-1') === 'ME1' && sp.venueKey('M51') === 'M51', 'other rooms keep their own names');
+});
 allPass &= runSpectateScenario('ALL_VENUES excludes the generic "LAB" placeholder and the G12 venue-field data artifact', (sp) => {
   assert(!sp.ALL_VENUES.some((v) => v.key === 'LAB'), 'LAB is not a real bookable room, excluded: ' + JSON.stringify(sp.ALL_VENUES.map((v) => v.key)));
   assert(!sp.ALL_VENUES.some((v) => v.key === 'G12'), 'G12 (accidental group-label-as-venue) is excluded');
