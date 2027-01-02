@@ -483,12 +483,13 @@ def raavi_gate_(g):   # Raavi's way in from the south avenue, after the tour of 
             g['WIRE'].extend(round(v, 3) for v in ((x0 - g['X0']) / g['C'], (y0 - g['Y0']) / g['C'], (x1 - g['X0']) / g['C'], (y1 - g['Y0']) / g['C']))
             g['FENCED'].update(int((at(q / 6)[1] - g['Y0']) // g['C']) * g['NX'] + int((at(q / 6)[0] - g['X0']) // g['C']) for q in range(6 * n + 1))   # directions lead round it, by a gate
             for q in range(n): wire(B(*at(q), .08), B(*at(q + 1), .64), 'kdark'); wire(B(*at(q), .64), B(*at(q + 1), .08), 'kdark')
-    fence([(824.2, 1210.45), (1033, 1210.45)]); fence([(1058.2, 1210.45), (1058.2, 1043), (1043, 1031.5), (988, 1031.5)]); fence([(809.8, 1210.45), (809.8, 1037.6), (892, 1037.6)]); fence([(904, 1037.6), (904, 1031.5), (974, 1031.5)]); fence([(986.5, 1031.5), (988, 1031.5)])   # the north side is closed too; the only ways in are the two gates where SAC's lanes arrive (Yatharth, Google)
-    for a, b, y in ((892, 904, 1037.6), (974, 986.5, 1031.5)):   # white gates, both leaves swung in
-        for x in (a, b): f(x - .4, y - .4, x + .4, y + .4, 0, .72, 'lines')
-        for x in (a + .1, b - .3):
-            for h in (.08, .36, .64): f(x, y + .4, x + .2, y + 6, h, h + .032, 'lines')
-            for q in range(12): f(x, y + .4 + q * .45, x + .2, y + .6 + q * .45, .08, .66, 'lines')
+    fence([(824.2, 1210.45), (1033, 1210.45)]); fence([(1058.2, 1210.45), (1058.2, 1043), (1043, 1031.5), (988, 1031.5), (988, 1034.2)]); fence([(809.8, 1210.45), (809.8, 1037.6), (890, 1037.6)]); fence([(890, 1047), (890, 1048.2), (988, 1048.2), (988, 1046.2)])   # the lane between SAC's two side roads is everyone's: the fence runs along its south edge (Rohit), and the only ways in from here are the two gates across its ends
+    for x, a, b, s in ((890, 1037.6, 1047, -1), (988, 1034.2, 1046.2, 1)):   # white gates across the lane, both leaves swung in
+        bar = lambda u, v, *z: f(min(x + s * u, x + s * v), z[0], max(x + s * u, x + s * v), z[1], z[2], z[3], 'lines')
+        for y in (a, b): f(x - .4, y - .4, x + .4, y + .4, 0, .72, 'lines')
+        for y in (a + .1, b - .3):
+            for h in (.08, .36, .64): bar(.4, 6, y, y + .2, h, h + .032)
+            for q in range(12): bar(.4 + q * .45, .6 + q * .45, y, y + .2, .08, .66)
     f(804, 1034.2, 807, 1037.2, 0, .8, 'cream'); f(803.6, 1033.8, 807.4, 1037.6, .8, .86, 'lines'); f(804.6, 1034.1, 806.4, 1034.2, .4, .66, 'kdark')   # the guard's little cabin at the corner
     for x in (1041.6, 1043.6): f(x, 1210.2, x + .4, 1210.7, 0, .68, 'kdark')
     f(1041.6, 1210.3, 1044, 1210.6, .64, .68, 'kdark'); wire(B(1041.9, 1210.45, .62), B(1043.6, 1210.45, .04), 'kdark'); [wire(B(1041.8, 1210.45, h), B(1043.8, 1210.45, h)) for h in (.13, .26, .39, .52)]; fence([(1033, 1210.45), (1036, 1210.45)]); fence([(1040, 1210.45), (1041.8, 1210.45)])

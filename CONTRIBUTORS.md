@@ -73,6 +73,7 @@ Everyone whose idea, design, data or code is in THIRTY@RPR. Written by `build/sp
 ## Rohit
 
 - Suggested a winter look for the site. The home page now shows the season through Ropar's real weather.
+- Corrected the campus: the lane between SAC and Raavi is open to everyone, with the hostel's fence further in.
 
 ## Aavik
 
